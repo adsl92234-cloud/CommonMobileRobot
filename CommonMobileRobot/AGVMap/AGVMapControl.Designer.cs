@@ -70,7 +70,7 @@
             this.panelToolbar.Location = new System.Drawing.Point(0, 0);
             this.panelToolbar.Name = "panelToolbar";
             this.panelToolbar.Padding = new System.Windows.Forms.Padding(6, 10, 6, 6);
-            this.panelToolbar.Size = new System.Drawing.Size(1200, 55);
+            this.panelToolbar.Size = new System.Drawing.Size(1281, 55);
             this.panelToolbar.TabIndex = 2;
             // 
             // btnStart
@@ -102,7 +102,7 @@
             this.cboEnd.Font = new System.Drawing.Font("微軟正黑體", 12F);
             this.cboEnd.Location = new System.Drawing.Point(576, 10);
             this.cboEnd.Name = "cboEnd";
-            this.cboEnd.Size = new System.Drawing.Size(140, 38);
+            this.cboEnd.Size = new System.Drawing.Size(140, 28);
             this.cboEnd.TabIndex = 2;
             // 
             // lblEnd
@@ -123,7 +123,7 @@
             this.cboWaypoint.Font = new System.Drawing.Font("微軟正黑體", 12F);
             this.cboWaypoint.Location = new System.Drawing.Point(376, 10);
             this.cboWaypoint.Name = "cboWaypoint";
-            this.cboWaypoint.Size = new System.Drawing.Size(140, 38);
+            this.cboWaypoint.Size = new System.Drawing.Size(140, 28);
             this.cboWaypoint.TabIndex = 4;
             // 
             // lblWaypoint
@@ -144,7 +144,7 @@
             this.cboStart.Font = new System.Drawing.Font("微軟正黑體", 12F);
             this.cboStart.Location = new System.Drawing.Point(176, 10);
             this.cboStart.Name = "cboStart";
-            this.cboStart.Size = new System.Drawing.Size(140, 38);
+            this.cboStart.Size = new System.Drawing.Size(140, 28);
             this.cboStart.TabIndex = 6;
             // 
             // lblStart
@@ -215,7 +215,7 @@
             // 
             this.chkShowVirtualPoints.Dock = System.Windows.Forms.DockStyle.Top;
             this.chkShowVirtualPoints.Font = new System.Drawing.Font("微軟正黑體", 12F);
-            this.chkShowVirtualPoints.Location = new System.Drawing.Point(10, 162);
+            this.chkShowVirtualPoints.Location = new System.Drawing.Point(10, 152);
             this.chkShowVirtualPoints.Name = "chkShowVirtualPoints";
             this.chkShowVirtualPoints.Size = new System.Drawing.Size(232, 30);
             this.chkShowVirtualPoints.TabIndex = 0;
@@ -228,7 +228,7 @@
             this.chkShowLegend.CheckState = System.Windows.Forms.CheckState.Checked;
             this.chkShowLegend.Dock = System.Windows.Forms.DockStyle.Top;
             this.chkShowLegend.Font = new System.Drawing.Font("微軟正黑體", 12F);
-            this.chkShowLegend.Location = new System.Drawing.Point(10, 132);
+            this.chkShowLegend.Location = new System.Drawing.Point(10, 122);
             this.chkShowLegend.Name = "chkShowLegend";
             this.chkShowLegend.Size = new System.Drawing.Size(232, 30);
             this.chkShowLegend.TabIndex = 1;
@@ -241,7 +241,7 @@
             this.chkShowPolygons.CheckState = System.Windows.Forms.CheckState.Checked;
             this.chkShowPolygons.Dock = System.Windows.Forms.DockStyle.Top;
             this.chkShowPolygons.Font = new System.Drawing.Font("微軟正黑體", 12F);
-            this.chkShowPolygons.Location = new System.Drawing.Point(10, 102);
+            this.chkShowPolygons.Location = new System.Drawing.Point(10, 92);
             this.chkShowPolygons.Name = "chkShowPolygons";
             this.chkShowPolygons.Size = new System.Drawing.Size(232, 30);
             this.chkShowPolygons.TabIndex = 2;
@@ -254,7 +254,7 @@
             this.chkShowPaths.CheckState = System.Windows.Forms.CheckState.Checked;
             this.chkShowPaths.Dock = System.Windows.Forms.DockStyle.Top;
             this.chkShowPaths.Font = new System.Drawing.Font("微軟正黑體", 12F);
-            this.chkShowPaths.Location = new System.Drawing.Point(10, 72);
+            this.chkShowPaths.Location = new System.Drawing.Point(10, 62);
             this.chkShowPaths.Name = "chkShowPaths";
             this.chkShowPaths.Size = new System.Drawing.Size(232, 30);
             this.chkShowPaths.TabIndex = 3;
@@ -267,7 +267,7 @@
             this.chkShowLabels.CheckState = System.Windows.Forms.CheckState.Checked;
             this.chkShowLabels.Dock = System.Windows.Forms.DockStyle.Top;
             this.chkShowLabels.Font = new System.Drawing.Font("微軟正黑體", 12F);
-            this.chkShowLabels.Location = new System.Drawing.Point(10, 42);
+            this.chkShowLabels.Location = new System.Drawing.Point(10, 32);
             this.chkShowLabels.Name = "chkShowLabels";
             this.chkShowLabels.Size = new System.Drawing.Size(232, 30);
             this.chkShowLabels.TabIndex = 4;
@@ -280,7 +280,7 @@
             this.panelMap.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelMap.Location = new System.Drawing.Point(260, 55);
             this.panelMap.Name = "panelMap";
-            this.panelMap.Size = new System.Drawing.Size(940, 645);
+            this.panelMap.Size = new System.Drawing.Size(1021, 645);
             this.panelMap.TabIndex = 0;
             // 
             // AGVMapControl
@@ -290,7 +290,7 @@
             this.Controls.Add(this.panelToolbar);
             this.Font = new System.Drawing.Font("微軟正黑體", 12F);
             this.Name = "AGVMapControl";
-            this.Size = new System.Drawing.Size(1200, 700);
+            this.Size = new System.Drawing.Size(1281, 700);
             this.panelToolbar.ResumeLayout(false);
             this.panelLeft.ResumeLayout(false);
             this.panelLeft.PerformLayout();

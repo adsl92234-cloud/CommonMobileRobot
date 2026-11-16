@@ -216,6 +216,42 @@ namespace AML
                 }
             }
         }
+        public static DataTable Read2DArray_Data(string Value_Name, string table, string condition, Dictionary<string, object> parameters)
+        {
+            bool lockTaken = false;
+            try
+            {
+                Monitor.TryEnter(SqlLock, 1000, ref lockTaken);
+                using (MySqlConnection conn = new MySqlConnection(ConnString))
+                using (MySqlCommand cmd = new MySqlCommand("SELECT " + Value_Name + " FROM " + table + " WHERE " + condition, conn))
+                {
+                    if (parameters != null)
+                        foreach (var p in parameters)
+                            cmd.Parameters.AddWithValue(p.Key, p.Value);
+                    conn.Open();
+                    DataTable ResultTable = new DataTable();
+                    using (MySqlDataAdapter myAdapter = new MySqlDataAdapter(cmd))
+                        myAdapter.Fill(ResultTable);
+                    return ResultTable;
+                }
+            }
+            catch (Exception ex)
+            {
+                if (Log != null)
+                    Log.WriteSystemLog("SQL", "Read 2D array fail " + Value_Name + "/" + table + "/" + condition + ":" + ex.ToString());
+                return null;
+            }
+            finally
+            {
+                if (lockTaken)
+                    Monitor.Exit(SqlLock);
+                else
+                {
+                    if (Log != null)
+                        Log.WriteSystemLog("SQL_Lock", "Read2DArray_Data SQL Lock time out : 1 sec");
+                }
+            }
+        }
         public static void Truncate_Table(string table)
         {
             MySqlConnection conn = new MySqlConnection(ConnString);

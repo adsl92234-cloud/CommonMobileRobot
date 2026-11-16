@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{5E7A1C2B-9D43-4F6E-8B21-7C3D2A1F9E01}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>MRSimulator</RootNamespace>
+    <AssemblyName>MRSimulator</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="MQTTnet">
+      <HintPath>..\packages\MQTTnet.4.3.3.952\lib\net48\MQTTnet.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\CommonMobileRobot\AGVMap\GpmMapParser.cs">
+      <Link>Linked\AGVMap\GpmMapParser.cs</Link>
+    </Compile>
+    <Compile Include="..\CommonMobileRobot\AGVMap\GtMapParser.cs">
+      <Link>Linked\AGVMap\GtMapParser.cs</Link>
+    </Compile>
+    <Compile Include="..\CommonMobileRobot\AGVMap\Interfaces.cs">
+      <Link>Linked\AGVMap\Interfaces.cs</Link>
+    </Compile>
+    <Compile Include="..\CommonMobileRobot\AGVMap\MapDataManager.cs">
+      <Link>Linked\AGVMap\MapDataManager.cs</Link>
+    </Compile>
+    <Compile Include="..\CommonMobileRobot\AGVMap\MapRouteData.cs">
+      <Link>Linked\AGVMap\MapRouteData.cs</Link>
+    </Compile>
+    <Compile Include="..\CommonMobileRobot\AGVMap\Models.cs">
+      <Link>Linked\AGVMap\Models.cs</Link>
+    </Compile>
+    <Compile Include="..\CommonMobileRobot\AGVMap\MrFootprint.cs">
+      <Link>Linked\AGVMap\MrFootprint.cs</Link>
+    </Compile>
+    <Compile Include="..\CommonMobileRobot\MQTT\MqttClient.cs">
+      <Link>Linked\MQTT\MqttClient.cs</Link>
+    </Compile>
+    <Compile Include="..\CommonMobileRobot\MR\VdaModels.cs">
+      <Link>Linked\MR\VdaModels.cs</Link>
+    </Compile>
+    <Compile Include="LidarSimulator.cs" />
+    <Compile Include="OccupancyMap.cs" />
+    <Compile Include="OmniRobotModel.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="SimulatorForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="VdaVehicleClient.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

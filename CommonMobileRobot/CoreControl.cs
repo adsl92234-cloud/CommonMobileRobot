@@ -105,7 +105,6 @@ namespace AML
             }
         }
         public AML_LogTab Log;
-        private MQTT MQTT_test;
         private AGVMapControl MR_PathFinder;
         private MRControl Mobile_Robot;
         private WT_MsgBox MsgBox = new WT_MsgBox();
@@ -118,7 +117,7 @@ namespace AML
         public BackgroundWorker BG_LP2CartAutoRun = new BackgroundWorker();
 
         //=====變數=====
-        public bool BreakFlag = false;
+        public volatile bool BreakFlag = false;
         public string ModuleName = "Core";
         public string LabelSourcePath;
         public string LabelTargetPath;
@@ -134,25 +133,34 @@ namespace AML
         {
             InitializeComponent();
         }
-        public void Initial(AML_LogTab Ref_Log, MQTT Ref_MQTTtest, AGVMapControl Ref_MR_PathFinder, MRControl Ref_Mobile_Robot)
+        public void Initial(AML_LogTab Ref_Log, AGVMapControl Ref_MR_PathFinder, MRControl Ref_Mobile_Robot)
         {
             Log = Ref_Log;
-            MQTT_test = Ref_MQTTtest;
             MR_PathFinder = Ref_MR_PathFinder;
             Mobile_Robot = Ref_Mobile_Robot;
 
-            MQTT_test.Initial();
-            MR_PathFinder.Initial();
-            //_mr.Initial(MQTT_test, Log);
-            Mobile_Robot.Initial(MQTT_test);
+            Mobile_Robot.Alarm += SendAlarm;
 
-            LogPath = XML.Read("Setting/Form1/Logfolder", "D:\\AML");
+            MR_PathFinder.Initial();
+            Mobile_Robot.Initial();
+
+            LogPath = XML.Read("Setting/Form1/Logfolder", "C:\\AML");
 
 
             //===== 事件註冊 =====
 
             Mobile_Robot.OnMissionStatusUpdated += HandleMissionStatusUpdated;
             Mobile_Robot.OnRobotLocationUpdated += HandleRobotLocationUpdated;
+            MR_PathFinder.OnNavigationStarted += HandleRoutePlaned;
+            OnRouteDispatch += Mobile_Robot.DispatchRoute;
+            OnRouteDispatch += MR_PathFinder.ShowDispatchedRoute;
+            Mobile_Robot.SetMapFrame(MR_PathFinder.MetersPerPixel, MR_PathFinder.MapMinX, MR_PathFinder.MapMaxY);
+            Mobile_Robot.OnPoseUpdated += (x, y, theta) =>
+            {
+                MR_PathFinder.WorldToMap(x, y, out double mx, out double my);
+                MR_PathFinder.UpdateMRPose(mx, my, -theta * 180.0 / Math.PI);
+            };
+            Mobile_Robot.OnOrderCompleted += HandleOrderCompleted;
 
 
             BG_AutoRun.DoWork += new DoWorkEventHandler(BG_AutoRun_DoWork);
@@ -206,10 +214,10 @@ namespace AML
             BreakFlag = false;
             e.Result = false;
 
-            // Test
             CycleTime = 0;
-            CycleLimit = 1;
-            //
+            CycleLimit = -1;
+            int sinceRack = 0;
+            int rackIndex = 0;
 
             while (!BreakFlag)
             {
@@ -220,19 +228,34 @@ namespace AML
                     return;
                 }
                 string suffix = (CycleLimit == -1) ? "設定不停止" : $"預計總共執行 {CycleLimit} 次";
+
+                var route = PlanRandomRoute(ref sinceRack, ref rackIndex);
+                if (route == null)
+                {
+                    CycleTime--;
+                    Thread.Sleep(1000);
+                    continue;
+                }
                 Log.WriteSystemLog("Cycle", $"開始執行第 {CycleTime} 次 Cycle，{suffix}");
 
-                Thread.Sleep(1000);
-                var response = MRRandomrouteRequest();
-
-                Log.WriteSystemLog(response.RouteTagNumbers.ToString());
-
-                for (int i = 0; i < response.RouteTagNumbers.Count; i++)
+                _arrived.Reset();
+                OnRouteDispatch?.Invoke(route);
+                if (!WaitArrival(TimeSpan.FromMinutes(10)))
                 {
-                    int current_target = response.RouteTagNumbers[i];
-                    Log.WriteSystemLog($"目標 {current_target.ToString()} 點正在派送給 MR 指令");
+                    if (!BreakFlag) Log.WriteSystemLog("Cycle", $"第 {CycleTime} 次 Cycle 等待 MR 到點逾時");
+                    continue;
                 }
-                DispathToMR(response.RouteTagNumbers);
+                Log.WriteSystemLog("Cycle", $"第 {CycleTime} 次 Cycle 完成，MR 已到達 {route.EndName}");
+                //var response = MRRandomrouteRequest();
+
+                //Log.WriteSystemLog(response.RouteTagNumbers.ToString());
+
+                //for (int i = 0; i < response.RouteTagNumbers.Count; i++)
+                //{
+                //    int current_target = response.RouteTagNumbers[i];
+                //    Log.WriteSystemLog($"目標 {current_target.ToString()} 點正在派送給 MR 指令");
+                //}
+                //DispathToMR(response.RouteTagNumbers);
             }
         }
         private void BG_AutoRun_Completed(object sender, RunWorkerCompletedEventArgs e)
@@ -247,7 +270,7 @@ namespace AML
         }
         private void BG_CycleRun_Completed(object sender, RunWorkerCompletedEventArgs e)
         {
-            if (!(bool)e.Result)
+            if (!(e.Result is bool ok && ok))
                 BreakFlag = true;
             Log.WriteSystemLog("System", "CycleRun Control close");
             RefreshSystem();
@@ -322,7 +345,7 @@ namespace AML
             }
             catch (Exception ex)
             {
-                Log?.WriteSystemLog("Core", $"RefreshCJList failed: {ex.Message}");
+                Log.WriteSystemLog("Core", $"RefreshCJList failed: {ex.Message}");
             }
         }
         public void RefreshFoupList()
@@ -340,7 +363,7 @@ namespace AML
             }
             catch (Exception ex)
             {
-                Log?.WriteSystemLog("Core", $"RefreshFoupList failed: {ex.Message}");
+                Log.WriteSystemLog("Core", $"RefreshFoupList failed: {ex.Message}");
             }
 
             CoreAction?.Invoke(CoreActionItem.LotInfoChange);
@@ -354,6 +377,8 @@ namespace AML
         //=====Wait專用/有Timeout功能=====
         public void Interrupt()
         {
+            BreakFlag = true;
+            _arrived.Set();
         }
 
         //=====Event=====
@@ -400,42 +425,7 @@ namespace AML
 
 
         // ====== Function ======
-        private RouteResponse MRRandomrouteRequest()
-        {
-            RouteResponse response;
-            do
-            {
-                List<int> tags = MR_PathFinder.GetAvailableTagNumbers();
-                Random rng = new Random();
 
-                // 隨機選起點
-                int startTag = tags[rng.Next(tags.Count)];
-                // 隨機選終點（確保不同）
-                int endTag;
-                do
-                {
-                    endTag = tags[rng.Next(tags.Count)];
-                } while (endTag == startTag);
-
-                int waypointTag = -1;
-                if (rng.Next(100) < 10)  // 0~99，小於 10 就是 10%
-                {
-                    do
-                    {
-                        waypointTag = tags[rng.Next(tags.Count)];
-                    } while (waypointTag == startTag || waypointTag == endTag);
-                }
-                var request = new RouteRequest
-                {
-                    StartTag = startTag,
-                    EndTag = endTag,
-                    WaypointTag = waypointTag
-                };
-                response = MR_PathFinder.PlanRoute(request);
-            } while (!response.Success);
-
-            return response;
-        }
         private List<MissionPlanItem> PathtoMQTTJson(List<int> PahtList)
         {
             // 透過 Select 帶索引 (nodeId, index) 轉換並直接塞入 Parameters
@@ -548,184 +538,107 @@ namespace AML
         // ===== MR Bridge =====
         private RouteData _currentRoute;
         private readonly object _routeLock = new object();
-        private MR _mr = new MR();
 
         public RouteData CurrentRoute
         {
             get { lock (_routeLock) { return _currentRoute; } }
         }
 
-        public MR MR => _mr;
 
-        // ====== Cycle Test 支援 ======
-        public event Action<RouteExecutionResult> OnRouteExecutionCompleted;
 
-        public class RouteExecutionResult
+        // 暫代上位 MCS：路徑規劃完成後由 Core 以 RouteDispatch 事件派給 MobileRobot
+        public delegate void RouteDispatchEvent(MapRouteData route);
+        public event RouteDispatchEvent OnRouteDispatch;
+
+        public const double TurnThresholdDeg = 60.0;
+        public const double TurnInsertDistanceM = 0.3;
+        public const int RackEveryN = 5;
+
+        private readonly ManualResetEvent _arrived = new ManualResetEvent(false);
+        private readonly Random _rnd = new Random();
+
+        private void HandleRoutePlaned(MapRouteData route)
         {
-            public bool Success { get; set; }
-            public RouteData Route { get; set; }
-            public string ErrorMessage { get; set; }
-            public double ElapsedSeconds { get; set; }
+            if (route == null || !route.Success) return;
+            OnRouteDispatch?.Invoke(route);
         }
 
-        // ★ 只儲存路線，不發送
-        public void SetRoute(RouteData route)
+        private string _lastWaitMsg;
+        private void LogOnce(string msg)
         {
-            if (route == null) return;
-            lock (_routeLock) { _currentRoute = route; }
-
-            Log?.WriteSystemLog("Core",
-                $"Route stored: {route.StartName} → {route.EndName}, " +
-                $"{route.TotalDistance:F2}m, {route.FullPath.Count} pts");
+            if (_lastWaitMsg == msg) return;
+            _lastWaitMsg = msg;
+            Log.WriteSystemLog("Cycle", msg);
         }
 
-        // ★ fire-and-forget（AGVMapControl 用）
-        public void ExecuteRoute()
+        private void HandleOrderCompleted(string orderId)
         {
-            _ = ExecuteRouteAsync();
+            if (orderId == Mobile_Robot.LastOrderId)
+                _arrived.Set();
         }
 
-        // ★ 可 await（MRCycleRun 用）
-        public async Task<RouteExecutionResult> ExecuteRouteAsync()
-        {
-            RouteData route;
-            lock (_routeLock) { route = _currentRoute; }
-
-            if (route == null || !route.Success)
-            {
-                var fail = new RouteExecutionResult
-                {
-                    Success = false,
-                    Route = route,
-                    ErrorMessage = "No valid route."
-                };
-                Log?.WriteSystemLog("Core", "ExecuteRouteAsync: No valid route.");
-                OnRouteExecutionCompleted?.Invoke(fail);
-                return fail;
-            }
-
-            Log?.WriteSystemLog("Core",
-                $"ExecuteRouteAsync: {route.StartName} → {route.EndName}");
-
-            var result = await DispatchRouteAsyncInternal(route);
-            OnRouteExecutionCompleted?.Invoke(result);
-            return result;
-        }
-
-        // ★ 實際派遣
-        private async Task<RouteExecutionResult> DispatchRouteAsyncInternal(RouteData route)
+        private bool WaitArrival(TimeSpan timeout)
         {
             var sw = Stopwatch.StartNew();
-            var result = new RouteExecutionResult { Route = route };
-
-            try
+            while (!BreakFlag && sw.Elapsed < timeout)
             {
-                // Step 1: 送給 MR
-                bool accepted = _mr.SetRoute(route);
-                if (!accepted)
-                {
-                    result.Success = false;
-                    result.ErrorMessage = "MR rejected route data.";
-                    Log?.WriteSystemLog("Core", result.ErrorMessage);
-                    return result;
-                }
-
-                // Step 2: 組裝 payload
-                string payload = _mr.ConstructPayload();
-                if (string.IsNullOrEmpty(payload))
-                {
-                    result.Success = false;
-                    result.ErrorMessage = "MR failed to construct payload.";
-                    Log?.WriteSystemLog("Core", result.ErrorMessage);
-                    return result;
-                }
-
-                Log?.WriteSystemLog("Core", $"Payload constructed, length={payload.Length}");
-                Debug.WriteLine("====== MR Payload ======");
-                Debug.WriteLine(payload);
-                Debug.WriteLine("========================");
-
-                // Step 3: MQTT 發送
-                bool sent = await _mr.SendPayloadAsync(payload, "mrmp/AGV_001/remote_command/mission");
-                if (!sent)
-                {
-                    result.Success = false;
-                    result.ErrorMessage = "MR dispatch send failed.";
-                    Log?.WriteSystemLog("Core", result.ErrorMessage);
-                    return result;
-                }
-
-                Log?.WriteSystemLog("Core", "MR dispatch sent, waiting for arrival...");
-
-                // Step 4: 等待到達
-                bool arrived = await WaitForMRArrivalAsync(route);
-                if (!arrived)
-                {
-                    result.Success = false;
-                    result.ErrorMessage = "MR arrival timeout or failed.";
-                    Log?.WriteSystemLog("Core", result.ErrorMessage);
-                    return result;
-                }
-
-                result.Success = true;
-                Log?.WriteSystemLog("Core",
-                    $"MR arrived: {route.StartName} → {route.EndName}, " +
-                    $"elapsed={sw.Elapsed.TotalSeconds:F1}s");
+                if (_arrived.WaitOne(50)) return !BreakFlag;
             }
-            catch (Exception ex)
-            {
-                result.Success = false;
-                result.ErrorMessage = $"Exception: {ex.Message}";
-                Log?.WriteSystemLog("Core", $"Dispatch exception: {ex.Message}");
-            }
-            finally
-            {
-                sw.Stop();
-                result.ElapsedSeconds = sw.Elapsed.TotalSeconds;
-            }
-
-            return result;
+            return false;
         }
 
-        // ★ 等待 MR 到達
-        private async Task<bool> WaitForMRArrivalAsync(RouteData route, int timeoutSeconds = 300)
+        /// <summary>產生一筆可執行隨機路徑：起點為 MR 目前位置，每 RackEveryN 筆內至少一筆到 Rack (輪流)</summary>
+        private MapRouteData PlanRandomRoute(ref int sinceRack, ref int rackIndex)
         {
-            var cts = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds));
+            if (!MR_PathFinder.IsMapLoaded) { LogOnce("地圖尚未載入，等待中"); return null; }
+            var pose = Mobile_Robot.LastState?.agvPosition;
+            if (pose == null) { LogOnce("尚未收到 MR state，等待中"); return null; }
+            _lastWaitMsg = null;
 
-            try
-            {
-                // TODO: 正式版替換為實際 MR 狀態判斷
-                // ====== 開發階段模擬：等 2 秒算到達 ======
-                await Task.Delay(2000, cts.Token);
-                Log?.WriteSystemLog("Core", $"[模擬] MR 已到達 {route.EndName}");
-                return true;
+            MR_PathFinder.WorldToMap(pose.x, pose.y, out double sx, out double sy);
+            var start = new RoutePoint { X = sx, Y = sy, IsCurrentPosition = true };
 
-                // ====== 正式版範例 ======
-                // while (!cts.Token.IsCancellationRequested)
-                // {
-                //     if (_mr.HasArrivedAt(route.EndID))
-                //         return true;
-                //     if (BreakFlag)
-                //         return false;
-                //     await Task.Delay(500, cts.Token);
-                // }
-                // return false;
-            }
-            catch (TaskCanceledException)
+            var racks = MR_PathFinder.GetStationsByType(StationTypes.Rack);
+            for (int attempt = 0; attempt < 20 && !BreakFlag; attempt++)
             {
-                return false;
+                RoutePoint target;
+                bool toRack = racks.Count > 0 && (sinceRack >= RackEveryN - 1 || _rnd.Next(RackEveryN) == 0);
+                if (toRack)
+                {
+                    var rack = racks[rackIndex % racks.Count];
+                    target = new RoutePoint { X = rack.X, Y = rack.Y, StationId = rack.ID };
+                }
+                else
+                {
+                    if (!MR_PathFinder.TryGetRandomFreePoint(_rnd, out PointF p)) continue;
+                    target = new RoutePoint { X = p.X, Y = p.Y };
+                }
+
+                double dx = target.X - sx, dy = target.Y - sy;
+                if (Math.Sqrt(dx * dx + dy * dy) * MR_PathFinder.MetersPerPixel < 1.0 && !toRack) continue;
+
+                var route = MR_PathFinder.PlanFreeRoute(new List<RoutePoint> { start, target });
+                if (route == null || !route.Success) continue;
+
+                if (toRack) { rackIndex++; sinceRack = 0; } else sinceRack++;
+                route.StartName = route.StartName ?? "MR";
+                route.EndName = route.EndName ?? (target.StationId ?? $"Free({target.X:F0},{target.Y:F0})");
+                Log.WriteSystemLog("Cycle", $"隨機路徑 -> {route.EndName}{(toRack ? " (Rack)" : "")}, 點數 {route.PathCoordinates.Count}");
+                return route;
             }
+            Log.WriteSystemLog("Cycle", "隨機路徑規劃失敗");
+            return null;
         }
 
         // ====== 事件註冊 ======
         private void HandleMissionStatusUpdated(MissionStatusReport report)
         {
             // 機器人回報狀態 (0: IDLE, 3: EXECUTING, 5: COMPLETED, 6: FAILED 等)
-            Log?.WriteSystemLog($"[Core] 收到任務進度: ID={report.MissionId}, Code={report.MissionStatusCode}, Target={report.CurrentTarget}");
+            Log.WriteSystemLog($"[Core] 收到任務進度: ID={report.MissionId}, Code={report.MissionStatusCode}, Target={report.CurrentTarget}");
 
             if (report.MissionStatusCode == 5) // COMPLETED
             {
-                Log?.WriteSystemLog($"[Core] 任務 {report.MissionId} 已完成！");
+                Log.WriteSystemLog($"[Core] 任務 {report.MissionId} 已完成！");
                 // 觸發下一階段邏輯...
             }
         }

@@ -1,0 +1,319 @@
+{
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 1,
+                "radian": 0
+            },
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    7.379528159439886,
+                    8.544885526505068
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 2,
+                "radian": 0
+            },
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    8.321358261899313,
+                    10.361172169274926
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 3,
+                "radian": 0
+            },
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    9.217680494023721,
+                    12.059480025366248
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 4,
+                "radian": 0
+            },
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    11.559418777785579,
+                    11.157183971089385
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 5,
+                "radian": 0
+            },
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    12.988531273131956,
+                    13.687719925794415
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 6,
+                "radian": 0
+            },
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    9.993277477434413,
+                    7.328457119613175
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 1,
+                "startid": 1,
+                "endid": 2
+            },
+            "geometry": {
+                "type": "MultiLineString",
+                "coordinates": [
+                    [
+                        [
+                            7.379528159439886,
+                            8.544885526505068
+                        ],
+                        [
+                            8.321358261899313,
+                            10.361172169274926
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 2,
+                "startid": 2,
+                "endid": 1
+            },
+            "geometry": {
+                "type": "MultiLineString",
+                "coordinates": [
+                    [
+                        [
+                            8.321358261899313,
+                            10.361172169274926
+                        ],
+                        [
+                            7.379528159439886,
+                            8.544885526505068
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 3,
+                "startid": 2,
+                "endid": 3
+            },
+            "geometry": {
+                "type": "MultiLineString",
+                "coordinates": [
+                    [
+                        [
+                            8.321358261899313,
+                            10.361172169274926
+                        ],
+                        [
+                            9.217680494023721,
+                            12.059480025366248
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 4,
+                "startid": 3,
+                "endid": 2
+            },
+            "geometry": {
+                "type": "MultiLineString",
+                "coordinates": [
+                    [
+                        [
+                            9.217680494023721,
+                            12.059480025366248
+                        ],
+                        [
+                            8.321358261899313,
+                            10.361172169274926
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 5,
+                "startid": 3,
+                "endid": 4
+            },
+            "geometry": {
+                "type": "MultiLineString",
+                "coordinates": [
+                    [
+                        [
+                            9.217680494023721,
+                            12.059480025366248
+                        ],
+                        [
+                            11.559418777785579,
+                            11.157183971089385
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 6,
+                "startid": 4,
+                "endid": 3
+            },
+            "geometry": {
+                "type": "MultiLineString",
+                "coordinates": [
+                    [
+                        [
+                            11.559418777785579,
+                            11.157183971089385
+                        ],
+                        [
+                            9.217680494023721,
+                            12.059480025366248
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 7,
+                "startid": 4,
+                "endid": 5
+            },
+            "geometry": {
+                "type": "MultiLineString",
+                "coordinates": [
+                    [
+                        [
+                            11.559418777785579,
+                            11.157183971089385
+                        ],
+                        [
+                            12.988531273131956,
+                            13.687719925794415
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 8,
+                "startid": 5,
+                "endid": 4
+            },
+            "geometry": {
+                "type": "MultiLineString",
+                "coordinates": [
+                    [
+                        [
+                            12.988531273131956,
+                            13.687719925794415
+                        ],
+                        [
+                            11.559418777785579,
+                            11.157183971089385
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 9,
+                "startid": 6,
+                "endid": 1
+            },
+            "geometry": {
+                "type": "MultiLineString",
+                "coordinates": [
+                    [
+                        [
+                            9.993277477434413,
+                            7.328457119613175
+                        ],
+                        [
+                            7.379528159439886,
+                            8.544885526505068
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "id": 10,
+                "startid": 1,
+                "endid": 6
+            },
+            "geometry": {
+                "type": "MultiLineString",
+                "coordinates": [
+                    [
+                        [
+                            7.379528159439886,
+                            8.544885526505068
+                        ],
+                        [
+                            9.993277477434413,
+                            7.328457119613175
+                        ]
+                    ]
+                ]
+            }
+        }
+    ]
+}

@@ -19,6 +19,7 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(UI));
             this.Timer1 = new System.Windows.Forms.Timer(this.components);
             this.ButtonSplit = new System.Windows.Forms.SplitContainer();
             this.MainSplit = new System.Windows.Forms.SplitContainer();
@@ -69,12 +70,12 @@
             this.lstPlannedRoute = new System.Windows.Forms.ListBox();
             this.PageOp = new System.Windows.Forms.TabPage();
             this.btnCycle = new System.Windows.Forms.Button();
-            this.btnCommunication = new System.Windows.Forms.Button();
             this.panelOpCenter = new System.Windows.Forms.Panel();
             this.lblOpRobotIcon = new System.Windows.Forms.Label();
             this.lblOpRobotLabel = new System.Windows.Forms.Label();
-            this.btnRobotDetail = new System.Windows.Forms.Button();
+            this.btnMRDetail = new System.Windows.Forms.Button();
             this.btnNavigation = new System.Windows.Forms.Button();
+            this.btnInterrupt = new System.Windows.Forms.Button();
             this.btnCharging = new System.Windows.Forms.Button();
             this.btnDispatch = new System.Windows.Forms.Button();
             this.btnEmergencyStop = new System.Windows.Forms.Button();
@@ -83,46 +84,8 @@
             this.btnDiagnostics = new System.Windows.Forms.Button();
             this.PageRobotDetail = new System.Windows.Forms.TabPage();
             this.mrControl1 = new MobileRobot.MRControl();
-            this.gbRobotInfo = new System.Windows.Forms.GroupBox();
-            this.lblRD_IP = new System.Windows.Forms.Label();
-            this.lblRD_IPValue = new System.Windows.Forms.Label();
-            this.lblRD_Model = new System.Windows.Forms.Label();
-            this.lblRD_ModelValue = new System.Windows.Forms.Label();
-            this.lblRD_FW = new System.Windows.Forms.Label();
-            this.lblRD_FWValue = new System.Windows.Forms.Label();
-            this.lblRD_Odometer = new System.Windows.Forms.Label();
-            this.lblRD_OdometerValue = new System.Windows.Forms.Label();
-            this.lblRD_ErrorCode = new System.Windows.Forms.Label();
-            this.lblRD_ErrorCodeValue = new System.Windows.Forms.Label();
-            this.gbRobotControl = new System.Windows.Forms.GroupBox();
-            this.btnRD_Start = new System.Windows.Forms.Button();
-            this.btnRD_Pause = new System.Windows.Forms.Button();
-            this.btnRD_Resume = new System.Windows.Forms.Button();
-            this.btnRD_Stop = new System.Windows.Forms.Button();
-            this.btnRD_Reset = new System.Windows.Forms.Button();
-            this.btnRD_Home = new System.Windows.Forms.Button();
-            this.gbRobotMotor = new System.Windows.Forms.GroupBox();
-            this.lblRD_MotorL = new System.Windows.Forms.Label();
-            this.lblRD_MotorLValue = new System.Windows.Forms.Label();
-            this.lblRD_MotorR = new System.Windows.Forms.Label();
-            this.lblRD_MotorRValue = new System.Windows.Forms.Label();
-            this.lblRD_MotorTemp = new System.Windows.Forms.Label();
-            this.lblRD_MotorTempValue = new System.Windows.Forms.Label();
-            this.gbRobotSensor = new System.Windows.Forms.GroupBox();
-            this.lblRD_Lidar = new System.Windows.Forms.Label();
-            this.lblRD_LidarValue = new System.Windows.Forms.Label();
-            this.lblRD_Bumper = new System.Windows.Forms.Label();
-            this.lblRD_BumperValue = new System.Windows.Forms.Label();
-            this.lblRD_Cliff = new System.Windows.Forms.Label();
-            this.lblRD_CliffValue = new System.Windows.Forms.Label();
-            this.dgvRobotLog = new System.Windows.Forms.DataGridView();
-            this.colLogTime = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colLogLevel = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colLogMessage = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.PageDispatchDetail = new System.Windows.Forms.TabPage();
             this.agvMapControl1 = new AGVMap.AGVMapControl();
-            this.PageCommunicationDetail = new System.Windows.Forms.TabPage();
-            this.mqtt1 = new AML.MQTT();
             this.tabLog = new System.Windows.Forms.TabPage();
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
             this.LogListSplit = new System.Windows.Forms.SplitContainer();
@@ -134,9 +97,7 @@
             this.LabelLogDueDate = new System.Windows.Forms.Label();
             this.LabelLogDateFrom = new System.Windows.Forms.Label();
             this.LogTree = new System.Windows.Forms.TreeView();
-            this.LogTab = new AML.AML_LogTab();
-            this.tabPage1 = new System.Windows.Forms.TabPage();
-            this.tabPage2 = new System.Windows.Forms.TabPage();
+            this.Log = new AML.AML_LogTab();
             this.tabHistory = new System.Windows.Forms.TabPage();
             this.tabSetting = new System.Windows.Forms.TabPage();
             this.SettingSplit = new System.Windows.Forms.SplitContainer();
@@ -200,13 +161,7 @@
             this.PageOp.SuspendLayout();
             this.panelOpCenter.SuspendLayout();
             this.PageRobotDetail.SuspendLayout();
-            this.gbRobotInfo.SuspendLayout();
-            this.gbRobotControl.SuspendLayout();
-            this.gbRobotMotor.SuspendLayout();
-            this.gbRobotSensor.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvRobotLog)).BeginInit();
             this.PageDispatchDetail.SuspendLayout();
-            this.PageCommunicationDetail.SuspendLayout();
             this.tabLog.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
@@ -217,7 +172,6 @@
             this.LogListSplit.Panel2.SuspendLayout();
             this.LogListSplit.SuspendLayout();
             this.GB_LogDataLoad.SuspendLayout();
-            this.LogTab.SuspendLayout();
             this.tabSetting.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.SettingSplit)).BeginInit();
             this.SettingSplit.Panel2.SuspendLayout();
@@ -427,6 +381,7 @@
             // picLogo
             // 
             this.picLogo.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.picLogo.Image = ((System.Drawing.Image)(resources.GetObject("picLogo.Image")));
             this.picLogo.Location = new System.Drawing.Point(264, 100);
             this.picLogo.Name = "picLogo";
             this.picLogo.Size = new System.Drawing.Size(500, 500);
@@ -541,7 +496,6 @@
             this.Optab.Controls.Add(this.PageOp);
             this.Optab.Controls.Add(this.PageRobotDetail);
             this.Optab.Controls.Add(this.PageDispatchDetail);
-            this.Optab.Controls.Add(this.PageCommunicationDetail);
             this.Optab.Dock = System.Windows.Forms.DockStyle.Fill;
             this.Optab.Font = new System.Drawing.Font("微軟正黑體", 12F);
             this.Optab.Location = new System.Drawing.Point(0, 0);
@@ -793,17 +747,17 @@
             this.lstPlannedRoute.ItemHeight = 18;
             this.lstPlannedRoute.Location = new System.Drawing.Point(10, 28);
             this.lstPlannedRoute.Name = "lstPlannedRoute";
-            this.lstPlannedRoute.Size = new System.Drawing.Size(765, 202);
+            this.lstPlannedRoute.Size = new System.Drawing.Size(765, 184);
             this.lstPlannedRoute.TabIndex = 0;
             // 
             // PageOp
             // 
             this.PageOp.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(231)))), ((int)(((byte)(231)))));
             this.PageOp.Controls.Add(this.btnCycle);
-            this.PageOp.Controls.Add(this.btnCommunication);
             this.PageOp.Controls.Add(this.panelOpCenter);
-            this.PageOp.Controls.Add(this.btnRobotDetail);
+            this.PageOp.Controls.Add(this.btnMRDetail);
             this.PageOp.Controls.Add(this.btnNavigation);
+            this.PageOp.Controls.Add(this.btnInterrupt);
             this.PageOp.Controls.Add(this.btnCharging);
             this.PageOp.Controls.Add(this.btnDispatch);
             this.PageOp.Controls.Add(this.btnEmergencyStop);
@@ -812,7 +766,7 @@
             this.PageOp.Controls.Add(this.btnDiagnostics);
             this.PageOp.Location = new System.Drawing.Point(4, 29);
             this.PageOp.Name = "PageOp";
-            this.PageOp.Size = new System.Drawing.Size(192, 67);
+            this.PageOp.Size = new System.Drawing.Size(1730, 848);
             this.PageOp.TabIndex = 1;
             this.PageOp.Text = "Operation";
             // 
@@ -829,20 +783,6 @@
             this.btnCycle.Text = "∞ Cycle";
             this.btnCycle.UseVisualStyleBackColor = false;
             this.btnCycle.Click += new System.EventHandler(this.btnCycle_Click);
-            // 
-            // btnCommunication
-            // 
-            this.btnCommunication.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(76)))), ((int)(((byte)(175)))), ((int)(((byte)(80)))));
-            this.btnCommunication.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCommunication.Font = new System.Drawing.Font("微軟正黑體", 13F, System.Drawing.FontStyle.Bold);
-            this.btnCommunication.ForeColor = System.Drawing.Color.White;
-            this.btnCommunication.Location = new System.Drawing.Point(1330, 210);
-            this.btnCommunication.Name = "btnCommunication";
-            this.btnCommunication.Size = new System.Drawing.Size(200, 70);
-            this.btnCommunication.TabIndex = 9;
-            this.btnCommunication.Text = "Communication";
-            this.btnCommunication.UseVisualStyleBackColor = false;
-            this.btnCommunication.Click += new System.EventHandler(this.btnCommunication_Click);
             // 
             // panelOpCenter
             // 
@@ -876,19 +816,19 @@
             this.lblOpRobotLabel.Text = "Mobile Robot - AMR01";
             this.lblOpRobotLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
-            // btnRobotDetail
+            // btnMRDetail
             // 
-            this.btnRobotDetail.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(122)))), ((int)(((byte)(204)))));
-            this.btnRobotDetail.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRobotDetail.Font = new System.Drawing.Font("微軟正黑體", 13F, System.Drawing.FontStyle.Bold);
-            this.btnRobotDetail.ForeColor = System.Drawing.Color.White;
-            this.btnRobotDetail.Location = new System.Drawing.Point(765, 130);
-            this.btnRobotDetail.Name = "btnRobotDetail";
-            this.btnRobotDetail.Size = new System.Drawing.Size(200, 70);
-            this.btnRobotDetail.TabIndex = 1;
-            this.btnRobotDetail.Text = "🔍 Robot Detail";
-            this.btnRobotDetail.UseVisualStyleBackColor = false;
-            this.btnRobotDetail.Click += new System.EventHandler(this.btnRobotDetail_Click);
+            this.btnMRDetail.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(122)))), ((int)(((byte)(204)))));
+            this.btnMRDetail.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnMRDetail.Font = new System.Drawing.Font("微軟正黑體", 13F, System.Drawing.FontStyle.Bold);
+            this.btnMRDetail.ForeColor = System.Drawing.Color.White;
+            this.btnMRDetail.Location = new System.Drawing.Point(765, 130);
+            this.btnMRDetail.Name = "btnMRDetail";
+            this.btnMRDetail.Size = new System.Drawing.Size(200, 70);
+            this.btnMRDetail.TabIndex = 1;
+            this.btnMRDetail.Text = "MR Detail";
+            this.btnMRDetail.UseVisualStyleBackColor = false;
+            this.btnMRDetail.Click += new System.EventHandler(this.btnMRDetail_Click);
             // 
             // btnNavigation
             // 
@@ -903,6 +843,20 @@
             this.btnNavigation.Text = "🧭 Navigation";
             this.btnNavigation.UseVisualStyleBackColor = false;
             this.btnNavigation.Click += new System.EventHandler(this.btnNavigation_Click);
+            // 
+            // btnInterrupt
+            // 
+            this.btnInterrupt.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(126)))), ((int)(((byte)(34)))));
+            this.btnInterrupt.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnInterrupt.Font = new System.Drawing.Font("微軟正黑體", 13F, System.Drawing.FontStyle.Bold);
+            this.btnInterrupt.ForeColor = System.Drawing.Color.White;
+            this.btnInterrupt.Location = new System.Drawing.Point(200, 210);
+            this.btnInterrupt.Name = "btnInterrupt";
+            this.btnInterrupt.Size = new System.Drawing.Size(200, 70);
+            this.btnInterrupt.TabIndex = 3;
+            this.btnInterrupt.Text = "⏹ Interrupt";
+            this.btnInterrupt.UseVisualStyleBackColor = false;
+            this.btnInterrupt.Click += new System.EventHandler(this.btnInterrupt_Click);
             // 
             // btnCharging
             // 
@@ -992,14 +946,9 @@
             // 
             this.PageRobotDetail.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(231)))), ((int)(((byte)(231)))));
             this.PageRobotDetail.Controls.Add(this.mrControl1);
-            this.PageRobotDetail.Controls.Add(this.gbRobotInfo);
-            this.PageRobotDetail.Controls.Add(this.gbRobotControl);
-            this.PageRobotDetail.Controls.Add(this.gbRobotMotor);
-            this.PageRobotDetail.Controls.Add(this.gbRobotSensor);
-            this.PageRobotDetail.Controls.Add(this.dgvRobotLog);
             this.PageRobotDetail.Location = new System.Drawing.Point(4, 29);
             this.PageRobotDetail.Name = "PageRobotDetail";
-            this.PageRobotDetail.Size = new System.Drawing.Size(192, 67);
+            this.PageRobotDetail.Size = new System.Drawing.Size(1730, 848);
             this.PageRobotDetail.TabIndex = 2;
             this.PageRobotDetail.Text = "RobotDetail";
             // 
@@ -1010,405 +959,8 @@
             this.mrControl1.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.mrControl1.Location = new System.Drawing.Point(0, 0);
             this.mrControl1.Name = "mrControl1";
-            this.mrControl1.Size = new System.Drawing.Size(192, 67);
+            this.mrControl1.Size = new System.Drawing.Size(1730, 848);
             this.mrControl1.TabIndex = 5;
-            // 
-            // gbRobotInfo
-            // 
-            this.gbRobotInfo.Controls.Add(this.lblRD_IP);
-            this.gbRobotInfo.Controls.Add(this.lblRD_IPValue);
-            this.gbRobotInfo.Controls.Add(this.lblRD_Model);
-            this.gbRobotInfo.Controls.Add(this.lblRD_ModelValue);
-            this.gbRobotInfo.Controls.Add(this.lblRD_FW);
-            this.gbRobotInfo.Controls.Add(this.lblRD_FWValue);
-            this.gbRobotInfo.Controls.Add(this.lblRD_Odometer);
-            this.gbRobotInfo.Controls.Add(this.lblRD_OdometerValue);
-            this.gbRobotInfo.Controls.Add(this.lblRD_ErrorCode);
-            this.gbRobotInfo.Controls.Add(this.lblRD_ErrorCodeValue);
-            this.gbRobotInfo.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
-            this.gbRobotInfo.Location = new System.Drawing.Point(10, 10);
-            this.gbRobotInfo.Name = "gbRobotInfo";
-            this.gbRobotInfo.Size = new System.Drawing.Size(500, 250);
-            this.gbRobotInfo.TabIndex = 1;
-            this.gbRobotInfo.TabStop = false;
-            this.gbRobotInfo.Text = "Robot Information";
-            // 
-            // lblRD_IP
-            // 
-            this.lblRD_IP.Font = new System.Drawing.Font("微軟正黑體", 11F);
-            this.lblRD_IP.Location = new System.Drawing.Point(15, 35);
-            this.lblRD_IP.Name = "lblRD_IP";
-            this.lblRD_IP.Size = new System.Drawing.Size(130, 25);
-            this.lblRD_IP.TabIndex = 0;
-            this.lblRD_IP.Text = "IP Address :";
-            // 
-            // lblRD_IPValue
-            // 
-            this.lblRD_IPValue.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Bold);
-            this.lblRD_IPValue.Location = new System.Drawing.Point(150, 35);
-            this.lblRD_IPValue.Name = "lblRD_IPValue";
-            this.lblRD_IPValue.Size = new System.Drawing.Size(300, 25);
-            this.lblRD_IPValue.TabIndex = 1;
-            this.lblRD_IPValue.Text = "192.168.1.100";
-            // 
-            // lblRD_Model
-            // 
-            this.lblRD_Model.Font = new System.Drawing.Font("微軟正黑體", 11F);
-            this.lblRD_Model.Location = new System.Drawing.Point(15, 70);
-            this.lblRD_Model.Name = "lblRD_Model";
-            this.lblRD_Model.Size = new System.Drawing.Size(130, 25);
-            this.lblRD_Model.TabIndex = 2;
-            this.lblRD_Model.Text = "Model :";
-            // 
-            // lblRD_ModelValue
-            // 
-            this.lblRD_ModelValue.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Bold);
-            this.lblRD_ModelValue.Location = new System.Drawing.Point(150, 70);
-            this.lblRD_ModelValue.Name = "lblRD_ModelValue";
-            this.lblRD_ModelValue.Size = new System.Drawing.Size(300, 25);
-            this.lblRD_ModelValue.TabIndex = 3;
-            this.lblRD_ModelValue.Text = "AMR-2000";
-            // 
-            // lblRD_FW
-            // 
-            this.lblRD_FW.Font = new System.Drawing.Font("微軟正黑體", 11F);
-            this.lblRD_FW.Location = new System.Drawing.Point(15, 105);
-            this.lblRD_FW.Name = "lblRD_FW";
-            this.lblRD_FW.Size = new System.Drawing.Size(130, 25);
-            this.lblRD_FW.TabIndex = 4;
-            this.lblRD_FW.Text = "Firmware :";
-            // 
-            // lblRD_FWValue
-            // 
-            this.lblRD_FWValue.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Bold);
-            this.lblRD_FWValue.Location = new System.Drawing.Point(150, 105);
-            this.lblRD_FWValue.Name = "lblRD_FWValue";
-            this.lblRD_FWValue.Size = new System.Drawing.Size(300, 25);
-            this.lblRD_FWValue.TabIndex = 5;
-            this.lblRD_FWValue.Text = "v3.2.1";
-            // 
-            // lblRD_Odometer
-            // 
-            this.lblRD_Odometer.Font = new System.Drawing.Font("微軟正黑體", 11F);
-            this.lblRD_Odometer.Location = new System.Drawing.Point(15, 140);
-            this.lblRD_Odometer.Name = "lblRD_Odometer";
-            this.lblRD_Odometer.Size = new System.Drawing.Size(130, 25);
-            this.lblRD_Odometer.TabIndex = 6;
-            this.lblRD_Odometer.Text = "Odometer :";
-            // 
-            // lblRD_OdometerValue
-            // 
-            this.lblRD_OdometerValue.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Bold);
-            this.lblRD_OdometerValue.Location = new System.Drawing.Point(150, 140);
-            this.lblRD_OdometerValue.Name = "lblRD_OdometerValue";
-            this.lblRD_OdometerValue.Size = new System.Drawing.Size(300, 25);
-            this.lblRD_OdometerValue.TabIndex = 7;
-            this.lblRD_OdometerValue.Text = "12,345 m";
-            // 
-            // lblRD_ErrorCode
-            // 
-            this.lblRD_ErrorCode.Font = new System.Drawing.Font("微軟正黑體", 11F);
-            this.lblRD_ErrorCode.Location = new System.Drawing.Point(15, 175);
-            this.lblRD_ErrorCode.Name = "lblRD_ErrorCode";
-            this.lblRD_ErrorCode.Size = new System.Drawing.Size(130, 25);
-            this.lblRD_ErrorCode.TabIndex = 8;
-            this.lblRD_ErrorCode.Text = "Error Code :";
-            // 
-            // lblRD_ErrorCodeValue
-            // 
-            this.lblRD_ErrorCodeValue.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Bold);
-            this.lblRD_ErrorCodeValue.ForeColor = System.Drawing.Color.Green;
-            this.lblRD_ErrorCodeValue.Location = new System.Drawing.Point(150, 175);
-            this.lblRD_ErrorCodeValue.Name = "lblRD_ErrorCodeValue";
-            this.lblRD_ErrorCodeValue.Size = new System.Drawing.Size(300, 25);
-            this.lblRD_ErrorCodeValue.TabIndex = 9;
-            this.lblRD_ErrorCodeValue.Text = "None";
-            // 
-            // gbRobotControl
-            // 
-            this.gbRobotControl.Controls.Add(this.btnRD_Start);
-            this.gbRobotControl.Controls.Add(this.btnRD_Pause);
-            this.gbRobotControl.Controls.Add(this.btnRD_Resume);
-            this.gbRobotControl.Controls.Add(this.btnRD_Stop);
-            this.gbRobotControl.Controls.Add(this.btnRD_Reset);
-            this.gbRobotControl.Controls.Add(this.btnRD_Home);
-            this.gbRobotControl.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
-            this.gbRobotControl.Location = new System.Drawing.Point(520, 10);
-            this.gbRobotControl.Name = "gbRobotControl";
-            this.gbRobotControl.Size = new System.Drawing.Size(500, 250);
-            this.gbRobotControl.TabIndex = 2;
-            this.gbRobotControl.TabStop = false;
-            this.gbRobotControl.Text = "Robot Control";
-            // 
-            // btnRD_Start
-            // 
-            this.btnRD_Start.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(76)))), ((int)(((byte)(175)))), ((int)(((byte)(80)))));
-            this.btnRD_Start.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRD_Start.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
-            this.btnRD_Start.ForeColor = System.Drawing.Color.White;
-            this.btnRD_Start.Location = new System.Drawing.Point(15, 35);
-            this.btnRD_Start.Name = "btnRD_Start";
-            this.btnRD_Start.Size = new System.Drawing.Size(145, 55);
-            this.btnRD_Start.TabIndex = 0;
-            this.btnRD_Start.Text = "▶ Start";
-            this.btnRD_Start.UseVisualStyleBackColor = false;
-            this.btnRD_Start.Click += new System.EventHandler(this.btnRD_Start_Click);
-            // 
-            // btnRD_Pause
-            // 
-            this.btnRD_Pause.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(193)))), ((int)(((byte)(7)))));
-            this.btnRD_Pause.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRD_Pause.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
-            this.btnRD_Pause.Location = new System.Drawing.Point(170, 35);
-            this.btnRD_Pause.Name = "btnRD_Pause";
-            this.btnRD_Pause.Size = new System.Drawing.Size(145, 55);
-            this.btnRD_Pause.TabIndex = 1;
-            this.btnRD_Pause.Text = "⏸ Pause";
-            this.btnRD_Pause.UseVisualStyleBackColor = false;
-            this.btnRD_Pause.Click += new System.EventHandler(this.btnRD_Pause_Click);
-            // 
-            // btnRD_Resume
-            // 
-            this.btnRD_Resume.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(150)))), ((int)(((byte)(136)))));
-            this.btnRD_Resume.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRD_Resume.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
-            this.btnRD_Resume.ForeColor = System.Drawing.Color.White;
-            this.btnRD_Resume.Location = new System.Drawing.Point(325, 35);
-            this.btnRD_Resume.Name = "btnRD_Resume";
-            this.btnRD_Resume.Size = new System.Drawing.Size(145, 55);
-            this.btnRD_Resume.TabIndex = 2;
-            this.btnRD_Resume.Text = "⏯ Resume";
-            this.btnRD_Resume.UseVisualStyleBackColor = false;
-            this.btnRD_Resume.Click += new System.EventHandler(this.btnRD_Resume_Click);
-            // 
-            // btnRD_Stop
-            // 
-            this.btnRD_Stop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(67)))), ((int)(((byte)(54)))));
-            this.btnRD_Stop.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRD_Stop.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
-            this.btnRD_Stop.ForeColor = System.Drawing.Color.White;
-            this.btnRD_Stop.Location = new System.Drawing.Point(15, 100);
-            this.btnRD_Stop.Name = "btnRD_Stop";
-            this.btnRD_Stop.Size = new System.Drawing.Size(145, 55);
-            this.btnRD_Stop.TabIndex = 3;
-            this.btnRD_Stop.Text = "⏹ Stop";
-            this.btnRD_Stop.UseVisualStyleBackColor = false;
-            this.btnRD_Stop.Click += new System.EventHandler(this.btnRD_Stop_Click);
-            // 
-            // btnRD_Reset
-            // 
-            this.btnRD_Reset.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(96)))), ((int)(((byte)(125)))), ((int)(((byte)(139)))));
-            this.btnRD_Reset.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRD_Reset.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
-            this.btnRD_Reset.ForeColor = System.Drawing.Color.White;
-            this.btnRD_Reset.Location = new System.Drawing.Point(170, 100);
-            this.btnRD_Reset.Name = "btnRD_Reset";
-            this.btnRD_Reset.Size = new System.Drawing.Size(145, 55);
-            this.btnRD_Reset.TabIndex = 4;
-            this.btnRD_Reset.Text = "🔄 Reset";
-            this.btnRD_Reset.UseVisualStyleBackColor = false;
-            this.btnRD_Reset.Click += new System.EventHandler(this.btnRD_Reset_Click);
-            // 
-            // btnRD_Home
-            // 
-            this.btnRD_Home.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(150)))), ((int)(((byte)(243)))));
-            this.btnRD_Home.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRD_Home.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
-            this.btnRD_Home.ForeColor = System.Drawing.Color.White;
-            this.btnRD_Home.Location = new System.Drawing.Point(325, 100);
-            this.btnRD_Home.Name = "btnRD_Home";
-            this.btnRD_Home.Size = new System.Drawing.Size(145, 55);
-            this.btnRD_Home.TabIndex = 5;
-            this.btnRD_Home.Text = "🏠 Home";
-            this.btnRD_Home.UseVisualStyleBackColor = false;
-            this.btnRD_Home.Click += new System.EventHandler(this.btnRD_Home_Click);
-            // 
-            // gbRobotMotor
-            // 
-            this.gbRobotMotor.Controls.Add(this.lblRD_MotorL);
-            this.gbRobotMotor.Controls.Add(this.lblRD_MotorLValue);
-            this.gbRobotMotor.Controls.Add(this.lblRD_MotorR);
-            this.gbRobotMotor.Controls.Add(this.lblRD_MotorRValue);
-            this.gbRobotMotor.Controls.Add(this.lblRD_MotorTemp);
-            this.gbRobotMotor.Controls.Add(this.lblRD_MotorTempValue);
-            this.gbRobotMotor.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
-            this.gbRobotMotor.Location = new System.Drawing.Point(10, 270);
-            this.gbRobotMotor.Name = "gbRobotMotor";
-            this.gbRobotMotor.Size = new System.Drawing.Size(500, 140);
-            this.gbRobotMotor.TabIndex = 3;
-            this.gbRobotMotor.TabStop = false;
-            this.gbRobotMotor.Text = "Motor Status";
-            // 
-            // lblRD_MotorL
-            // 
-            this.lblRD_MotorL.Font = new System.Drawing.Font("微軟正黑體", 11F);
-            this.lblRD_MotorL.Location = new System.Drawing.Point(15, 35);
-            this.lblRD_MotorL.Name = "lblRD_MotorL";
-            this.lblRD_MotorL.Size = new System.Drawing.Size(150, 25);
-            this.lblRD_MotorL.TabIndex = 0;
-            this.lblRD_MotorL.Text = "Left Motor :";
-            // 
-            // lblRD_MotorLValue
-            // 
-            this.lblRD_MotorLValue.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Bold);
-            this.lblRD_MotorLValue.Location = new System.Drawing.Point(170, 35);
-            this.lblRD_MotorLValue.Name = "lblRD_MotorLValue";
-            this.lblRD_MotorLValue.Size = new System.Drawing.Size(200, 25);
-            this.lblRD_MotorLValue.TabIndex = 1;
-            this.lblRD_MotorLValue.Text = "0 RPM";
-            // 
-            // lblRD_MotorR
-            // 
-            this.lblRD_MotorR.Font = new System.Drawing.Font("微軟正黑體", 11F);
-            this.lblRD_MotorR.Location = new System.Drawing.Point(15, 65);
-            this.lblRD_MotorR.Name = "lblRD_MotorR";
-            this.lblRD_MotorR.Size = new System.Drawing.Size(150, 25);
-            this.lblRD_MotorR.TabIndex = 2;
-            this.lblRD_MotorR.Text = "Right Motor :";
-            // 
-            // lblRD_MotorRValue
-            // 
-            this.lblRD_MotorRValue.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Bold);
-            this.lblRD_MotorRValue.Location = new System.Drawing.Point(170, 65);
-            this.lblRD_MotorRValue.Name = "lblRD_MotorRValue";
-            this.lblRD_MotorRValue.Size = new System.Drawing.Size(200, 25);
-            this.lblRD_MotorRValue.TabIndex = 3;
-            this.lblRD_MotorRValue.Text = "0 RPM";
-            // 
-            // lblRD_MotorTemp
-            // 
-            this.lblRD_MotorTemp.Font = new System.Drawing.Font("微軟正黑體", 11F);
-            this.lblRD_MotorTemp.Location = new System.Drawing.Point(15, 95);
-            this.lblRD_MotorTemp.Name = "lblRD_MotorTemp";
-            this.lblRD_MotorTemp.Size = new System.Drawing.Size(150, 25);
-            this.lblRD_MotorTemp.TabIndex = 4;
-            this.lblRD_MotorTemp.Text = "Temperature :";
-            // 
-            // lblRD_MotorTempValue
-            // 
-            this.lblRD_MotorTempValue.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Bold);
-            this.lblRD_MotorTempValue.Location = new System.Drawing.Point(170, 95);
-            this.lblRD_MotorTempValue.Name = "lblRD_MotorTempValue";
-            this.lblRD_MotorTempValue.Size = new System.Drawing.Size(200, 25);
-            this.lblRD_MotorTempValue.TabIndex = 5;
-            this.lblRD_MotorTempValue.Text = "35.2 °C";
-            // 
-            // gbRobotSensor
-            // 
-            this.gbRobotSensor.Controls.Add(this.lblRD_Lidar);
-            this.gbRobotSensor.Controls.Add(this.lblRD_LidarValue);
-            this.gbRobotSensor.Controls.Add(this.lblRD_Bumper);
-            this.gbRobotSensor.Controls.Add(this.lblRD_BumperValue);
-            this.gbRobotSensor.Controls.Add(this.lblRD_Cliff);
-            this.gbRobotSensor.Controls.Add(this.lblRD_CliffValue);
-            this.gbRobotSensor.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
-            this.gbRobotSensor.Location = new System.Drawing.Point(520, 270);
-            this.gbRobotSensor.Name = "gbRobotSensor";
-            this.gbRobotSensor.Size = new System.Drawing.Size(500, 140);
-            this.gbRobotSensor.TabIndex = 4;
-            this.gbRobotSensor.TabStop = false;
-            this.gbRobotSensor.Text = "Sensor Status";
-            // 
-            // lblRD_Lidar
-            // 
-            this.lblRD_Lidar.Font = new System.Drawing.Font("微軟正黑體", 11F);
-            this.lblRD_Lidar.Location = new System.Drawing.Point(15, 35);
-            this.lblRD_Lidar.Name = "lblRD_Lidar";
-            this.lblRD_Lidar.Size = new System.Drawing.Size(130, 25);
-            this.lblRD_Lidar.TabIndex = 0;
-            this.lblRD_Lidar.Text = "Lidar :";
-            // 
-            // lblRD_LidarValue
-            // 
-            this.lblRD_LidarValue.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Bold);
-            this.lblRD_LidarValue.ForeColor = System.Drawing.Color.Green;
-            this.lblRD_LidarValue.Location = new System.Drawing.Point(150, 35);
-            this.lblRD_LidarValue.Name = "lblRD_LidarValue";
-            this.lblRD_LidarValue.Size = new System.Drawing.Size(200, 25);
-            this.lblRD_LidarValue.TabIndex = 1;
-            this.lblRD_LidarValue.Text = "● Normal";
-            // 
-            // lblRD_Bumper
-            // 
-            this.lblRD_Bumper.Font = new System.Drawing.Font("微軟正黑體", 11F);
-            this.lblRD_Bumper.Location = new System.Drawing.Point(15, 65);
-            this.lblRD_Bumper.Name = "lblRD_Bumper";
-            this.lblRD_Bumper.Size = new System.Drawing.Size(130, 25);
-            this.lblRD_Bumper.TabIndex = 2;
-            this.lblRD_Bumper.Text = "Bumper :";
-            // 
-            // lblRD_BumperValue
-            // 
-            this.lblRD_BumperValue.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Bold);
-            this.lblRD_BumperValue.ForeColor = System.Drawing.Color.Green;
-            this.lblRD_BumperValue.Location = new System.Drawing.Point(150, 65);
-            this.lblRD_BumperValue.Name = "lblRD_BumperValue";
-            this.lblRD_BumperValue.Size = new System.Drawing.Size(200, 25);
-            this.lblRD_BumperValue.TabIndex = 3;
-            this.lblRD_BumperValue.Text = "● Clear";
-            // 
-            // lblRD_Cliff
-            // 
-            this.lblRD_Cliff.Font = new System.Drawing.Font("微軟正黑體", 11F);
-            this.lblRD_Cliff.Location = new System.Drawing.Point(15, 95);
-            this.lblRD_Cliff.Name = "lblRD_Cliff";
-            this.lblRD_Cliff.Size = new System.Drawing.Size(130, 25);
-            this.lblRD_Cliff.TabIndex = 4;
-            this.lblRD_Cliff.Text = "Cliff :";
-            // 
-            // lblRD_CliffValue
-            // 
-            this.lblRD_CliffValue.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Bold);
-            this.lblRD_CliffValue.ForeColor = System.Drawing.Color.Green;
-            this.lblRD_CliffValue.Location = new System.Drawing.Point(150, 95);
-            this.lblRD_CliffValue.Name = "lblRD_CliffValue";
-            this.lblRD_CliffValue.Size = new System.Drawing.Size(200, 25);
-            this.lblRD_CliffValue.TabIndex = 5;
-            this.lblRD_CliffValue.Text = "● Safe";
-            // 
-            // dgvRobotLog
-            // 
-            this.dgvRobotLog.AllowUserToAddRows = false;
-            this.dgvRobotLog.AllowUserToDeleteRows = false;
-            this.dgvRobotLog.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvRobotLog.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvRobotLog.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.colLogTime,
-            this.colLogLevel,
-            this.colLogMessage});
-            this.dgvRobotLog.Font = new System.Drawing.Font("Consolas", 10F);
-            this.dgvRobotLog.Location = new System.Drawing.Point(10, 420);
-            this.dgvRobotLog.Name = "dgvRobotLog";
-            this.dgvRobotLog.ReadOnly = true;
-            this.dgvRobotLog.RowHeadersVisible = false;
-            this.dgvRobotLog.RowHeadersWidth = 62;
-            this.dgvRobotLog.RowTemplate.Height = 24;
-            this.dgvRobotLog.Size = new System.Drawing.Size(1710, 420);
-            this.dgvRobotLog.TabIndex = 0;
-            // 
-            // colLogTime
-            // 
-            this.colLogTime.FillWeight = 25F;
-            this.colLogTime.HeaderText = "Time";
-            this.colLogTime.MinimumWidth = 8;
-            this.colLogTime.Name = "colLogTime";
-            this.colLogTime.ReadOnly = true;
-            // 
-            // colLogLevel
-            // 
-            this.colLogLevel.FillWeight = 10F;
-            this.colLogLevel.HeaderText = "Level";
-            this.colLogLevel.MinimumWidth = 8;
-            this.colLogLevel.Name = "colLogLevel";
-            this.colLogLevel.ReadOnly = true;
-            // 
-            // colLogMessage
-            // 
-            this.colLogMessage.FillWeight = 65F;
-            this.colLogMessage.HeaderText = "Message";
-            this.colLogMessage.MinimumWidth = 8;
-            this.colLogMessage.Name = "colLogMessage";
-            this.colLogMessage.ReadOnly = true;
             // 
             // PageDispatchDetail
             // 
@@ -1417,7 +969,7 @@
             this.PageDispatchDetail.Location = new System.Drawing.Point(4, 29);
             this.PageDispatchDetail.Name = "PageDispatchDetail";
             this.PageDispatchDetail.Padding = new System.Windows.Forms.Padding(3);
-            this.PageDispatchDetail.Size = new System.Drawing.Size(192, 67);
+            this.PageDispatchDetail.Size = new System.Drawing.Size(1730, 848);
             this.PageDispatchDetail.TabIndex = 3;
             this.PageDispatchDetail.Text = "DispatchDetail";
             // 
@@ -1425,30 +977,10 @@
             // 
             this.agvMapControl1.Font = new System.Drawing.Font("微軟正黑體", 12F);
             this.agvMapControl1.Location = new System.Drawing.Point(23, 6);
+            this.agvMapControl1.MmPerPixel = 30D;
             this.agvMapControl1.Name = "agvMapControl1";
             this.agvMapControl1.Size = new System.Drawing.Size(1674, 815);
             this.agvMapControl1.TabIndex = 0;
-            // 
-            // PageCommunicationDetail
-            // 
-            this.PageCommunicationDetail.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(231)))), ((int)(((byte)(231)))));
-            this.PageCommunicationDetail.Controls.Add(this.mqtt1);
-            this.PageCommunicationDetail.Location = new System.Drawing.Point(4, 29);
-            this.PageCommunicationDetail.Name = "PageCommunicationDetail";
-            this.PageCommunicationDetail.Padding = new System.Windows.Forms.Padding(3);
-            this.PageCommunicationDetail.Size = new System.Drawing.Size(1730, 848);
-            this.PageCommunicationDetail.TabIndex = 4;
-            this.PageCommunicationDetail.Text = "CommunicationDetail";
-            // 
-            // mqtt1
-            // 
-            this.mqtt1.AutoSize = true;
-            this.mqtt1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.mqtt1.Location = new System.Drawing.Point(3, 3);
-            this.mqtt1.Margin = new System.Windows.Forms.Padding(729, 552, 729, 552);
-            this.mqtt1.Name = "mqtt1";
-            this.mqtt1.Size = new System.Drawing.Size(1724, 842);
-            this.mqtt1.TabIndex = 0;
             // 
             // tabLog
             // 
@@ -1472,7 +1004,7 @@
             // 
             // splitContainer1.Panel2
             // 
-            this.splitContainer1.Panel2.Controls.Add(this.LogTab);
+            this.splitContainer1.Panel2.Controls.Add(this.Log);
             this.splitContainer1.Size = new System.Drawing.Size(1738, 881);
             this.splitContainer1.SplitterDistance = 320;
             this.splitContainer1.TabIndex = 0;
@@ -1583,38 +1115,16 @@
             this.LogTree.BeforeExpand += new System.Windows.Forms.TreeViewCancelEventHandler(this.LogTree_BeforeExpand);
             this.LogTree.DoubleClick += new System.EventHandler(this.LogTree_DoubleClick);
             // 
-            // LogTab
+            // Log
             // 
-            this.LogTab.Controls.Add(this.tabPage1);
-            this.LogTab.Controls.Add(this.tabPage2);
-            this.LogTab.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.LogTab.FolderPath = null;
-            this.LogTab.Location = new System.Drawing.Point(0, 0);
-            this.LogTab.Name = "LogTab";
-            this.LogTab.SelectedIndex = 0;
-            this.LogTab.Size = new System.Drawing.Size(1414, 881);
-            this.LogTab.TabIndex = 0;
-            this.LogTab.UserName = null;
-            // 
-            // tabPage1
-            // 
-            this.tabPage1.Location = new System.Drawing.Point(4, 22);
-            this.tabPage1.Name = "tabPage1";
-            this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage1.Size = new System.Drawing.Size(1406, 855);
-            this.tabPage1.TabIndex = 1;
-            this.tabPage1.Text = "tabPage1";
-            this.tabPage1.UseVisualStyleBackColor = true;
-            // 
-            // tabPage2
-            // 
-            this.tabPage2.Location = new System.Drawing.Point(4, 22);
-            this.tabPage2.Name = "tabPage2";
-            this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage2.Size = new System.Drawing.Size(1406, 855);
-            this.tabPage2.TabIndex = 2;
-            this.tabPage2.Text = "tabPage2";
-            this.tabPage2.UseVisualStyleBackColor = true;
+            this.Log.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.Log.FolderPath = null;
+            this.Log.Location = new System.Drawing.Point(0, 0);
+            this.Log.Name = "Log";
+            this.Log.SelectedIndex = 0;
+            this.Log.Size = new System.Drawing.Size(1414, 881);
+            this.Log.TabIndex = 0;
+            this.Log.UserName = null;
             // 
             // tabHistory
             // 
@@ -1735,6 +1245,7 @@
             // 
             // AMLLogo
             // 
+            this.AMLLogo.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("AMLLogo.BackgroundImage")));
             this.AMLLogo.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
             this.AMLLogo.Location = new System.Drawing.Point(22, 15);
             this.AMLLogo.Name = "AMLLogo";
@@ -1756,6 +1267,8 @@
             // 
             this.BtExit.AutoSize = true;
             this.BtExit.BackColor = System.Drawing.SystemColors.Control;
+            this.BtExit.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BtExit.BackgroundImage")));
+            this.BtExit.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;
             this.BtExit.Dock = System.Windows.Forms.DockStyle.Top;
             this.BtExit.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.BtExit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -1775,6 +1288,8 @@
             // 
             this.BtAbout.AutoSize = true;
             this.BtAbout.BackColor = System.Drawing.SystemColors.Control;
+            this.BtAbout.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BtAbout.BackgroundImage")));
+            this.BtAbout.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;
             this.BtAbout.Dock = System.Windows.Forms.DockStyle.Top;
             this.BtAbout.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.BtAbout.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -1794,6 +1309,8 @@
             // 
             this.BtLogin.AutoSize = true;
             this.BtLogin.BackColor = System.Drawing.SystemColors.Control;
+            this.BtLogin.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BtLogin.BackgroundImage")));
+            this.BtLogin.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;
             this.BtLogin.Dock = System.Windows.Forms.DockStyle.Top;
             this.BtLogin.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.BtLogin.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -1813,6 +1330,8 @@
             // 
             this.BtSetting.AutoSize = true;
             this.BtSetting.BackColor = System.Drawing.SystemColors.Control;
+            this.BtSetting.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BtSetting.BackgroundImage")));
+            this.BtSetting.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;
             this.BtSetting.Dock = System.Windows.Forms.DockStyle.Top;
             this.BtSetting.Enabled = false;
             this.BtSetting.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
@@ -1833,6 +1352,8 @@
             // 
             this.BtHistory.AutoSize = true;
             this.BtHistory.BackColor = System.Drawing.SystemColors.Control;
+            this.BtHistory.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BtHistory.BackgroundImage")));
+            this.BtHistory.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;
             this.BtHistory.Dock = System.Windows.Forms.DockStyle.Top;
             this.BtHistory.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.BtHistory.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -1852,6 +1373,8 @@
             // 
             this.BtRefreshSEQ.AutoSize = true;
             this.BtRefreshSEQ.BackColor = System.Drawing.SystemColors.Control;
+            this.BtRefreshSEQ.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BtRefreshSEQ.BackgroundImage")));
+            this.BtRefreshSEQ.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;
             this.BtRefreshSEQ.Dock = System.Windows.Forms.DockStyle.Top;
             this.BtRefreshSEQ.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.BtRefreshSEQ.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -1871,6 +1394,8 @@
             // 
             this.BtOperation.AutoSize = true;
             this.BtOperation.BackColor = System.Drawing.SystemColors.Control;
+            this.BtOperation.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BtOperation.BackgroundImage")));
+            this.BtOperation.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;
             this.BtOperation.Dock = System.Windows.Forms.DockStyle.Top;
             this.BtOperation.Enabled = false;
             this.BtOperation.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
@@ -1891,6 +1416,8 @@
             // 
             this.BtMonitor.AutoSize = true;
             this.BtMonitor.BackColor = System.Drawing.SystemColors.Control;
+            this.BtMonitor.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("BtMonitor.BackgroundImage")));
+            this.BtMonitor.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;
             this.BtMonitor.Dock = System.Windows.Forms.DockStyle.Top;
             this.BtMonitor.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.BtMonitor.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -1926,6 +1453,7 @@
             this.Controls.Add(this.ButtonSplit);
             this.DoubleBuffered = true;
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximumSize = new System.Drawing.Size(1920, 1080);
             this.MinimumSize = new System.Drawing.Size(1362, 726);
             this.Name = "UI";
@@ -1976,14 +1504,7 @@
             this.PageOp.ResumeLayout(false);
             this.panelOpCenter.ResumeLayout(false);
             this.PageRobotDetail.ResumeLayout(false);
-            this.gbRobotInfo.ResumeLayout(false);
-            this.gbRobotControl.ResumeLayout(false);
-            this.gbRobotMotor.ResumeLayout(false);
-            this.gbRobotSensor.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.dgvRobotLog)).EndInit();
             this.PageDispatchDetail.ResumeLayout(false);
-            this.PageCommunicationDetail.ResumeLayout(false);
-            this.PageCommunicationDetail.PerformLayout();
             this.tabLog.ResumeLayout(false);
             this.splitContainer1.Panel1.ResumeLayout(false);
             this.splitContainer1.Panel2.ResumeLayout(false);
@@ -1995,7 +1516,6 @@
             this.LogListSplit.ResumeLayout(false);
             this.GB_LogDataLoad.ResumeLayout(false);
             this.GB_LogDataLoad.PerformLayout();
-            this.LogTab.ResumeLayout(false);
             this.tabSetting.ResumeLayout(false);
             this.SettingSplit.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.SettingSplit)).EndInit();
@@ -2071,50 +1591,15 @@
         private System.Windows.Forms.Panel panelOpCenter;
         private System.Windows.Forms.Label lblOpRobotIcon;
         private System.Windows.Forms.Label lblOpRobotLabel;
-        private System.Windows.Forms.Button btnRobotDetail;
+        private System.Windows.Forms.Button btnMRDetail;
         private System.Windows.Forms.Button btnNavigation;
+        private System.Windows.Forms.Button btnInterrupt;
         private System.Windows.Forms.Button btnCharging;
         private System.Windows.Forms.Button btnDispatch;
         private System.Windows.Forms.Button btnEmergencyStop;
         private System.Windows.Forms.Button btnManualMove;
         private System.Windows.Forms.Button btnPayloadControl;
         private System.Windows.Forms.Button btnDiagnostics;
-        private System.Windows.Forms.GroupBox gbRobotInfo;
-        private System.Windows.Forms.Label lblRD_IP;
-        private System.Windows.Forms.Label lblRD_IPValue;
-        private System.Windows.Forms.Label lblRD_Model;
-        private System.Windows.Forms.Label lblRD_ModelValue;
-        private System.Windows.Forms.Label lblRD_FW;
-        private System.Windows.Forms.Label lblRD_FWValue;
-        private System.Windows.Forms.Label lblRD_Odometer;
-        private System.Windows.Forms.Label lblRD_OdometerValue;
-        private System.Windows.Forms.Label lblRD_ErrorCode;
-        private System.Windows.Forms.Label lblRD_ErrorCodeValue;
-        private System.Windows.Forms.GroupBox gbRobotControl;
-        private System.Windows.Forms.Button btnRD_Start;
-        private System.Windows.Forms.Button btnRD_Pause;
-        private System.Windows.Forms.Button btnRD_Resume;
-        private System.Windows.Forms.Button btnRD_Stop;
-        private System.Windows.Forms.Button btnRD_Reset;
-        private System.Windows.Forms.Button btnRD_Home;
-        private System.Windows.Forms.GroupBox gbRobotMotor;
-        private System.Windows.Forms.Label lblRD_MotorL;
-        private System.Windows.Forms.Label lblRD_MotorLValue;
-        private System.Windows.Forms.Label lblRD_MotorR;
-        private System.Windows.Forms.Label lblRD_MotorRValue;
-        private System.Windows.Forms.Label lblRD_MotorTemp;
-        private System.Windows.Forms.Label lblRD_MotorTempValue;
-        private System.Windows.Forms.GroupBox gbRobotSensor;
-        private System.Windows.Forms.Label lblRD_Lidar;
-        private System.Windows.Forms.Label lblRD_LidarValue;
-        private System.Windows.Forms.Label lblRD_Bumper;
-        private System.Windows.Forms.Label lblRD_BumperValue;
-        private System.Windows.Forms.Label lblRD_Cliff;
-        private System.Windows.Forms.Label lblRD_CliffValue;
-        private System.Windows.Forms.DataGridView dgvRobotLog;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colLogTime;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colLogLevel;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colLogMessage;
 
         // Login
         private System.Windows.Forms.SplitContainer LoginSplit;
@@ -2143,10 +1628,7 @@
         private System.Windows.Forms.Button BtAbout;
         private System.Windows.Forms.Button BtExit;
         private System.Windows.Forms.TabPage PageDispatchDetail;
-        private System.Windows.Forms.Button btnCommunication;
-        private System.Windows.Forms.TabPage PageCommunicationDetail;
         private CoreControl trash;
-        private MQTT mqtt1;
         private System.Windows.Forms.TabPage tabSetting;
         private System.Windows.Forms.SplitContainer splitContainer1;
         private System.Windows.Forms.SplitContainer LogListSplit;
@@ -2163,9 +1645,7 @@
         private MobileRobot.MRControl mrControl1;
         private System.Windows.Forms.Button LogRefreshBtn;
         private System.Windows.Forms.TreeView LogTree;
-        private AML_LogTab LogTab;
-        private System.Windows.Forms.TabPage tabPage1;
-        private System.Windows.Forms.TabPage tabPage2;
+        private AML_LogTab Log;
         private AML_LogPage SystemLogOnTop;
     }
 }

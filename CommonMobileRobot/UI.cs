@@ -19,12 +19,12 @@ namespace AML
         private string currentAccess = "Guest";
         
 
-        private AML_LogTab Log = new AML_LogTab();
         private WT_MsgBox MsgBox = new WT_MsgBox();
+        private AML_LogPage OperationLog = new AML_LogPage();
 
 
         //===== 變數 =====
-        private string AML_Version = "V1.0.20261226.1"; // 版本號
+        private string AML_Version = "V1.0.20261108.20"; // 版本號
 
         public UI()
         {
@@ -54,21 +54,22 @@ namespace AML
             int LogFolderLimit = Convert.ToUInt16(XML.Read("Setting/Form1/LogFolderLimit", "30"));
             Log.Initial(false, true, LogFolder, LogCountLimit, LogFolderLimit);
             //Log.OutputSystemLog += new AML_LogTab.SystemLogEvent(WriteTopLog);
+            OperationLog.Initial("Operation", false, true, LogFolder, LogCountLimit, LogFolderLimit);
+            mrControl1.Log.Initial("MRControl", false, true, LogFolder, LogCountLimit, LogFolderLimit);
+            agvMapControl1.Log.Initial("AVGMap", false, true, LogFolder, LogCountLimit, LogFolderLimit);
+            Log.Add(OperationLog);
+            Log.Add(mrControl1.Log);
+            Log.Add(agvMapControl1.Log);
             // ✅ 啟用 Core 初始化（加上保護）
             try
             {
-                Core.Initial(Log, mqtt1,agvMapControl1, mrControl1);
+                Core.Initial(Log, agvMapControl1, mrControl1);
                 Log.WriteSystemLog("System", "CoreControl initialized.");
-                Log.Add(agvMapControl1.Log);
-                Log.Add(mrControl1.Log);
             }
             catch (Exception ex)
             {
                 WriteLog("ERROR", $"CoreControl init failed (non-fatal): {ex.Message}");
             }
-
-            // ✅ 啟動 MQTT 連線（非同步，不阻塞 UI）
-            //_ = InitializeMQTTConnectionAsync();
 
             Timer1.Interval = 1000;
             Timer1.Start();
@@ -79,43 +80,6 @@ namespace AML
             AutoLogIn(sender, e);
         }
 
-        // ============================
-        // ★ 新增：MQTT 自動連線
-        // ============================
-        private async Task InitializeMQTTConnectionAsync()
-        {
-            try
-            {
-                // 等待 UI 完全載入
-                await Task.Delay(500);
-
-                // 使用參數化的 ConnectAsync（不依賴 MQTT 控件上的 TextBox）
-                string brokerIP = "127.0.0.1";   // ← 改為你的 Broker IP
-                int brokerPort = 1883;            // ← 改為你的 Broker Port
-                string clientId = $"MR_CycleTest_{Environment.MachineName}";
-
-                WriteLog("MQTT", $"Connecting to {brokerIP}:{brokerPort}...");
-
-                await mqtt1.ConnectAsync(brokerIP, brokerPort, clientId);
-
-                if (mqtt1.IsConnected)
-                {
-                    WriteLog("MQTT", "✅ MQTT Connected successfully!");
-
-                    // 可選：訂閱機器人回應
-                    await Core.MR.SubscribeResponseAsync("mrmp/AGV_001/#");
-                    WriteLog("MQTT", "✅ Subscribed to robot response topic.");
-                }
-                else
-                {
-                    WriteLog("MQTT", "⚠ MQTT connection failed - check Broker status.");
-                }
-            }
-            catch (Exception ex)
-            {
-                WriteLog("ERROR", $"MQTT connection error: {ex.Message}");
-            }
-        }
         private bool Check_ExeOpen()
         {
             Process aProcess = Process.GetCurrentProcess();
@@ -185,8 +149,9 @@ namespace AML
                     Process.Start(Log.FolderPath + "\\" + folder + "\\" + file);
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                WriteLog("ERROR", $"Open log file failed: {ex.Message}");
             }
         }
         private void WriteTopLog(DateTime Time, string SubTitle, string Description)
@@ -365,7 +330,7 @@ namespace AML
         // ============================
         // Operation 頁面 - 周圍按鈕
         // ============================
-        private void btnRobotDetail_Click(object sender, EventArgs e)
+        private void btnMRDetail_Click(object sender, EventArgs e)
         {
             Optab.SelectTab("PageRobotDetail");
             WriteLog("UI", "Navigated to Robot Detail page.");
@@ -378,10 +343,20 @@ namespace AML
 
         private void btnNavigation_Click(object sender, EventArgs e)
         {
-            WriteLog("Operation", "Navigation command sent.");
-            //MessageBox.Show("Navigation function - 可在此開啟地圖導航視窗", "Navigation",
-            //    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (Core.BG_AutoRun.IsBusy)
+            {
+                WriteLog("Operation", "AutoRun stop requested.");
+                Core.Interrupt();
+                return;
+            }
+            WriteLog("Operation", "AutoRun (random route) started.");
             Core.BG_AutoRun.RunWorkerAsync("test");
+        }
+
+        private void btnInterrupt_Click(object sender, EventArgs e)
+        {
+            WriteLog("Operation", "Interrupt requested (BreakFlag = true).");
+            Core.Interrupt();
         }
 
         private void btnCharging_Click(object sender, EventArgs e)
@@ -411,7 +386,7 @@ namespace AML
             }
 
             // ✅ 檢查 MQTT 連線狀態（警告但不阻擋）
-            if (!mqtt1.IsConnected)
+            if (!mrControl1.IsConnected)
             {
                 var result = MessageBox.Show(
                     "MQTT 尚未連線到 Broker！\n\n" +
@@ -422,17 +397,7 @@ namespace AML
 
                 if (result != DialogResult.Yes) return;
             }
-
-            var mrCycleRun = new CommonMobileRobot.MR.MRCycleRun();
-            mrCycleRun.SetCoreControl(Core);  // ✅ 注入
-            mrCycleRun.Show();
             WriteLog("Operation", "Cycle management opened.");
-        }
-
-        private void btnCommunication_Click(object sender, EventArgs e)
-        {
-            Optab.SelectTab("PageCommunicationDetail");
-            WriteLog("Operation", "Communication management opened.");
         }
 
         private void btnEmergencyStop_Click(object sender, EventArgs e)
@@ -467,59 +432,7 @@ namespace AML
             MessageBox.Show("Diagnostics - 機器人自我診斷", "Diagnostics",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
-        // ============================
-        // Robot Detail 頁面 - 控制按鈕
-        // ============================
-        private void btnRD_Start_Click(object sender, EventArgs e)
-        {
-            lblStatusValue.Text = "Running";
-            lblStatusValue.ForeColor = Color.DarkGreen;
-            AddRobotLog("INFO", "Robot Started.");
-            WriteLog("Control", "Robot Start command sent.");
-        }
 
-        private void btnRD_Pause_Click(object sender, EventArgs e)
-        {
-            lblStatusValue.Text = "Paused";
-            lblStatusValue.ForeColor = Color.DarkOrange;
-            AddRobotLog("WARN", "Robot Paused.");
-            WriteLog("Control", "Robot Pause command sent.");
-        }
-
-        private void btnRD_Resume_Click(object sender, EventArgs e)
-        {
-            lblStatusValue.Text = "Running";
-            lblStatusValue.ForeColor = Color.DarkGreen;
-            AddRobotLog("INFO", "Robot Resumed.");
-            WriteLog("Control", "Robot Resume command sent.");
-        }
-
-        private void btnRD_Stop_Click(object sender, EventArgs e)
-        {
-            lblStatusValue.Text = "Stopped";
-            lblStatusValue.ForeColor = Color.Red;
-            lblSpeedValue.Text = "0.0 m/s";
-            AddRobotLog("WARN", "Robot Stopped.");
-            WriteLog("Control", "Robot Stop command sent.");
-        }
-
-        private void btnRD_Reset_Click(object sender, EventArgs e)
-        {
-            lblStatusValue.Text = "Idle";
-            lblStatusValue.ForeColor = Color.DarkGreen;
-            lblRD_ErrorCodeValue.Text = "None";
-            lblRD_ErrorCodeValue.ForeColor = Color.Green;
-            AddRobotLog("INFO", "Robot Reset completed.");
-            WriteLog("Control", "Robot Reset command sent.");
-        }
-
-        private void btnRD_Home_Click(object sender, EventArgs e)
-        {
-            lblStatusValue.Text = "Homing...";
-            lblStatusValue.ForeColor = Color.Blue;
-            AddRobotLog("INFO", "Robot returning to Home position.");
-            WriteLog("Control", "Robot Home command sent.");
-        }
 
         // ============================
         // Setting 頁面 - 連線
@@ -545,6 +458,8 @@ namespace AML
             }
 
             string logLine = $"[{DateTime.Now:HH:mm:ss}] [{source}] {message}\n";
+            if (source == "Operation")
+                OperationLog.Write("Operation", message);
             SystemLogOnTop.AppendText(logLine);
             SystemLogOnTop.ScrollToCaret();
 
@@ -552,20 +467,6 @@ namespace AML
             if (SystemLogOnTop.Lines.Length > 200)
             {
                 SystemLogOnTop.Clear();
-            }
-        }
-
-        private void AddRobotLog(string level, string message)
-        {
-            dgvRobotLog.Rows.Insert(0,
-                DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                level,
-                message);
-
-            // 限制 Log 行數
-            if (dgvRobotLog.Rows.Count > 500)
-            {
-                dgvRobotLog.Rows.RemoveAt(dgvRobotLog.Rows.Count - 1);
             }
         }
 
@@ -587,11 +488,6 @@ namespace AML
             lstPlannedRoute.Items.Add("───────────────────────────");
             lstPlannedRoute.Items.Add($"Estimated Distance: 45.2 m");
             lstPlannedRoute.Items.Add($"Estimated Time: 2 min 15 sec");
-
-            // Robot Detail Log 示範
-            AddRobotLog("INFO", "System initialized successfully.");
-            AddRobotLog("INFO", "Robot connected.");
-            AddRobotLog("INFO", "Map loaded: Factory_Floor_v2.map");
         }
 
         private void splitContainer1_Panel1_Paint(object sender, PaintEventArgs e)

@@ -1,0 +1,12 @@
+﻿Cmd,",",Action,",",Parameter1,",",Parameter2,",",Parameter3,,AML->FeederLP(CTTEK),,Reply,",",Action,",",Parameter1,",",Parameter2,",",Parameter3,",",rslt,FeederLP(CTTEK)->AML,Remark
+Cmd,",",Remote,,,,,,,,"~Cmd,Remote@",,Ack,",",Remote,",",,,,,,,0,"~Ack,Remote,0@",Remote為可接受Cmd指令
+Cmd,",",Local,,,,,,,,"~Cmd,Local@",,Ack,",",Local,",",,,,,,,0,"~Ack,Local,0@",Local為不可接受Cmd指令(除了Remote指令)，Evt、Alm一樣會上報
+Cmd,",",Home,,,,,,,,"~Cmd,Home@",,Ack,",",Home,",",,,,,,,0,"~Ack,Home,0@",接受Home RobotLP (RobotLP 回 Home點) 
+Cmd,",",AlmClear,,,,,,,,"~Cmd,AlmClear@",,Ack,",",AlmClear,",",,,,,,,0,"~Ack,AlmClear,0@",
+Cmd,",",GoBarcode,",",Tool/MR/Station/Buffer,",",1~108,,,,"~Cmd,GoBarcode,Tool/MR/Station/Buffer,1~108@",,Ack,",",GoBarcode,",",Tool/MR/Station/Buffer,",",,,,,0,"~Ack,GoBarcode,Tool/MR/Station/Buffer,0@",
+Cmd,",",Get,",",Tool/MR/Station/Buffer,",",1~108,,,,"~Cmd,Get,Tool/MR/Station/Buffer,1~108@",,Ack,",",Get,",",Tool/MR/Station/Buffer,",",,,,,0,"~Ack,Get,Tool/MR/Station/Buffer,0@",
+Cmd,",",Put,",",Tool/MR/Station/Buffer,",",1~108,,,,"~Cmd,Put,Tool/MR/Station/Buffer,1~108@",,Ack,",",Put,",",Tool/MR/Station/Buffer,",",,,,,0,"~Ack,Put,Tool/MR/Station/Buffer,0@",
+Cmd,",",Clamp,,,,,,,,"~Cmd,Clamp@",,Ack,",",Clamp,",",,,,,,,0,"~Ack,Clamp,0@",
+Cmd,",",Unclamp,,,,,,,,"~Cmd,Unclamp@",,Ack,",",Unclamp,",",,,,,,,0,"~Ack,Unclamp,0@",
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,

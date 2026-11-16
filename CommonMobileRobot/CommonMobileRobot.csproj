@@ -36,6 +36,10 @@
     <Reference Include="AML_LogControl">
       <HintPath>..\..\MQTT\AML_MQTT_new\AML_MQTT\AML_MQTT\bin\Debug\AML_LogControl.dll</HintPath>
     </Reference>
+    <Reference Include="AML_Socket, Version=2019.6.21.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\Debug\AML_Socket.dll</HintPath>
+    </Reference>
     <Reference Include="MQTTnet">
       <HintPath>..\packages\MQTTnet.4.3.3.952\lib\net48\MQTTnet.dll</HintPath>
     </Reference>
@@ -65,11 +69,18 @@
     <Compile Include="AGVMap\AGVMapControl.Designer.cs">
       <DependentUpon>AGVMapControl.cs</DependentUpon>
     </Compile>
+    <Compile Include="AGVMap\DijkstraPlanner.cs" />
     <Compile Include="AGVMap\DoubleBufferedPanel.cs" />
+    <Compile Include="AGVMap\GpmMapParser.cs" />
+    <Compile Include="AGVMap\GridAStarPlanner.cs" />
+    <Compile Include="AGVMap\MrFootprint.cs" />
+    <Compile Include="AGVMap\GtMapParser.cs" />
+    <Compile Include="AGVMap\Interfaces.cs" />
     <Compile Include="AGVMap\MapDataManager.cs" />
     <Compile Include="AGVMap\MapRenderer.cs" />
     <Compile Include="AGVMap\Models.cs" />
-    <Compile Include="AGVMap\PathFinder.cs" />
+    <Compile Include="AGVMap\MapRouteData.cs" />
+    <Compile Include="AGVMap\RouteTurnRefiner.cs" />
     <Compile Include="AML_Library\AML_Library.cs" />
     <Compile Include="AML_Library\BlockQueue.cs" />
     <Compile Include="AML_Library\MySQL.cs" />
@@ -90,35 +101,23 @@
     <Compile Include="GeneralForm\WT_MsgBox.designer.cs">
       <DependentUpon>WT_MsgBox.cs</DependentUpon>
     </Compile>
-    <Compile Include="MQTT\JsonBuilder.cs" />
-    <Compile Include="MQTT\JsonImportDialog.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="MQTT\JsonNode.cs" />
-    <Compile Include="MQTT\MQTT.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="MQTT\MQTT.Designer.cs">
-      <DependentUpon>MQTT.cs</DependentUpon>
-    </Compile>
-    <Compile Include="MQTT\NoteEditDialog.cs">
-      <SubType>Form</SubType>
-    </Compile>
+    <Compile Include="MQTT\MqttClient.cs" />
     <Compile Include="MR\MRControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="MR\MRControl.Designer.cs">
+    <Compile Include="MR\.Designer.cs">
       <DependentUpon>MRControl.cs</DependentUpon>
+      <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="MR\MRCycleRun.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="MR\MRCycleRun.Designer.cs">
-      <DependentUpon>MRCycleRun.cs</DependentUpon>
-    </Compile>
-    <Compile Include="MR\MR.cs" />
     <Compile Include="MR\MRModels.cs" />
     <Compile Include="MR\RouteData.cs" />
+    <Compile Include="MR\UR_Robot.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="MR\UR_Robot.Designer.cs">
+      <DependentUpon>UR_Robot.cs</DependentUpon>
+    </Compile>
+    <Compile Include="MR\VdaModels.cs" />
     <Compile Include="UI.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -135,14 +134,8 @@
     <EmbeddedResource Include="GeneralForm\WT_MsgBox.resx">
       <DependentUpon>WT_MsgBox.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="MQTT\MQTT.resx">
-      <DependentUpon>MQTT.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="MR\MRControl.resx">
       <DependentUpon>MRControl.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="MR\MRCycleRun.resx">
-      <DependentUpon>MRCycleRun.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>

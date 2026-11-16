@@ -1,0 +1,12 @@
+﻿Event,",",EventID,",",Action,",",Parameter1,",",Parameter2,",",Parameter3,Robot->AML,Remark,,,
+Evt,",",10001,",",AlmClearAll,,,,,,,"~Evt,10001,AlmClearAll@",,,Unpacking,拆袋作業平台
+Evt,",",20000,",",HomeEnd,,,,,,,"~Evt,20000,HomeEnd@",,,,
+Evt,",",20001,",",GoBarcode,",",Start,,,,,"~Evt,20001,GoBarcode,Start@",,,,
+Evt,",",20002,",",GoBarcode,",",End,",",Barcode1,",",Barcode2,"~Evt,20002,GoBarcode,End,Barcode1,Barcode2@",,,,
+Evt,",",20003,",",Get,",",Start,,,,,"~Evt,20003,Get,Start@",,,,
+Evt,",",20004,",",Get,",",End,",",Barcode1,",",Barcode2,"~Evt,20004,Get,End,Barcode1,Barcode2@",,,,
+Evt,",",20005,",",Put,",",Start,,,,,"~Evt,20005,Put,Start@",,,,
+Evt,",",20006,",",Put,",",End,,,,,"~Evt,20006,Put,End@",,,,
+Evt,",",20101,",",Clamp,",",Open,,,,,"~Evt,20101,Clamp,Open@",,,,
+Evt,",",20102,",",Clamp,",",Close,,,,,"~Evt,20102,Clamp,Close@",,,,
+Evt,",",20201,",",CCDAligment,",",OffsetValue,,,,,"~Evt,20201,CCDAligment,OffsetValue@",,,,
