@@ -17,14 +17,18 @@ namespace AML
     {
         private string currentUser = "Guest";
         private string currentAccess = "Guest";
-        
+        //=====Other Form=====
+        private AlarmPage ALM_Page = new AlarmPage();       
 
         private WT_MsgBox MsgBox = new WT_MsgBox();
         private AML_LogPage OperationLog = new AML_LogPage();
+        //=====Setting=====
+        private int Idle_time = 900;
+        private int UserLevel = 0;
 
 
         //===== 變數 =====
-        private string AML_Version = "V1.0.20261108.20"; // 版本號
+        private string AML_Version = "V1.0.20261120.22"; // 版本號
 
         public UI()
         {
@@ -36,30 +40,37 @@ namespace AML
         // ============================
         private void MobileRobotUI_Load(object sender, EventArgs e)
         {
-            //MsgBox.Owner = this; //測試 JAY
+            //MsgBox.Owner = this; 
             //if (Check_ExeOpen())
             //{
             //    MessageBox.Show("AML UI已開啟，請確認右下角Icon");
             //    Application.Exit();
             //    return;
             //}
+            Initial_config();
+
             HidePanelTab();
             SystemPanel.SelectTab("tabMain");
             Optab.SelectTab("PageMon");
             BtChange("Monitor");
             LoadDemoData();
 
+            Core.Alarm += AlarmControl;
+            mrControl1.Alarm += AlarmControl;
+            
+
             string LogFolder = XML.Read("Setting/Form1/Logfolder", "C:\\AML");
             int LogCountLimit = Convert.ToUInt16(XML.Read("Setting/Form1/LogCountLimit", "200"));
             int LogFolderLimit = Convert.ToUInt16(XML.Read("Setting/Form1/LogFolderLimit", "30"));
             Log.Initial(false, true, LogFolder, LogCountLimit, LogFolderLimit);
-            //Log.OutputSystemLog += new AML_LogTab.SystemLogEvent(WriteTopLog);
+            Log.OutputSystemLog += new AML_LogTab.SystemLogEvent(WriteTopLog);
             OperationLog.Initial("Operation", false, true, LogFolder, LogCountLimit, LogFolderLimit);
-            mrControl1.Log.Initial("MRControl", false, true, LogFolder, LogCountLimit, LogFolderLimit);
-            agvMapControl1.Log.Initial("AVGMap", false, true, LogFolder, LogCountLimit, LogFolderLimit);
+            //mrControl1.Log.Initial("MRControl", false, true, LogFolder, LogCountLimit, LogFolderLimit);
+            //agvMapControl1.Log.Initial("AVGMap", false, true, LogFolder, LogCountLimit, LogFolderLimit);
             Log.Add(OperationLog);
             Log.Add(mrControl1.Log);
             Log.Add(agvMapControl1.Log);
+            Log.Add(mrControl1.urRobot1.Log);
             // ✅ 啟用 Core 初始化（加上保護）
             try
             {
@@ -70,6 +81,8 @@ namespace AML
             {
                 WriteLog("ERROR", $"CoreControl init failed (non-fatal): {ex.Message}");
             }
+            ALM_Page.VisibleChanged += new EventHandler(ALM_Page_VisibleChanged);
+            ALM_Page.ClearAlarmBtn.Click += new EventHandler(ALM_Page_Clear_Click);
 
             Timer1.Interval = 1000;
             Timer1.Start();
@@ -88,6 +101,85 @@ namespace AML
                 return true;
             else
                 return false;
+        }
+        private void InitMrmpSimMenu()
+        {
+            var menu = new ContextMenuStrip();
+            menu.Items.Add("模擬 ACQUIRE_DEPOSIT (A取→B放)", null, (s, e) => MessageBox.Show(Core.SimulateMission(1)));
+            menu.Items.Add("模擬 TRANSFER_SWAP (A→B, B→C)", null, (s, e) => MessageBox.Show(Core.SimulateMission(2)));
+            lblControlMode.ContextMenuStrip = menu;
+        }
+
+        private void Initial_config()
+        {
+            InitMrmpSimMenu();
+            string dbHost = XML.Read("Setting/Form1/DB_IP", "127.0.0.1");
+            string dbUser = XML.Read("Setting/Form1/DB_User", "root");
+            string dbPass = XML.Read("Setting/Form1/DB_Password", "admin");
+            string dbName = XML.Read("Setting/Form1/DB_Name", "amldb");
+            MySQL.Initial(dbHost, dbUser, dbPass, dbName, Log.SystemPage);
+            SyncAlarmTable();
+            try { MrmpDb.EnsureTables(); }
+            catch (Exception ex) { WriteLog("ERROR", "MrmpDb.EnsureTables fail: " + ex.Message); }
+
+            string AMLSoftRev = VersionLabel.Text;
+            string AMLMdln = "AML_Auto";
+            MySQL.SetSV("8000001", "SealingCartStation");
+            MySQL.SetSV("8000002", AMLMdln);
+
+            Idle_time = Convert.ToInt32(XML.Read("Setting/Form1/LogOutIdleLimit", "900"));
+
+            HistorylogEnd.Value = DateTime.Now;
+            HistorylogStart.Value = DateTime.Now.AddDays(-7);
+        }
+
+        //=====同步 AlarmTable 至 SQL (僅補不存在的 ALID，不覆蓋)=====
+        private void SyncAlarmTable()
+        {
+            try
+            {
+                foreach (var kv in AlarmTable.All)
+                {
+                    string id = kv.Key.ToString();
+                    if (MySQL.Read_data("ALTX", "am", "alid = " + id) == null)
+                        MySQL.Insert_Alarm(id, kv.Value);
+                }
+            }
+            catch (Exception ex)
+            {
+                WriteLog("ERROR", "SyncAlarmTable fail: " + ex.Message);
+            }
+        }
+
+        //=====發Alarm=====
+        private void AlarmControl(string ALID, string Alarm_description)
+        {
+            if (InvokeRequired)
+            {
+                this.Invoke(new MethodInvoker(delegate () { AlarmControl(ALID, Alarm_description); }));
+                return;
+            }
+            try
+            {
+                DateTime Time = DateTime.Now;
+                string ALTX = MySQL.Read_data("ALTX", "am", "alid = " + ALID);//SQL撈Alarm_description 撈不到重建 撈到就取代;
+                if (ALTX == null)
+                {
+                    ALTX = Alarm_description;
+                    MySQL.Insert_Alarm(ALID, ALTX);
+                }
+                if (!ALM_Page.Visible)
+                {
+                    //MLPa.SetBuzzer(true);
+                    //MLPa.SetRed(true);
+                    //MLPa.SetGreen(false);         
+                }
+                this.Invoke(new MethodInvoker(delegate () { ALM_Page.CallAlarm(Time, ALID, ALTX); }));
+                //SA.SendSecsAlarm(ALID);
+                MySQL.Insert_Alarm_history(ALID, ALTX);
+            }
+            catch { }
+            ;
         }
         //=====Log Page=====
         private void LogOpenFolderBtn_Click(object sender, EventArgs e)
@@ -181,12 +273,71 @@ namespace AML
             LGAccessTab.SizeMode = TabSizeMode.Fixed;
         }
 
+        //=====Other panel event=====
+        private void ALM_Page_VisibleChanged(object sender, EventArgs e)
+        {
+            if (!ALM_Page.Visible)
+            {
+                //MLPa.SetBuzzer(false);
+                //MLPa.SetRed(false);
+                //MLPa.SetGreen(true);              
+            }
+        }
+        private void ALM_Page_Clear_Click(object sender, EventArgs e)
+        {
+            string[] ALID_List = ALM_Page.ClearAlarmClick();
+            for (int i = 0; i < ALID_List.Length; i++)
+            {
+                try
+                {
+                    MySQL.Set_data("Acknowledged", "Alarm_history", "ALID = '" + ALID_List[i] + "'", "1");
+                }
+                catch
+                {
+                }
+            }
+            Log.WriteOperationLog("press clear alarm");
+        }
+
         // ============================
         // 時鐘 Timer
         // ============================
         private void Timer1_Tick(object sender, EventArgs e)
         {
             ShowTime.Text = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+            UpdateMrmpStatus();
+        }
+
+        // ============================
+        // MRMP 狀態顯示
+        // ============================
+        private void UpdateMrmpStatus()
+        {
+            try
+            {
+                var mrmp = Core.Mrmp;
+                if (mrmp == null || !mrmp.Enabled)
+                {
+                    lblConnectionStatus.Text = "MRMP: 未啟用";
+                    lblConnectionStatus.ForeColor = Color.Gray;
+                }
+                else if (mrmp.IsConnected)
+                {
+                    lblConnectionStatus.Text = "● MRMP Connected";
+                    lblConnectionStatus.ForeColor = Color.ForestGreen;
+                }
+                else
+                {
+                    lblConnectionStatus.Text = "● MRMP Disconnected";
+                    lblConnectionStatus.ForeColor = Color.Red;
+                }
+
+                string mid = Core.CurrentMissionId;
+                lblControlMode.Text = string.IsNullOrEmpty(mid)
+                    ? "Mission: 閒置"
+                    : "Mission: " + mid + "\r\n" + Core.CurrentStepText;
+            }
+            catch { }
         }
 
         // ============================
@@ -268,9 +419,23 @@ namespace AML
 
         private void BtExit_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("Are you sure you want to exit?", "Exit",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            DialogResult result = MsgBox.ShowYesNo("是否確定關閉主程式");
+            if (result == DialogResult.Yes)
             {
+                Log.WriteOperationLog("Close program");
+                //LGLogOutBtn_Click(sender, e);
+                Log.WriteSystemLog("System", "AML UI Program Close!");
+                Timer1.Stop();
+
+                // 1. 先斷線：此時表單仍存活
+                mrControl1.urRobot1.Shutdown();
+                Core.CloseSeq();
+
+                // 2. 切斷背景執行緒回呼 UI 的路徑，遲到的事件只寫檔、不進 UI
+                Log.OutputSystemLog -= WriteTopLog;
+                Core.Alarm -= AlarmControl;
+                mrControl1.Alarm -= AlarmControl;
+
                 Application.Exit();
             }
         }
@@ -286,37 +451,85 @@ namespace AML
         }
         private void LGLoginBtn_Click(object sender, EventArgs e)
         {
-            string account = LGAccount.Text.Trim();
-            string password = LGPassword.Text.Trim();
-
-            if (string.IsNullOrEmpty(account) || string.IsNullOrEmpty(password))
+            DataTable account_info;
+            if ((LGAccount.Text == "") || (LGPassword.Text == ""))
             {
-                LGLoginMessage.Text = "Please enter account and password.";
-                LGLoginMessage.ForeColor = Color.Red;
+                LGLoginMessage.Text = "請輸入正確的帳號密碼";
                 return;
             }
-
-            // 簡易驗證 (實際可改為 DB 驗證)
-            if (account == "aml" && password == "00000000")
+            account_info = MySQL.Read2DArray_Data("*", "account", "name = '" + LGAccount.Text + "'");
+            if (account_info.Rows.Count == 0)
             {
-                currentUser = account;
-                currentAccess = "Engineer";
-                BtOperation.Enabled = true;
-                BtSetting.Enabled = true;
-                LGLoginMessage.Text = $"Welcome, {account}!";
-                LGLoginMessage.ForeColor = Color.Green;
-                WriteLog("Login", $"User [{account}] logged in as Engineer.");
-
-                // 登入後跳到 Monitor
-                BtMonitor_Click(null, null);
+                LGLoginMessage.Text = "帳號或密碼錯誤";
+                return;
             }
-            else
+            if (LGPassword.Text != account_info.Rows[0][1].ToString())
             {
-                LGLoginMessage.Text = "Invalid account or password.";
-                LGLoginMessage.ForeColor = Color.Red;
+                LGLoginMessage.Text = "帳號或密碼錯誤";
+                return;
             }
+            MySQL.Set_data("lastlogin", "account", "name = '" + LGAccount.Text + "'", "NOW()");
+            LGAccessTab.SelectedIndex = 1;
+            //LGUserAccount.Text = LGAccount.Text;
+            Log.UserName = LGAccount.Text;
+            LGAccount.Text = "";
+            LGPassword.Text = "";
+            LGLoginMessage.Text = "";
+
+            //LGUserLastLogin.Text = DateTime.Now.ToLongDateString() + " " + DateTime.Now.ToLongTimeString();
+            UserLevel = Convert.ToInt32(account_info.Rows[0][2]);
+            UserLevelManage();
         }
+        private void UserLevelManage()
+        {
+            if (UserLevel == 0)
+            {
+                ALM_Page.ClearAlarmEnable(false);
 
+                BtOperation.Enabled = false;
+                BtExit.Enabled = true;
+                BtSetting.Enabled = false;
+
+
+
+                LGAccessTab.SelectedIndex = 0;
+            }
+            if (UserLevel >= 1)
+            {
+                BtOperation.Enabled = true;
+            }
+            if (UserLevel >= 2)
+            {
+                ALM_Page.ClearAlarmEnable(true);
+
+                BtExit.Enabled = true;
+                BtSetting.Enabled = true;
+            }
+            if (UserLevel >= 3)
+            {
+
+            }
+            //switch (UserLevel)
+            //{
+            //    case 3:
+            //        LGUserAccess.Text = "3-Administrator";
+            //        Log.WriteSystemLog("System", "系統管理員登入<" + LGUserAccount.Text + ">");
+            //        break;
+            //    case 2:
+            //        LGUserAccess.Text = "2-Engineer";
+            //        Log.WriteSystemLog("System", "工程師登入<" + LGUserAccount.Text + ">");
+            //        break;
+            //    case 1:
+            //        LGUserAccess.Text = "1-Operator";
+            //        Log.WriteSystemLog("System", "操作人員登入<" + LGUserAccount.Text + ">");
+            //        break;
+            //    default:
+            //        Log.WriteSystemLog("System", "切換為來賓模式");
+            //        break;
+            //}
+            //MySQL.Set_data("sv_value", "sv", "sv_id = 8000101", "'" + LGUserAccount.Text + "'");       // User Account
+            MySQL.Set_data("sv_value", "sv", "sv_id = 8000102", "'" + UserLevel.ToString() + "'");       // User level
+        }
         private void LGPassword_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Enter)
@@ -345,23 +558,42 @@ namespace AML
         {
             if (Core.BG_AutoRun.IsBusy)
             {
-                WriteLog("Operation", "AutoRun stop requested.");
+                Log.WriteSystemLog("Operation", "AutoRun stop requested.");
                 Core.Interrupt();
                 return;
             }
-            WriteLog("Operation", "AutoRun (random route) started.");
-            Core.BG_AutoRun.RunWorkerAsync("test");
+            Log.WriteSystemLog("Operation", "AutoRun (random route) started.");
+            //Core.BG_AutoRun.RunWorkerAsync("test");
+            Core.BG_CycleRun.RunWorkerAsync("test");
+            Optab.SelectTab("PageDispatchDetail");
+        }
+
+        private void btnStep1EnterAisle_Click(object sender, EventArgs e) { RunCycleStep(1, "原點→WP_6 進窄巷"); }
+        private void btnStep2UrGet_Click(object sender, EventArgs e) { RunCycleStep(2, "Robot Get"); }
+        private void btnStep3UrPut_Click(object sender, EventArgs e) { RunCycleStep(3, "Robot Put"); }
+        private void btnStep4ExitAisle_Click(object sender, EventArgs e) { RunCycleStep(4, "窄巷退回 WP_6"); }
+        private void btnStep5Random_Click(object sender, EventArgs e) { RunCycleStep(5, "WP_6→隨機站點"); }
+
+        private void RunCycleStep(int step, string name)
+        {
+            Log.WriteSystemLog("Operation", $"CycleRun Step {step} ({name}) requested.");
+            if (!Core.RunCycleStep(step))
+            {
+                MessageBox.Show("流程執行中，請待完成或先 Interrupt。", "CycleRun", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            Optab.SelectTab("PageDispatchDetail");
         }
 
         private void btnInterrupt_Click(object sender, EventArgs e)
         {
-            WriteLog("Operation", "Interrupt requested (BreakFlag = true).");
+            Log.WriteSystemLog("Operation", "Interrupt requested (BreakFlag = true).");
             Core.Interrupt();
         }
 
         private void btnCharging_Click(object sender, EventArgs e)
         {
-            WriteLog("Operation", "Charging command sent - Go to charging station.");
+            Log.WriteSystemLog("Operation", "Charging command sent - Go to charging station.");
             MessageBox.Show("Robot is heading to charging station.", "Charging",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -369,7 +601,7 @@ namespace AML
         private void btnDispatch_Click(object sender, EventArgs e)
         {
             Optab.SelectTab("PageDispatchDetail");
-            WriteLog("Operation", "Dispatch management opened.");
+            Log.WriteSystemLog("Operation", "Dispatch management opened.");
         }
 
         // ============================

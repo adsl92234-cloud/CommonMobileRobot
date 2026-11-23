@@ -34,6 +34,13 @@ namespace AML
         /// <summary>每個節點的車頭朝向 (弧度，地圖座標)，長度為 PathCoordinates.Count；null 表示依 edge 方向推算。由 RouteTurnRefiner 產生。</summary>
         public List<double?> NodeThetas { get; set; }
 
+        /// <summary>終點 dock_robot 的 dock_id (地圖 station_info.id)；null 表示不 Dock。</summary>
+        public string DockId { get; set; }
+        /// <summary>終點 station_info.type，供 undock_robot dock_type 使用。</summary>
+        public string DockType { get; set; }
+        /// <summary>終點最後一動 (Dock 僅用於充電站；Rack 使用 TranslateKeepingYaw)。</summary>
+        public MobileRobot.VdaFinalMoveType FinalMove { get; set; } = MobileRobot.VdaFinalMoveType.None;
+
         public DateTime PlanTime { get; set; } = DateTime.Now;
         public string[] RouteArray { get; set; }
     }

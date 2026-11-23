@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -13,7 +13,9 @@ namespace MobileRobot
     public partial class UR_Robot : UserControl
     {
         public enum ToolControlState { Offline, Remote, Local };
-        public enum URCommand { Remote = 1, Local, Home, AlmClear, GoBarcode, Get, Put, Clamp, Unclamp };
+        public enum URCommand { Remote = 1, Local, Home, AlmClear, GoBarcode, Get, Put, Clamp, Unclamp, Transfer };
+        public enum RobotProcessState { Busy, Idle, Alarm };
+        public enum RobotStageType { MR, Station1, Tool1, Buffer1 ,TOOL};
 
         public delegate void BarcodeReportEvent(string Action, string Target, string Slot, string Barcode1, string Barcode2);
         public event AlarmEvent Alarm;
@@ -48,17 +50,10 @@ namespace MobileRobot
         //========狀態========
         private bool _connect;
         private bool _busy;
+        private bool _lock;
         private string _currentAction = "Idle";
         private ToolControlState _controlState = ToolControlState.Offline;
         private bool? _gripperClosed;
-
-        #region SECS Item
-        private const int ALID_URDisconnect = 1000000;
-        private const int ALID_URDisconnectInMotion = 1000001;
-        private const int ALID_AckTimeoutBase = 2000000;
-        private const int ALID_AckFailBase = 3000000;
-        private const int ALID_EndTimeoutBase = 4000000;
-        #endregion
 
         #region Tool EventID
         private const string EVT_HomeEnd = "20000";
@@ -69,14 +64,15 @@ namespace MobileRobot
         private const string EVT_GetEnd = "20004";
         private const string EVT_PutStart = "20005";
         private const string EVT_PutEnd = "20006";
+        private const string EVT_TransferEnd = "20007";
         private const string EVT_ClampOpen = "20101";
         private const string EVT_ClampClose = "20102";
         private const string EVT_CCDAligment = "20201";
         #endregion
 
-        private static readonly string[] Targets = { "Tool", "MR", "Station", "Buffer" };
-        private const int SlotMin = 1;
-        private const int SlotMax = 108;
+        public static readonly string[] Targets = { "Tool", "MR", "Station", "Buffer" };
+        public const int SlotMin = 1;
+        public const int SlotMax = 108;
 
         //========設定========
         public bool Connect
@@ -105,6 +101,20 @@ namespace MobileRobot
                 });
             }
             get { return _busy; }
+        }
+        public bool Lock
+        {
+            set
+            {
+                if (InvokeRequired)
+                {
+                    this.Invoke(new MethodInvoker(delegate () { Lock = value; }));
+                    return;
+                }
+                //LockLabel.Visible = value;
+                _lock = value;
+            }
+            get { return _lock; }
         }
         public string CurrentAction
         {
@@ -153,14 +163,6 @@ namespace MobileRobot
         public UR_Robot()
         {
             InitializeComponent();
-            foreach (URCommand cmd in Enum.GetValues(typeof(URCommand)))
-                cbCommand.Items.Add(cmd);
-            cbTarget.Items.AddRange(Targets);
-            cbTarget.SelectedIndex = 0;
-            for (int i = SlotMin; i <= SlotMax; i++)
-                cbSlot.Items.Add(i.ToString());
-            cbSlot.SelectedIndex = 0;
-            cbCommand.SelectedIndex = 0;
             UpdateButtons();
         }
 
@@ -175,7 +177,7 @@ namespace MobileRobot
             UR_Port = Convert.ToInt32(XML.Read("Setting", XmlNode + "Port", "5000"));
             TimeOut = Convert.ToInt32(XML.Read("Setting", XmlNode + "TimeOut", "60"));
             Log.Initial(ModuleName, false, true, LogPath, LogCounterLimit, LogFolderLimit);
-            WriteLog("ListenIP: " + UR_IP + ", Port: " + UR_Port + ", TimeOut: " + TimeOut + "s");
+            Log.WriteSystemLog("ListenIP: " + UR_IP + ", Port: " + UR_Port + ", TimeOut: " + TimeOut + "s");
             #endregion
 
             //===== Tool Socket Initial =====
@@ -194,10 +196,10 @@ namespace MobileRobot
                 SendTool_CmdThread.Start();
 
                 ToolSocket.Listening(UR_IP, UR_Port);
-                WriteLog("Socket Server listening " + UR_IP + ":" + UR_Port);
+                Log.WriteSystemLog("Socket Server listening " + UR_IP + ":" + UR_Port);
             }
             catch (Exception ex)
-            { WriteLog(ModuleName + " Socket Initial Fail: " + ex.Message); }
+            { Log.WriteSystemLog(ModuleName + " Socket Initial Fail: " + ex.Message); }
         }
 
         //=====Socket=====
@@ -209,16 +211,24 @@ namespace MobileRobot
             {
                 ToolSocket.Socket_Close();
                 ToolSocket.Listening();
-                WriteLog("Socket Server re-listening " + UR_IP + ":" + UR_Port);
+                Log.WriteSystemLog("Socket Server re-listening " + UR_IP + ":" + UR_Port);
             }
             catch (Exception ex)
-            { WriteLog("Socket Server re-listen fail: " + ex.Message); }
+            { Log.WriteSystemLog("Socket Server re-listen fail: " + ex.Message); }
+        }
+        private volatile bool _shutdown;
+        public void Shutdown()
+        {
+            _shutdown = true;
+            try { ToolSocket?.Socket_Close(); } catch { }
         }
         private void RestartListen()
         {
+            if (_shutdown) return;
             Thread th = new Thread(() =>
             {
                 Thread.Sleep(500);
+                if (_shutdown) return;
                 SocketListen();
             });
             th.IsBackground = true;
@@ -229,32 +239,32 @@ namespace MobileRobot
             lock (RecvLock)
                 RecvBuffer.Clear();
             Connect = true;
-            WriteLog(ModuleName + " connect successful");
-            Remote();
+            Log.WriteSystemLog(ModuleName + " connect successful");
+            CmdRemote();
         }
         private void DisconnectEvent()
         {
             bool inMotion = Busy;
             ConnectionLost();
-            WriteLog(ModuleName + " disconnect");
+            Log.WriteSystemLog(ModuleName + " disconnect");
             if (inMotion)
-                SendAlarm(ALID_URDisconnectInMotion.ToString(), ModuleName + " disconnect during motion");
+                SendAlarm(AlarmTable.URDisconnectInMotion);
             RestartListen();
         }
         private void ErrorEvent(string EX)
         {
             bool inMotion = Busy;
             ConnectionLost();
-            WriteLog(ModuleName + " abnormal disconnect: " + EX);
+            Log.WriteSystemLog(ModuleName + " abnormal disconnect: " + EX);
             if (inMotion)
-                SendAlarm(ALID_URDisconnectInMotion.ToString(), ModuleName + " disconnect during motion");
+                SendAlarm(AlarmTable.URDisconnectInMotion);
             else
-                SendAlarm(ALID_URDisconnect.ToString(), ModuleName + " abnormal disconnect");
-            RestartListen();
+                SendAlarm(AlarmTable.URDisconnect);
+            //RestartListen();
         }
         private void CloseEvent()
         {
-            WriteLog("Stop " + ModuleName + " connection");
+            Log.WriteSystemLog("Stop " + ModuleName + " connection");
         }
         private void ConnectionLost()
         {
@@ -283,14 +293,14 @@ namespace MobileRobot
                     if (start < 0)
                     {
                         if (segment.Trim().Length > 0)
-                            WriteLog("UR -> AML discard: " + segment.Trim());
+                            Log.Write("UR -> AML discard: " + segment.Trim());
                         continue;
                     }
                     messages.Add(segment.Substring(start + 1).Trim());
                 }
                 if (buffer.Length > RecvBufferLimit)
                 {
-                    WriteLog("UR -> AML buffer overflow, discard " + buffer.Length + " chars");
+                    Log.Write("UR -> AML buffer overflow, discard " + buffer.Length + " chars");
                     buffer = string.Empty;
                 }
                 RecvBuffer.Clear();
@@ -306,7 +316,7 @@ namespace MobileRobot
                 }
                 catch (Exception ex)
                 {
-                    WriteLog("UR -> AML handle fail: " + ex.Message);
+                    Log.Write("UR -> AML handle fail: " + ex.Message);
                 }
             }
         }
@@ -323,10 +333,10 @@ namespace MobileRobot
                 case "Alm":     // Alm,code,description
                     string code = Received.Length > 1 ? Received[1] : string.Empty;
                     string desc = Received.Length > 2 ? string.Join(",", Received.Skip(2)) : string.Empty;
-                    SendAlarm(code, desc);
+                    SendDeviceAlarm(code, desc);
                     break;
                 default:
-                    WriteLog(ModuleName + " 回報 Unknown Message: " + string.Join(",", Received));
+                    Log.WriteSystemLog(ModuleName + " 回報 Unknown Message: " + string.Join(",", Received));
                     break;
             }
         }
@@ -334,13 +344,13 @@ namespace MobileRobot
         {
             if (Received.Length < 3)
             {
-                WriteLog("Ack format error: " + string.Join(",", Received));
+                Log.Write("Ack format error: " + string.Join(",", Received));
                 return;
             }
             URCommand cmd;
             if (!Enum.TryParse(Received[1], out cmd))
             {
-                WriteLog("Ack unknown action: " + Received[1]);
+                Log.Write("Ack unknown action: " + Received[1]);
                 return;
             }
             string rslt = Received[Received.Length - 1];
@@ -350,7 +360,7 @@ namespace MobileRobot
             {
                 if (!PendingCmds.TryGetValue(cmd, out pending))
                 {
-                    WriteLog("Ack without pending command: " + cmd);
+                    Log.Write("Ack without pending command: " + cmd);
                     return;
                 }
                 pending.AckReceived = true;
@@ -358,8 +368,9 @@ namespace MobileRobot
 
             if (rslt != "0")
             {
-                CompletePending(cmd);
-                SendAlarm((ALID_AckFailBase + (int)cmd).ToString(), ModuleName + " " + cmd + " Ack fail, rslt=" + rslt);
+                CompletePending(cmd, false, "UrAckFail");
+                Log.WriteSystemLog(ModuleName + " " + cmd + " Ack fail, rslt=" + rslt);
+                SendAlarm(AlarmTable.URAckFailBase + (int)cmd);
                 return;
             }
 
@@ -376,13 +387,13 @@ namespace MobileRobot
             if (pending.EndEvtId == null)
                 CompletePending(cmd);
             else
-                WriteLog(cmd + " Ack OK, wait Evt " + pending.EndEvtId);
+                Log.Write(cmd + " Ack OK, wait Evt " + pending.EndEvtId);
         }
         private void EvtHandler(string[] Received)
         {
             if (Received.Length < 2)
             {
-                WriteLog("Evt format error: " + string.Join(",", Received));
+                Log.Write("Evt format error: " + string.Join(",", Received));
                 return;
             }
             string evtId = Received[1];
@@ -392,7 +403,7 @@ namespace MobileRobot
                 case EVT_GetStart:
                 case EVT_PutStart:
                     CurrentAction = Received[2] + " Start";
-                    WriteLog(Received[2] + " Start");
+                    Log.WriteSystemLog(Received[2] + " Start");
                     break;
                 case EVT_GoBarcodeEnd:
                 case EVT_GetEnd:
@@ -402,13 +413,14 @@ namespace MobileRobot
                         URCommand cmd = evtId == EVT_GetEnd ? URCommand.Get : URCommand.GoBarcode;
                         PendingCmd pending = CompleteByEvt(evtId);
                         SetBarcodeLabel(barcode1, barcode2);
-                        WriteLog(cmd + " End, Barcode1=" + barcode1 + ", Barcode2=" + barcode2);
+                        Log.WriteSystemLog(cmd + " End, Barcode1=" + barcode1 + ", Barcode2=" + barcode2);
                         if (BarcodeReport != null)
                             BarcodeReport(cmd.ToString(), pending?.Target ?? string.Empty, pending?.Slot ?? string.Empty, barcode1, barcode2);
                     }
                     break;
                 case EVT_HomeEnd:
                 case EVT_PutEnd:
+                case EVT_TransferEnd:
                 case EVT_ClampOpen:
                 case EVT_ClampClose:
                     if (evtId == EVT_ClampOpen || evtId == EVT_ClampClose)
@@ -417,17 +429,17 @@ namespace MobileRobot
                         RunOnUI(picRobot.Invalidate);
                     }
                     CompleteByEvt(evtId);
-                    WriteLog("Evt " + evtId + " " + string.Join(",", Received.Skip(2)));
+                    Log.WriteSystemLog("Evt " + evtId + " " + string.Join(",", Received.Skip(2)));
                     break;
                 case EVT_AlmClearAll:
                     CompleteByEvt(evtId);
-                    WriteLog("UR Alarm Clear All");
+                    Log.WriteSystemLog("UR Alarm Clear All");
                     break;
                 case EVT_CCDAligment:
-                    WriteLog("CCDAligment: " + string.Join(",", Received.Skip(3)));
+                    Log.WriteSystemLog("CCDAligment: " + string.Join(",", Received.Skip(3)));
                     break;
                 default:
-                    WriteLog(ModuleName + " 回報 Unknown Event: " + string.Join(",", Received));
+                    Log.WriteSystemLog(ModuleName + " 回報 Unknown Event: " + string.Join(",", Received));
                     break;
             }
         }
@@ -449,12 +461,12 @@ namespace MobileRobot
             }
             if (cmd == null)
             {
-                WriteLog("Evt " + evtId + " without pending command");
+                Log.WriteSystemLog("Evt " + evtId + " without pending command");
                 return null;
             }
             return CompletePending(cmd.Value);
         }
-        private PendingCmd CompletePending(URCommand cmd)
+        private PendingCmd CompletePending(URCommand cmd, bool success = true, string reason = null)
         {
             PendingCmd pending;
             bool motionLeft;
@@ -471,34 +483,24 @@ namespace MobileRobot
                 Busy = false;
                 CurrentAction = "Idle";
             }
-            WriteLog(cmd + " complete");
+            Log.WriteSystemLog(cmd + (success ? " complete" : " fail: " + reason));
+            CommandCompleted?.Invoke(cmd, success, reason);
             return pending;
         }
         private void ClearPending()
         {
+            List<URCommand> cleared;
             lock (CmdLock)
             {
                 foreach (var p in PendingCmds.Values)
                     p.Timer?.Dispose();
+                cleared = PendingCmds.Keys.ToList();
                 PendingCmds.Clear();
             }
             Busy = false;
             CurrentAction = "Idle";
-        }
-        private void PendingTimeout(object state)
-        {
-            URCommand cmd = (URCommand)state;
-            PendingCmd pending;
-            lock (CmdLock)
-            {
-                if (!PendingCmds.TryGetValue(cmd, out pending))
-                    return;
-            }
-            CompletePending(cmd);
-            if (!pending.AckReceived)
-                SendAlarm((ALID_AckTimeoutBase + (int)cmd).ToString(), ModuleName + " " + cmd + " Ack timeout");
-            else
-                SendAlarm((ALID_EndTimeoutBase + (int)cmd).ToString(), ModuleName + " " + cmd + " End timeout");
+            foreach (var c in cleared)
+                CommandCompleted?.Invoke(c, false, "UrDisconnect");
         }
         private static bool IsMotionCommand(URCommand cmd)
         {
@@ -508,6 +510,7 @@ namespace MobileRobot
                 case URCommand.GoBarcode:
                 case URCommand.Get:
                 case URCommand.Put:
+                case URCommand.Transfer:
                 case URCommand.Clamp:
                 case URCommand.Unclamp:
                     return true;
@@ -517,51 +520,17 @@ namespace MobileRobot
         }
 
         //=====Send=====
-        private bool SendCommand(URCommand cmd, string endEvtId, string target = null, string slot = null)
-        {
-            if (!Connect)
-            {
-                WriteLog(ModuleName + " is Disconnect 無法接受指令: " + cmd);
-                return false;
-            }
-            bool isMotion = IsMotionCommand(cmd);
-            lock (CmdLock)
-            {
-                if (isMotion && PendingCmds.Keys.Any(IsMotionCommand))
-                {
-                    WriteLog(ModuleName + " is Busy 無法接受指令: " + cmd);
-                    return false;
-                }
-                if (PendingCmds.ContainsKey(cmd))
-                {
-                    WriteLog(cmd + " 尚未完成，無法重複下指令");
-                    return false;
-                }
-                PendingCmd pending = new PendingCmd { Cmd = cmd, EndEvtId = endEvtId, Target = target, Slot = slot };
-                PendingCmds[cmd] = pending;
-                pending.Timer = new System.Threading.Timer(PendingTimeout, cmd, TimeOut * 1000, Timeout.Infinite);
-            }
-            if (isMotion)
-            {
-                Busy = true;
-                CurrentAction = cmd.ToString();
-            }
-
-            string Cmd = "Cmd," + cmd;
-            if (target != null)
-                Cmd += "," + target + "," + slot;
-            SendCmdQueue.EnQueue(Cmd);
-            return true;
-        }
         private void SendCmdThread_Dowork()
         {
             string Cmd;
-            while (true)
+            while (!_shutdown)
             {
-                Cmd = SendCmdQueue.DeQueue();
+                Cmd = SendCmdQueue.DeQueue(500);
+                if (Cmd == null)
+                    continue;                      // 逾時，重新檢查佇列
                 if (!Connect)
                 {
-                    WriteLog(ModuleName + " is disconnect");
+                    Log.WriteSystemLog(ModuleName + " is disconnect");
                     continue;
                 }
                 try
@@ -573,52 +542,147 @@ namespace MobileRobot
                 }
                 catch (Exception ex)
                 {
-                    WriteLog(ModuleName + " Send Data Fail: " + ex.Message);
+                    Log.WriteSystemLog(ModuleName + " Send Data Fail: " + ex.Message);
                 }
             }
         }
-        private bool CheckTargetSlot(string target, int slot)
-        {
-            if (!Targets.Contains(target))
-            {
-                WriteLog("Target 錯誤: " + target);
-                return false;
-            }
-            if (slot < SlotMin || slot > SlotMax)
-            {
-                WriteLog("Slot 超出範圍 (" + SlotMin + "~" + SlotMax + "): " + slot);
-                return false;
-            }
-            return true;
-        }
+
 
         //=====Tool 指令集=====
-        public bool Remote() { return SendCommand(URCommand.Remote, null); }
-        public bool Local() { return SendCommand(URCommand.Local, null); }
-        public bool AlmClear() { return SendCommand(URCommand.AlmClear, EVT_AlmClearAll); }
-        public bool Home() { return SendCommand(URCommand.Home, EVT_HomeEnd); }
-        public bool Clamp() { return SendCommand(URCommand.Clamp, EVT_ClampClose); }
-        public bool Unclamp() { return SendCommand(URCommand.Unclamp, EVT_ClampOpen); }
-        public bool GoBarcode(string target, int slot)
+        public void QryRobotStatus()
         {
-            if (!CheckTargetSlot(target, slot)) return false;
-            return SendCommand(URCommand.GoBarcode, EVT_GoBarcodeEnd, target, slot.ToString());
+            if (!Connect)
+            {
+                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
+                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
+            }
+            SendCmdQueue.EnQueue("Qry,RobotStatus");
+            Log.WriteSystemLog(ModuleName, "正在取得 Robot 目前狀態");
         }
-        public bool Get(string target, int slot)
+        public bool CmdRemote()
         {
-            if (!CheckTargetSlot(target, slot)) return false;
-            return SendCommand(URCommand.Get, EVT_GetEnd, target, slot.ToString());
+            if (!Connect)
+            {
+                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
+                return false;
+            }
+            lock (CmdLock)
+            {
+                if (PendingCmds.ContainsKey(URCommand.Remote))
+                {
+                    Log.WriteSystemLog(ModuleName, URCommand.Remote + " 尚在執行中，略過重複指令");
+                    return false;
+                }
+                PendingCmds[URCommand.Remote] = new PendingCmd { Cmd = URCommand.Remote };
+            }
+            SendCmdQueue.EnQueue("Cmd," + URCommand.Remote.ToString());
+            Log.WriteSystemLog(ModuleName, "正在執行 Robot " + URCommand.Remote.ToString());
+            return true;
         }
-        public bool Put(string target, int slot)
+        public bool CmdTransfer(RobotStageType GetStage, int GetIndex, RobotStageType PutStage, int PutIndex)
         {
-            if (!CheckTargetSlot(target, slot)) return false;
-            return SendCommand(URCommand.Put, EVT_PutEnd, target, slot.ToString());
+            if (!Connect)
+            {
+                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
+                return false;
+            }
+            if (Busy || Lock)
+            {
+                Log.WriteSystemLog(ModuleName, ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作");
+                return false;
+
+            }
+            Busy = true;
+            lock (CmdLock)
+                PendingCmds[URCommand.Transfer] = new PendingCmd { Cmd = URCommand.Transfer, EndEvtId = EVT_TransferEnd, Target = GetStage.ToString(), Slot = GetIndex.ToString() };
+            string GetRobotCmd = GetStage.ToString() + "," + GetIndex.ToString() ;
+            string PutRobotCmd = PutStage.ToString() + "," + PutIndex.ToString() ;
+            SendCmdQueue.EnQueue(("CMD," + URCommand.Transfer.ToString().ToUpper() + "," + GetRobotCmd + "," + PutRobotCmd).ToUpper());
+            Log.WriteSystemLog(ModuleName, "正在執行 Robot " + URCommand.Transfer.ToString() + " 動作 (" + GetStage.ToString() + "," + GetIndex + " to " + PutStage.ToString() + "," + PutIndex + ")");
+            return true;
+        }
+        public bool CmdGet(RobotStageType GetStage, int GetIndex)
+        {
+            if (!Connect)
+            {
+                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
+                return false;
+            }
+            if (Busy || Lock)
+            {
+                Log.WriteSystemLog(ModuleName, ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作");
+                return false;
+
+            }
+            Busy = true;
+            lock (CmdLock)
+                PendingCmds[URCommand.Get] = new PendingCmd { Cmd = URCommand.Get, EndEvtId = EVT_GetEnd, Target = GetStage.ToString(), Slot = GetIndex.ToString() };
+            string GetRobotCmd = GetStage.ToString() + "," + GetIndex.ToString();
+            //SendCmdQueue.EnQueue("Cmd," + URCommand.Get.ToString() + "," + GetRobotCmd);
+            SendCmdQueue.EnQueue("Cmd,GET,TOOL"); // 特規測試
+            Log.WriteSystemLog(ModuleName, "正在執行 Robot " + URCommand.Get.ToString() + " 動作 (" + GetStage.ToString() + "," + GetIndex + ")");
+            return true;
+        }
+        public bool CmdPut(RobotStageType PutStage, int PutIndex)
+        {
+            if (!Connect)
+            {
+                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
+                return false;
+            }
+            if (Busy || Lock)
+            {
+                Log.WriteSystemLog(ModuleName, ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作");
+                return false;
+
+            }
+            Busy = true;
+            lock (CmdLock)
+                PendingCmds[URCommand.Put] = new PendingCmd { Cmd = URCommand.Put, EndEvtId = EVT_PutEnd, Target = PutStage.ToString(), Slot = PutIndex.ToString() };
+            string PutRobotCmd = PutStage.ToString() + "," + PutIndex.ToString();
+            //SendCmdQueue.EnQueue("Cmd," + URCommand.Transfer.ToString() + "," + PutRobotCmd);
+            SendCmdQueue.EnQueue("Cmd,PUT,TOOL"); // 特規測試
+            Log.WriteSystemLog(ModuleName, "正在執行 Robot " + URCommand.Transfer.ToString() + " 動作 (" + PutStage.ToString() + "," + PutIndex + ")");
+            return true;
+        }
+        //=====同步執行 (供背景流程使用)=====
+        /// <summary>指令結束通知 (cmd, 是否成功, 失敗原因)</summary>
+        public event Action<URCommand, bool, string> CommandCompleted;
+
+        /// <summary>已連線、Remote 且未執行動作</summary>
+        public bool IsReady { get { return Connect && ControlState == ToolControlState.Remote && !Busy; } }
+
+        /// <summary>依指令分派送出 (不等待結束，結束由 CommandCompleted 通知)</summary>
+        public bool SendCommand(URCommand cmd, string target = null, int slot = 0)
+        {
+            switch (cmd)
+            {
+                case URCommand.Remote: return CmdRemote();
+                //case URCommand.Local: return CmdLocal();
+                //case URCommand.AlmClear: return CmdAlmClear();
+                //case URCommand.Home: return CmdHome();
+                //case URCommand.GoBarcode: return CmdGoBarcode(target, slot);
+                case URCommand.Get: return CmdGet(RobotStageType.TOOL, slot);
+                case URCommand.Put: return CmdPut(RobotStageType.TOOL, slot);
+                case URCommand.Transfer:
+                    return string.Equals(target, "MR", StringComparison.OrdinalIgnoreCase)
+                        ? CmdTransfer(RobotStageType.MR, slot, RobotStageType.TOOL, 3)
+                        : CmdTransfer(RobotStageType.TOOL, 3, RobotStageType.MR, slot);
+                //case URCommand.Clamp: return CmdClamp();
+                //case URCommand.Unclamp: return CmdUnclamp();
+                default: return false;
+            }
         }
 
         //=====Alarm=====
-        private void SendAlarm(string Code, string Description)
+        private void SendAlarm(int ALID)
         {
-            WriteLog("Alarm " + Code + ": " + Description);
+            SendDeviceAlarm(ALID.ToString(), AlarmTable.GetDescription(ALID));
+        }
+        /// <summary>UR 設備回報的 Alarm (code 無法預先定義，描述僅首次寫入 SQL)</summary>
+        private void SendDeviceAlarm(string Code, string Description)
+        {
+            Log.Write("Alarm " + Code + ": " + Description);
             if (Alarm != null)
                 Alarm(Code, Description);
         }
@@ -626,16 +690,7 @@ namespace MobileRobot
         //=====UI=====
         private void UpdateButtons()
         {
-            if (!(cbCommand.SelectedItem is URCommand))
-            {
-                btnSend.Enabled = false;
-                return;
-            }
-            URCommand cmd = (URCommand)cbCommand.SelectedItem;
-            bool needTarget = cmd == URCommand.GoBarcode || cmd == URCommand.Get || cmd == URCommand.Put;
-            cbTarget.Enabled = needTarget;
-            cbSlot.Enabled = needTarget;
-            btnSend.Enabled = _connect && (!IsMotionCommand(cmd) || !_busy);
+            btnSend.Enabled = _connect;
         }
         private void SetBarcodeLabel(string barcode1, string barcode2)
         {
@@ -645,10 +700,6 @@ namespace MobileRobot
                 return;
             }
             lblBarcode.Text = "Barcode : " + barcode1 + " / " + barcode2;
-        }
-        private void WriteLog(string msg)
-        {
-            Log.WriteSystemLog(ModuleName, msg);
         }
 
         //=====Robot 示意圖=====
@@ -760,25 +811,13 @@ namespace MobileRobot
             }
         }
 
-        private void cbCommand_SelectedIndexChanged(object sender, EventArgs e) { UpdateButtons(); }
+        private TS_UR CommandForm;
         private void btnSend_Click(object sender, EventArgs e)
         {
-            if (!(cbCommand.SelectedItem is URCommand))
-                return;
-            string target = cbTarget.Text;
-            int slot = Convert.ToInt32(cbSlot.Text);
-            switch ((URCommand)cbCommand.SelectedItem)
-            {
-                case URCommand.Remote: Remote(); break;
-                case URCommand.Local: Local(); break;
-                case URCommand.Home: Home(); break;
-                case URCommand.AlmClear: AlmClear(); break;
-                case URCommand.GoBarcode: GoBarcode(target, slot); break;
-                case URCommand.Get: Get(target, slot); break;
-                case URCommand.Put: Put(target, slot); break;
-                case URCommand.Clamp: Clamp(); break;
-                case URCommand.Unclamp: Unclamp(); break;
-            }
+            if (CommandForm == null || CommandForm.IsDisposed)
+                CommandForm = new TS_UR(this);
+            CommandForm.Show();
+            CommandForm.BringToFront();
         }
     }
 }

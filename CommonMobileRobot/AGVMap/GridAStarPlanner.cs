@@ -44,6 +44,12 @@ namespace AGVMap
         public string LastError { get; private set; }
         public AML_LogPage Log { get; set; }
         public int LastErrorPointIndex { get; private set; } = -1;
+        public PlanFailKind LastFailKind { get; private set; } = PlanFailKind.None;
+        /// <summary>A* 最大展開節點數 (位置 × 朝向)，超過即判定失敗；&lt;= 0 不限制</summary>
+        public int MaxExpandedNodes { get; set; } = 3000000;
+        /// <summary>最近一次 RunAStar 的展開節點數</summary>
+        public int LastExpandedNodes { get; private set; }
+        private bool _lastHitNodeLimit;
         /// <summary>灰色未知區的平移成本倍率 (>= 1)</summary>
         public double UnknownCostFactor { get; set; } = 3.0;
 
@@ -520,9 +526,11 @@ namespace AGVMap
         private string DiagnoseNoPath(Point s, Point e, string from, string to)
         {
             List<PoseCell> relaxed;
+            int limit = MaxExpandedNodes;
             _ignoreRotation = true;
+            MaxExpandedNodes = 0; // 診斷需完整搜尋，避免上限造成誤判
             try { relaxed = RunAStar(s, e); }
-            finally { _ignoreRotation = false; }
+            finally { _ignoreRotation = false; MaxExpandedNodes = limit; }
 
             if (relaxed == null)
                 return $"【車寬問題】{from} 到 {to} 沿途通道寬度不足 (MR 外形含邊距 {_footprint.MarginMm:F0}mm 無法通過)" + DescribeBottleneck(s, e);
@@ -645,15 +653,17 @@ namespace AGVMap
         // ==========================================
         //  3. A* 演算法核心 (狀態: 位置 + 朝向)
         // ==========================================
-        public MapRouteData PlanFreeRoute(IList<RoutePoint> points)
+        public MapRouteData PlanFreeRoute(IList<RoutePoint> points, bool diagnoseOnFail = true)
         {
             var route = new MapRouteData { Success = false };
             LastError = null;
             LastErrorPointIndex = -1;
+            LastFailKind = PlanFailKind.None;
 
             if (!_isGridInitialized || points == null || points.Count < 2)
             {
                 LastError = "地圖尚未初始化或路徑點不足 (至少需要起點與終點)";
+                LastFailKind = PlanFailKind.InvalidPoint;
                 return route;
             }
 
@@ -692,6 +702,7 @@ namespace AGVMap
                 {
                     LastError = err;
                     LastErrorPointIndex = i;
+                    LastFailKind = PlanFailKind.InvalidPoint;
                     return route;
                 }
             }
@@ -706,6 +717,7 @@ namespace AGVMap
                 {
                     LastError = labels[n - 1] + "以指定朝向時 MR 外形會碰撞";
                     LastErrorPointIndex = n - 1;
+                    LastFailKind = PlanFailKind.InvalidPoint;
                     return route;
                 }
             }
@@ -719,11 +731,31 @@ namespace AGVMap
             for (int i = 0; i < n - 1; i++)
             {
                 double? segEnd = i == n - 2 ? last.Theta : null;
+
+                // 低成本連通性預檢：內切圓都無法通過時 A* 必定失敗，直接略過 A*
+                if (!ReachableWithClearance(grids[i], grids[i + 1], (float)_inscribedPx))
+                {
+                    LastFailKind = PlanFailKind.Unreachable;
+                    LastError = diagnoseOnFail
+                        ? DiagnoseNoPath(grids[i], grids[i + 1], labels[i], labels[i + 1])
+                        : $"{labels[i]} 到 {labels[i + 1]} 不連通 (預檢)";
+                    LastErrorPointIndex = i + 1;
+                    return route;
+                }
+
                 var seg = FindAndSmoothPath(points[i].X, points[i].Y, points[i + 1].X, points[i + 1].Y,
                                             prevHeading, segEnd, out var segHeads);
                 if (seg == null)
                 {
-                    LastError = DiagnoseNoPath(grids[i], grids[i + 1], labels[i], labels[i + 1]);
+                    bool hitLimit = _lastHitNodeLimit;
+                    int expanded = LastExpandedNodes;
+                    LastFailKind = hitLimit ? PlanFailKind.NodeLimit : PlanFailKind.NoPath;
+                    if (diagnoseOnFail)
+                        LastError = DiagnoseNoPath(grids[i], grids[i + 1], labels[i], labels[i + 1]);
+                    else
+                        LastError = hitLimit
+                            ? $"{labels[i]} 到 {labels[i + 1]} 超過 A* 展開上限 ({MaxExpandedNodes})"
+                            : $"{labels[i]} 到 {labels[i + 1]} 無可行路徑 (展開 {expanded} 節點)";
                     LastErrorPointIndex = i + 1;
                     return route;
                 }
@@ -1095,6 +1127,8 @@ namespace AGVMap
 		/// </summary>
 		private List<PoseCell> RunAStar(Point start, Point end, int startHead = -1, int endHead = -1)
 		{
+			LastExpandedNodes = 0;
+			_lastHitNodeLimit = false;
 			if (!InGrid(start.X, start.Y) || !InGrid(end.X, end.Y) ||
 				!IsInsideBoundary(start.X, start.Y) || !IsInsideBoundary(end.X, end.Y))
 				return null;
@@ -1129,6 +1163,13 @@ namespace AGVMap
 				long curKey = StateKey(current.Position, current.Dir);
 				var curInfo = states[curKey];
 				if (curInfo.Closed || current.G > curInfo.G) continue; // 已過期的項目
+
+				LastExpandedNodes++;
+				if (MaxExpandedNodes > 0 && LastExpandedNodes > MaxExpandedNodes)
+				{
+					_lastHitNodeLimit = true;
+					return null;
+				}
 
 				if (current.Position == end && current.Dir != AnyDir && (endHead < 0 || current.Dir == endHead))
 				{

@@ -21,6 +21,11 @@ namespace MRSimulator
         public string SerialNumber = "carter01";
         public string MapId = "L1";
         public double CycleSec = 0.05;
+        /// <summary>終點 action (dock_robot) 模擬執行時間 (ms)</summary>
+        public int DockDelayMs = 2000;
+        /// <summary>終點 action 失敗機率 (0~1)</summary>
+        public double DockFailRate = 0;
+        private readonly Random _dockRnd = new Random();
         public double StatePeriodSec = 1.0;
         public double LidarPeriodSec = 0.1;
         public double PosTolerance = 0.03;
@@ -213,7 +218,27 @@ namespace MRSimulator
             if (_nodes.Count == 0)
             {
                 Log($"到達終點 {node.nodeId} (Order {OrderId})");
-                foreach (var a in _actionStates.Where(a => a.actionStatus == "WAITING")) a.actionStatus = "FINISHED";
+                var running = _actionStates.Where(a => a.actionStatus == "WAITING").ToList();
+                foreach (var a in running) a.actionStatus = "RUNNING";
+                if (running.Count > 0)
+                {
+                    bool fail = DockFailRate > 0 && _dockRnd.NextDouble() < DockFailRate;
+                    int delay = Math.Max(0, DockDelayMs);
+                    Task.Run(async () =>
+                    {
+                        await Task.Delay(delay);
+                        lock (_lock)
+                        {
+                            foreach (var a in running.Where(a => a.actionStatus == "RUNNING"))
+                            {
+                                a.actionStatus = fail ? "FAILED" : "FINISHED";
+                                if (fail) a.resultDescription = "Simulated dock failure";
+                            }
+                            _stateDirty = true;
+                        }
+                        Log(fail ? "模擬 Dock 失敗" : "模擬 Dock 完成");
+                    });
+                }
             }
             _stateDirty = true;
         }
@@ -292,6 +317,7 @@ namespace MRSimulator
                         case "cancelOrder": ClearOrder(); break;
                         case "startPause": Paused = true; break;
                         case "stopPause": Paused = false; break;
+                        case "undock_robot": break;
                         default: status = "FAILED"; break;
                     }
                     _actionStates.Add(new VdaActionState { actionId = a.actionId, actionType = a.actionType, actionStatus = status });

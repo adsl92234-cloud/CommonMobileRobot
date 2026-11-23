@@ -1,0 +1,87 @@
+mosquitto_pub -h localhost -p 1883 \
+-t "uagv/v2/GreenTrans/carter01/order" \
+-m '{
+  "headerId": 1894898793,
+  "timestamp": "2026-11-17T06:59:51.044Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "manual-compose33-merged-20261117T065951Z",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_compose_dispatch-21_1",
+      "sequenceId": 0,
+      "released": true,
+      "nodePosition": {
+        "x": 6.72,
+        "y": 8.8,
+        "theta": 3.12,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.141592653589793
+      },
+      "actions": []
+    },
+    {
+      "nodeId": "wp_6",
+      "sequenceId": 2,
+      "released": true,
+      "nodePosition": {
+        "x": 9.907779327956687,
+        "y": 8.081070628657208,
+        "theta": 1.5708,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 0.6,
+        "allowedDeviationTheta": 3.141592653589793
+      },
+      "actions": [
+        {
+          "actionId": "manual-compose21-merged-20261117T065951Z:translateKeepingYaw",
+          "actionType": "translateKeepingYaw",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.94"
+            },
+            {
+              "key": "target_y",
+              "value": "10.22"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "90"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "tmp_edge_tmp_carter01_compose_dispatch-21_1_to_wp_6",
+      "released": true,
+      "sequenceId": 1,
+      "startNodeId": "tmp_carter01_compose_dispatch-21_1",
+      "endNodeId": "wp_6",
+      "actions": []
+    }
+  ]
+}'

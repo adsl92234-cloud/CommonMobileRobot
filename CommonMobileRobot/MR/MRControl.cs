@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using AML;
+using AML.E84;
 using Newtonsoft.Json;
 
 namespace MobileRobot
@@ -117,7 +118,7 @@ namespace MobileRobot
         public string ModuleName = "Mobile_Robot";
         private string Manufacturer = "GreenTrans";
         private string SerialNumber = "carter01";
-        private string MapId = "L1";
+        private string MapId = "Building_B";
 
         // ==========================================
         // Topic 定義
@@ -166,11 +167,15 @@ namespace MobileRobot
             string LogPath = XML.Read("Setting", "Setting/Form1/Logfolder", "C:\\AML");
             int LogCounterLimit = Convert.ToUInt16(XML.Read("Setting", "Setting/Form1/LogCountLimit", "200"));
             int LogFolderLimit = Convert.ToUInt16(XML.Read("Setting", "Setting/Form1/LogFolderLimit", "30"));
-            BrokerIP = XML.Read("Setting", "Setting/MQTT/BrokerIP", "127.0.0.1"); // 192.168.68.60
-            BrokerPort = int.TryParse(XML.Read("Setting", "Setting/MQTT/BrokerPort", "1883"), out int port) ? port : 1883;
+            BrokerIP = XML.Read("Setting", "Setting/MQTT/Broker", "127.0.0.1"); // 192.168.68.60
+            BrokerPort = int.TryParse(XML.Read("Setting", "Setting/MQTT/Port", "1883"), out int port) ? port : 1883;
             ClientId = XML.Read("Setting", "Setting/MQTT/ClientId", "MR001");
             Manufacturer = XML.Read("Setting", "Setting/MQTT/Manufacturer", "GreenTrans");
             SerialNumber = XML.Read("Setting", "Setting/MQTT/SerialNumber", "carter01");
+            WaypointDeviation = double.TryParse(XML.Read("Setting", "Setting/MQTT/WaypointDeviation", "0.1"), out double dev) ? dev : 0.1;
+            UndockTimeoutMs = int.TryParse(XML.Read("Setting", "Setting/MQTT/UndockTimeoutMs", "60000"), out int ut) ? ut : 60000;
+            TranslateMode = XML.Read("Setting", "Setting/MQTT/TranslateMode", "EdgeOrientation");
+            VdaActionTypes.TranslateKeepingYaw = XML.Read("Setting", "Setting/MQTT/TranslateActionType", "translateKeepingYaw");
 
             // 初始化 Log（不輸出Console, 輸出檔案, 路徑, 單檔行數上限, 資料夾數量上限）
             Log.Initial(ModuleName, false, true, LogPath, LogCounterLimit, LogFolderLimit);
@@ -193,16 +198,23 @@ namespace MobileRobot
                 topicLog.Initial($"{ModuleName}_{kv.Value}", false, true, LogPath, LogCounterLimit, LogFolderLimit);
                 _topicLogs[kv.Key] = topicLog;
             }
+            _stateIdleLog = new AML_LogPage();
+            _stateIdleLog.Initial($"{ModuleName}_StateIdle", false, true, LogPath, LogCounterLimit, LogFolderLimit);
 
             UpdateTopicStatus(false);
             mqttClient = new MqttClient();
             mqttClient.DataArrival += (topic, payload) => OnMqttMessageReceived(topic, payload);
+            mqttClient.OnError += msg => Log.WriteSystemLog(ModuleName, $"[MQTT] {msg}");
             mqttClient.ConnectionChanged += (isConnected) => UpdateTopicStatus(isConnected);
             _ = MQTTClientConnectAsync(BrokerIP, BrokerPort, ClientId);
 
-            urRobot1.Alarm += (code, desc) => Alarm?.Invoke(code, desc);
+            urRobot1.Alarm += ForwardAlarm;
             urRobot1.BarcodeReport += URRobot_BarcodeReport;
             urRobot1.Initial();
+
+            E84Cantops = new E84_Cantops();
+            E84Cantops.Alarm += ForwardAlarm;
+            E84Cantops.Init();
         }
 
         private void URRobot_BarcodeReport(string Action, string Target, string Slot, string Barcode1, string Barcode2)
@@ -278,7 +290,7 @@ namespace MobileRobot
             string payload = JsonConvert.SerializeObject(cmd, Formatting.None);
 
             Log.Write($"[MRControl] 下發任務: Topic={topic}, MissionId={missionId}, Planlist={JsonConvert.SerializeObject(planList, Formatting.None)}");
-            return await mqttClient.SendAsync(topic, payload);
+            return await mqttClient.SendAsync(topic, payload).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -355,7 +367,7 @@ namespace MobileRobot
 
             Log.WriteSystemLog($"[MRControl] 發送 VDA Order: Topic={topic}, OrderId={vdaOrder.orderId}, 總節點數={vdaOrder.nodes.Count}");
             LogPayload("TX", topic, payload);
-            return await mqttClient.SendAsync(topic, payload);
+            return await mqttClient.SendAsync(topic, payload).ConfigureAwait(false);
         }
 
         private int _vdaHeaderId = 0;
@@ -369,7 +381,9 @@ namespace MobileRobot
         /// 將 AGVMap 規劃出的 PathCoordinates (含繞牆轉折點) 轉為 VDA 5050 Order 並發送。
         /// 起點/終點 nodeId 為站點 Tag，中間轉折點為 WP_n，座標沿用地圖座標單位。
         /// </summary>
-        public async Task<bool> SendVdaOrderAsync(MapRouteData route, double metersPerUnit = 1.0)
+        /// <param name="dockId">非空時於終點掛 dock_robot (地圖 station_info.id)；空則僅移動</param>
+        /// <param name="dockType">終點 station_info.type，dock 完成後記錄供 undock 使用</param>
+        public async Task<bool> SendVdaOrderAsync(MapRouteData route, double metersPerUnit = 1.0, string dockId = null, string dockType = null)
         {
             if (mqttClient == null)
             {
@@ -405,7 +419,13 @@ namespace MobileRobot
                 nodeIds.Add(id);
             }
 
-            int seqId = 0; //  VDA 規定 sequenceId 必須從 0 開始遞增，Node 為偶數，Edge 為奇數
+            VdaAction dockAction = null;
+            VdaAction translateAction = null;
+            var finalMove = route.FinalMove;
+            if (finalMove == VdaFinalMoveType.None && !string.IsNullOrEmpty(dockId)) finalMove = VdaFinalMoveType.Dock;
+            if (finalMove == VdaFinalMoveType.Dock && string.IsNullOrEmpty(dockId)) finalMove = VdaFinalMoveType.None;
+            bool translateByAction = string.Equals(TranslateMode, "Action", StringComparison.OrdinalIgnoreCase);
+            int seqId = 0; //  VDA
             bool hasNodeTheta = route.NodeThetas != null && route.NodeThetas.Count == coords.Count;
             for (int i = 0; i < coords.Count; i++)
             {
@@ -417,13 +437,27 @@ namespace MobileRobot
                 if (i == coords.Count - 1 && route.EndTheta.HasValue) theta = route.EndTheta.Value;
                 if (hasNodeTheta && route.NodeThetas[i].HasValue) theta = route.NodeThetas[i].Value;
 
-                vdaOrder.nodes.Add(new VdaNode
+                var node = new VdaNode
                 {
                     nodeId = nodeIds[i],
                     sequenceId = seqId++,
                     released = true,
                     nodePosition = ToVdaPosition(coords[i], theta, metersPerUnit)
-                });
+                };
+                // 中間點非 0 → CMC 併入同一導航段，不停車
+                if (i > 0 && i < coords.Count - 1)
+                    node.nodePosition.allowedDeviationXY = WaypointDeviation;
+                if (i == coords.Count - 1 && finalMove == VdaFinalMoveType.Dock)
+                {
+                    dockAction = VdaActionFactory.DockById(dockId);
+                    node.actions.Add(dockAction);
+                }
+                else if (i == coords.Count - 1 && finalMove == VdaFinalMoveType.TranslateKeepingYaw && translateByAction)
+                {
+                    translateAction = VdaActionFactory.TranslateKeepingYaw(node.nodePosition.theta);
+                    node.actions.Add(translateAction);
+                }
+                vdaOrder.nodes.Add(node);
 
                 if (i < coords.Count - 1)
                 {
@@ -436,35 +470,201 @@ namespace MobileRobot
                         released = true,
                         startNodeId = nodeIds[i],
                         endNodeId = nodeIds[i + 1],
-                        orientation = eo,
-                        orientationType = eo.HasValue ? "GLOBAL" : null
+                        //orientation = eo,
+                        //orientationType = eo.HasValue ? "GLOBAL" : null
                     });
                 }
             }
 
+            if (finalMove == VdaFinalMoveType.TranslateKeepingYaw && !translateByAction && vdaOrder.edges.Count > 0)
+            {
+                //var lastEdge = vdaOrder.edges[vdaOrder.edges.Count - 1];
+                //lastEdge.orientation = vdaOrder.nodes[vdaOrder.nodes.Count - 1].nodePosition.theta;
+                //lastEdge.orientationType = "GLOBAL";
+            }
+
             string payload = JsonConvert.SerializeObject(vdaOrder, Formatting.None);
             LogPayload("TX", TopicCommandOrder, payload);
-            bool sent = await mqttClient.SendAsync(TopicCommandOrder, payload);
-            if (sent)
+
+            // 先設定追蹤欄位再 Publish，避免 PUBACK 晚到時 state 被忽略
+            LastOrderId = vdaOrder.orderId;
+            LastOrderEndNodeId = nodeIds[nodeIds.Count - 1];
+            _orderAccepted = _orderStarted = _orderCompleted = false;
+            _orderNodeCount = vdaOrder.nodes.Count;
+            _orderSentTime = DateTime.Now;
+            _orderArrived = false;
+            _pendingDockActionId = dockAction?.actionId;
+            _pendingDockType = dockType;
+            DockState = dockAction != null ? VdaDockState.Running : VdaDockState.None;
+            if (dockAction != null) DockFailReason = null;
+            LastFinalMove = finalMove;
+            _pendingTranslateActionId = translateAction?.actionId;
+            TranslateDone = false;
+            TranslateFailed = false;
+            TranslateFailReason = null;
+            _trackOrderId = vdaOrder.orderId;
+            var end = vdaOrder.nodes[vdaOrder.nodes.Count - 1].nodePosition;
+            Log.WriteSystemLog(ModuleName, $"送出 Order {vdaOrder.orderId}：{route.StartName} → {route.EndName}，節點 {_orderNodeCount}，終點 X={end.x:F3} m, Y={end.y:F3} m");
+
+            bool sent = await mqttClient.SendAsync(TopicCommandOrder, payload).ConfigureAwait(false);
+            if (!sent)
             {
-                LastOrderId = vdaOrder.orderId;
-                LastOrderEndNodeId = nodeIds[nodeIds.Count - 1];
-                _trackOrderId = vdaOrder.orderId;
-                _orderAccepted = _orderStarted = _orderCompleted = false;
-                _orderNodeCount = vdaOrder.nodes.Count;
-                _orderSentTime = DateTime.Now;
-                var end = vdaOrder.nodes[vdaOrder.nodes.Count - 1].nodePosition;
-                Log.WriteSystemLog(ModuleName, $"送出 Order {vdaOrder.orderId}：{route.StartName} → {route.EndName}，節點 {_orderNodeCount}，終點 X={end.x:F3} m, Y={end.y:F3} m");
-            }
-            else
-            {
+                _trackOrderId = null;
+                if (dockAction != null) DockState = VdaDockState.None;
                 Log.WriteSystemLog(ModuleName, $"送出 Order {vdaOrder.orderId} 失敗 (MQTT)");
             }
             return sent;
         }
 
+        /// <summary>
+        /// 以 VDA 世界座標
+        /// translateAction 非 null 時納入完成追蹤 (TranslateDone / TranslateFailed)。
+        /// </summary>
+        public async Task<bool> SendVdaOrderAsync(List<VdaNode> nodes, List<VdaEdge> edges, VdaAction translateAction = null)
+        {
+            if (mqttClient == null)
+            {
+                Log.WriteSystemLog("[MRControl] 發送 Order 失敗: MQTT 未初始化");
+                return false;
+            }
+            if (nodes == null || nodes.Count == 0)
+            {
+                Log.WriteSystemLog("[MRControl] 發送 Order 失敗: 節點為空");
+                return false;
+            }
+            edges = edges ?? new List<VdaEdge>();
+
+            var vdaOrder = new VdaOrderMessage
+            {
+                headerId = NextVdaHeaderId(),
+                timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ"),
+                manufacturer = Manufacturer,
+                serialNumber = SerialNumber,
+                orderId = "ORD_" + DateTime.Now.ToString("yyyyMMddHHmmssfff"),
+                orderUpdateId = 0,
+                nodes = nodes,
+                edges = edges
+            };
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                nodes[i].sequenceId = i * 2;
+                if (i < edges.Count) edges[i].sequenceId = i * 2 + 1;
+            }
+
+            string payload = JsonConvert.SerializeObject(vdaOrder, Formatting.None);
+            LogPayload("TX", TopicCommandOrder, payload);
+
+            LastOrderId = vdaOrder.orderId;
+            LastOrderEndNodeId = nodes[nodes.Count - 1].nodeId;
+            _orderAccepted = _orderStarted = _orderCompleted = false;
+            _orderNodeCount = nodes.Count;
+            _orderSentTime = DateTime.Now;
+            _orderArrived = false;
+            _pendingDockActionId = null;
+            _pendingDockType = null;
+            if (DockState == VdaDockState.Running) DockState = VdaDockState.None;
+            LastFinalMove = translateAction != null ? VdaFinalMoveType.TranslateKeepingYaw : VdaFinalMoveType.None;
+            _pendingTranslateActionId = translateAction?.actionId;
+            TranslateDone = false;
+            TranslateFailed = false;
+            TranslateFailReason = null;
+            _trackOrderId = vdaOrder.orderId;
+            var end = nodes[nodes.Count - 1].nodePosition;
+            Log.WriteSystemLog(ModuleName, $"送出 Order {vdaOrder.orderId}：終點 {LastOrderEndNodeId}，節點 {_orderNodeCount}" + (end != null ? $"，X={end.x:F3} m, Y={end.y:F3} m" : ""));
+
+            bool sent = await mqttClient.SendAsync(TopicCommandOrder, payload).ConfigureAwait(false);
+            if (!sent)
+            {
+                _trackOrderId = null;
+                Log.WriteSystemLog(ModuleName, $"送出 Order {vdaOrder.orderId} 失敗 (MQTT)");
+            }
+            return sent;
+        }
+
+        //=====Alarm=====
+        private void ForwardAlarm(string Code, string Description)
+        {
+            Log.Write("Alarm " + Code + ": " + Description);
+            if (Alarm != null)
+                Alarm(Code, Description);
+        }
+
+        private void SendAlarm(int ALID)
+        {
+            ForwardAlarm(ALID.ToString(), AlarmTable.GetDescription(ALID));
+        }
+
+        // ===== Cycle
+        private static double ReadDouble(string path, double def)
+        {
+            return double.TryParse(XML.Read("Setting", path, def.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double v) ? v : def;
+        }
+
+        private static VdaNode NewWorldNode(string nodeId, double x, double y, double theta, string mapId, double? devXY)
+        {
+            return new VdaNode
+            {
+                nodeId = nodeId,
+                released = true,
+                nodePosition = new VdaNodePosition
+                {
+                    x = x, y = y, theta = theta, mapId = mapId,
+                    allowedDeviationXY = devXY,
+                    allowedDeviationTheta = devXY.HasValue ? Math.PI : (double?)null
+                }
+            };
+        }
+
+        /// <summary>從目前位置移到 wp_6，並以 translateKeepingYaw 進入窄巷 (Reference payload 第一段)</summary>
+        public Task<bool> SendEnterAisleOrderAsync()
+        {
+            var p = LastState?.agvPosition;
+            if (p == null)
+            {
+                Log.WriteSystemLog(ModuleName, "進窄巷 Order 失敗：尚未收到 MR 位置");
+                return Task.FromResult(false);
+            }
+            string mapId = XML.Read("Setting", "Setting/CycleTest/MapId", "Building_B");
+            string wpId = XML.Read("Setting", "Setting/CycleTest/WaypointId", "wp_6");
+            double wpX = ReadDouble("Setting/CycleTest/WaypointX", 9.907779327956687);
+            double wpY = ReadDouble("Setting/CycleTest/WaypointY", 8.081070628657208);
+            double wpT = ReadDouble("Setting/CycleTest/WaypointTheta", 1.5708);
+            double aisleX = ReadDouble("Setting/CycleTest/AisleX", 9.94);
+            double aisleY = ReadDouble("Setting/CycleTest/AisleY", 10.22);
+
+            string startId = "tmp_" + SerialNumber + "_start";
+            var start = NewWorldNode(startId, p.x, p.y, p.theta, mapId, 1.0);
+            var wp = NewWorldNode(wpId, wpX, wpY, wpT, mapId, 0.6);
+            var action = VdaActionFactory.TranslateKeepingYaw(aisleX, aisleY, "relative", 0, mapId, true);
+            wp.actions.Add(action);
+            var edges = new List<VdaEdge>
+            {
+                new VdaEdge { edgeId = $"tmp_edge_{startId}_to_{wpId}", released = true, startNodeId = startId, endNodeId = wpId }
+            };
+            return SendVdaOrderAsync(new List<VdaNode> { start, wp }, edges, action);
+        }
+
+        /// <summary>從窄巷以 translateKeepingYaw 退回 wp_6 (payload2 反向)</summary>
+        public Task<bool> SendExitAisleOrderAsync()
+        {
+            var p = LastState?.agvPosition;
+            string mapId = XML.Read("Setting", "Setting/CycleTest/MapId", "Building_B");
+            string wpId = XML.Read("Setting", "Setting/CycleTest/WaypointId", "wp_6");
+            double wpX = ReadDouble("Setting/CycleTest/WaypointX", 9.907779327956687);
+            double wpY = ReadDouble("Setting/CycleTest/WaypointY", 8.081070628657208);
+            double aisleX = p?.x ?? ReadDouble("Setting/CycleTest/AisleX", 9.94);
+            double aisleY = p?.y ?? ReadDouble("Setting/CycleTest/AisleY", 10.22);
+            double aisleT = p?.theta ?? ReadDouble("Setting/CycleTest/WaypointTheta", 1.5708);
+
+            var node = NewWorldNode(wpId, aisleX, aisleY, aisleT, mapId, null);
+            var action = VdaActionFactory.TranslateKeepingYaw(wpX, wpY, "absolute", 90, mapId, true);
+            node.actions.Add(action);
+            return SendVdaOrderAsync(new List<VdaNode> { node }, new List<VdaEdge>(), action);
+        }
+
         // ==========================================
-        // 地圖座標 → VDA 世界座標 (左下原點, m, theta ±pi)
+        // 地圖座標 → VDA 世界座標
         // ==========================================
         private bool _hasMapFrame;
         private double _mapMinX;
@@ -507,14 +707,53 @@ namespace MobileRobot
             return a;
         }
 
+        /// <summary>派送路徑並回傳是否送出成功 (供背景流程使用)</summary>
+        public Task<bool> DispatchRouteAsync(MapRouteData route)
+        {
+            return SendVdaOrderAsync(route, _metersPerUnit, route.DockId, route.DockType);
+        }
+
+        /// <summary>派送路徑並等待 Order 完成 (到站 + Dock/Translate 完成)。失敗、逾時回傳 false</summary>
+        public async Task<bool> MoveAsync(MapRouteData route, int timeoutMs = 300000)
+        {
+            var tcs = new TaskCompletionSource<bool>();
+            bool sent = false;
+            Action<string> handler = id =>
+            {
+                if (sent && id == _trackOrderId)
+                    tcs.TrySetResult(true);
+            };
+            OnOrderCompleted += handler;
+            try
+            {
+                if (!await DispatchRouteAsync(route).ConfigureAwait(false))
+                    return false;
+                sent = true;
+
+                int waited = 0;
+                while (!tcs.Task.IsCompleted && waited < timeoutMs)
+                {
+                    if (DockState == VdaDockState.Failed || TranslateFailed)
+                        return false;
+                    await Task.Delay(100).ConfigureAwait(false);
+                    waited += 100;
+                }
+                return tcs.Task.IsCompleted && tcs.Task.Result;
+            }
+            finally
+            {
+                OnOrderCompleted -= handler;
+            }
+        }
+
         /// <summary>
-        /// Core RouteDispatch 事件處理：將路徑以 VDA 5050 Order 派送給 MR
+        /// Core RouteDispatch 事件處理
         /// </summary>
         public async void DispatchRoute(MapRouteData route)
         {
             try
             {
-                await SendVdaOrderAsync(route, _metersPerUnit);
+                await SendVdaOrderAsync(route, _metersPerUnit, route.DockId, route.DockType);
             }
             catch (Exception ex)
             {
@@ -537,7 +776,7 @@ namespace MobileRobot
             {
                 body = payload;
             }
-            topicLog.Write(direction, $"Topic={topic}{Environment.NewLine}{body}");
+            topicLog.WriteFile(direction, $"Topic={topic}{Environment.NewLine}{body}");
         }
 
         /// <summary>
@@ -575,7 +814,7 @@ namespace MobileRobot
             string payload = JsonConvert.SerializeObject(instantActionsCmd, Formatting.None);
             LogPayload("InstantActions", topic, payload);
 
-            return await mqttClient.SendAsync(topic, payload);
+            return await mqttClient.SendAsync(topic, payload).ConfigureAwait(false);
         }
 
         // ==========================================
@@ -586,15 +825,11 @@ namespace MobileRobot
             //LogPayload("RX", topic, payload);
             try
             {
-                // UI 跨執行緒安全呼叫
-                if (InvokeRequired)
-                {
+                // UI 已建立走 UI 執行緒；否則丟 ThreadPool，絕不在 MQTTnet 接收執行緒同步處理 (避免卡住 PUBACK)
+                if (IsHandleCreated && !IsDisposed)
                     BeginInvoke(new Action(() => ProcessMessage(topic, payload)));
-                }
                 else
-                {
-                    ProcessMessage(topic, payload);
-                }
+                    System.Threading.ThreadPool.QueueUserWorkItem(_ => ProcessMessage(topic, payload));
             }
             catch (Exception ex)
             {
@@ -603,15 +838,84 @@ namespace MobileRobot
         }
 
         private readonly Dictionary<string, AML_LogPage> _topicLogs = new Dictionary<string, AML_LogPage>();
+        private AML_LogPage _stateIdleLog;
+
+        /// <summary>靜止判斷：(Vx, Vy) 皆為 0；無 velocity 時以 !driving 判斷</summary>
+        private static bool IsStationary(VdaStateMessage st)
+        {
+            if (st.velocity != null)
+                return Math.Abs(st.velocity.vx) < 1e-4 && Math.Abs(st.velocity.vy) < 1e-4;
+            return !st.driving;
+        }
 
         private void ProcessMessage(string topic, string payload)
         {
+            try
+            {
+                ProcessMessageCore(topic, payload);
+            }
+            catch (Exception ex)
+            {
+                LogOnceError($"[MRControl] 處理 {topic} 例外: {ex.Message}");
+            }
+        }
+
+        private string _lastParseError;
+        private void LogOnceError(string msg)
+        {
+            if (_lastParseError == msg) return;
+            _lastParseError = msg;
+            Log.WriteSystemLog(ModuleName, msg);
+        }
+
+        /// <summary>解析 VDA state；失敗時補上字串結尾引號再試一次</summary>
+        private bool TryParseState(string payload, out VdaStateMessage state)
+        {
+            state = null;
+            try { state = JsonConvert.DeserializeObject<VdaStateMessage>(payload); return state != null; }
+            catch (JsonException) { }
+            try
+            {
+                state = JsonConvert.DeserializeObject<VdaStateMessage>(RepairJson(payload));
+                if (state != null) LogOnceError("[MRControl] State JSON 格式錯誤，已修補後解析");
+                return state != null;
+            }
+            catch (JsonException ex)
+            {
+                LogOnceError($"[MRControl] State JSON 解析失敗，略過: {ex.Message}");
+                return false;
+            }
+        }
+
+        private static readonly System.Text.RegularExpressions.Regex UnterminatedString =
+            new System.Text.RegularExpressions.Regex("^(\\s*\"[^\"]*\"\\s*:\\s*\"[^\"]*?)(,?)\\s*$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        /// <summary>逐行修補 `"key": "值` 沒有收尾引號的情況 (MR 一行一個欄位)</summary>
+        private static string RepairJson(string payload)
+        {
+            var lines = payload.Replace("\r\n", "\n").Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                var m = UnterminatedString.Match(lines[i]);
+                if (m.Success)
+                    lines[i] = m.Groups[1].Value + "\"" + m.Groups[2].Value;
+            }
+            return string.Join("\n", lines);
+        }
+
+        private void ProcessMessageCore(string topic, string payload)
+        {
+            VdaStateMessage stateReport = null;
+            bool stateParsed = topic == TopicReportState && TryParseState(payload, out stateReport);
+
             if (_topicLogs.TryGetValue(topic, out var topicLog))
             {
                 string body;
                 try { body = Newtonsoft.Json.Linq.JToken.Parse(payload).ToString(Formatting.Indented); }
                 catch { body = payload; }
-                topicLog.Write("RX", $"Topic={topic}{Environment.NewLine}{body}");
+                if (stateParsed && _stateIdleLog != null && IsStationary(stateReport))
+                    topicLog = _stateIdleLog;
+                topicLog.WriteFile("RX", $"Topic={topic}{Environment.NewLine}{body}");
             }
 
             // 判斷是否為此機器人的主題
@@ -635,9 +939,9 @@ namespace MobileRobot
                     }
                     break;
                 case string t when t == TopicReportState:
-                    var stateReport = JsonConvert.DeserializeObject<VdaStateMessage>(payload);
-                    if (stateReport != null)
+                    if (stateParsed)
                     {
+                        LogStateTransitions(stateReport);
                         LastState = stateReport;
                         UpdateStateUI(stateReport);
                         TrackOrderState(stateReport);
@@ -785,6 +1089,32 @@ namespace MobileRobot
         private bool _orderCompleted;
         private int _orderNodeCount;
         private DateTime _orderSentTime;
+        private bool _orderArrived;
+        private string _pendingDockActionId;
+        private string _pendingDockType;
+
+        /// <summary>中間點 allowedDeviationXY (Setting/MQTT/WaypointDeviation，預設 0.1)</summary>
+        public double WaypointDeviation { get; set; } = 0.1;
+        /// <summary>Undock 等待逾時 (Setting/MQTT/UndockTimeoutMs，預設 60000 ms)</summary>
+        public int UndockTimeoutMs { get; set; } = 60000;
+        /// <summary>Dock 狀態</summary>
+        public VdaDockState DockState { get; private set; } = VdaDockState.None;
+        /// <summary>目前 Dock 的 station type (undock_robot dock_type)</summary>
+        public string CurrentDockType { get; private set; }
+        /// <summary>最近一次 Dock 失敗原因</summary>
+        public string DockFailReason { get; private set; }
+
+        private string _pendingTranslateActionId;
+        /// <summary>平移下發方式 (Setting/MQTT/TranslateMode)：EdgeOrientation 或 Action</summary>
+        public string TranslateMode { get; set; } = "EdgeOrientation";
+        /// <summary>最後一筆 Order 的終點最後一動</summary>
+        public VdaFinalMoveType LastFinalMove { get; private set; } = VdaFinalMoveType.None;
+        /// <summary>最後一筆 Order 的 translateKeepingYaw 是否完成</summary>
+        public bool TranslateDone { get; private set; }
+        /// <summary>最後一筆 Order 的 translateKeepingYaw 是否失敗</summary>
+        public bool TranslateFailed { get; private set; }
+        /// <summary>最近一次平移失敗原因</summary>
+        public string TranslateFailReason { get; private set; }
 
         /// <summary>目前 Order 完成 (MR 已到達終點並停止)，參數為 orderId</summary>
         public event Action<string> OnOrderCompleted;
@@ -798,6 +1128,7 @@ namespace MobileRobot
             if (!_orderAccepted)
             {
                 _orderAccepted = true;
+                WriteStateSeparator($"==================== Order {_trackOrderId} START ====================");
                 Log.WriteSystemLog(ModuleName, $"MR 已接收 Order {_trackOrderId}");
             }
             if (!_orderStarted && st.driving)
@@ -805,20 +1136,255 @@ namespace MobileRobot
                 _orderStarted = true;
                 Log.WriteSystemLog(ModuleName, $"MR 開始移動 (Order {_trackOrderId})");
             }
-            if (remain == 0 && !st.driving)
+            if (!_orderArrived && remain == 0 && !st.driving)
             {
-                _orderCompleted = true;
+                _orderArrived = true;
                 double sec = (DateTime.Now - _orderSentTime).TotalSeconds;
                 var p = st.agvPosition;
                 string pos = p != null ? $"，位置 X={p.x:F3} m, Y={p.y:F3} m, θ={p.theta * 180.0 / Math.PI:F1}°" : "";
-                Log.WriteSystemLog(ModuleName, $"MR 已完成 Order {_trackOrderId}，到達終點 {st.lastNodeId}，耗時 {sec:F1} s{pos}");
+                Log.WriteSystemLog(ModuleName, $"MR 到達終點 {st.lastNodeId} (Order {_trackOrderId})，耗時 {sec:F1} s{pos}");
+            }
+
+            if (!string.IsNullOrEmpty(_pendingDockActionId) && DockState == VdaDockState.Running)
+            {
+                var a = st.actionStates?.Find(x => x.actionId == _pendingDockActionId);
+                if (a != null && a.actionStatus == "FINISHED")
+                {
+                    DockState = VdaDockState.Docked;
+                    CurrentDockType = _pendingDockType;
+                    Log.WriteSystemLog(ModuleName, $"Dock 完成 (Order {_trackOrderId}, action {_pendingDockActionId})");
+                }
+                else if (a != null && a.actionStatus == "FAILED")
+                {
+                    DockState = VdaDockState.Failed;
+                    DockFailReason = a.resultDescription;
+                    _orderCompleted = true;
+                    Log.WriteSystemLog(ModuleName, $"Dock 失敗 (Order {_trackOrderId})：{a.resultDescription}");
+                    WriteStateSeparator($"==================== Order {_trackOrderId} END (DOCK FAILED) ====================");
+                    SendAlarm(AlarmTable.MRDockFail);
+                    return;
+                }
+            }
+
+            if (!string.IsNullOrEmpty(_pendingTranslateActionId) && !TranslateDone)
+            {
+                var a = st.actionStates?.Find(x => x.actionId == _pendingTranslateActionId);
+                if (a != null && a.actionStatus == "FINISHED")
+                {
+                    TranslateDone = true;
+                    Log.WriteSystemLog(ModuleName, $"translateKeepingYaw 完成 (Order {_trackOrderId}, action {_pendingTranslateActionId})");
+                }
+                else if (a != null && a.actionStatus == "FAILED")
+                {
+                    TranslateFailed = true;
+                    TranslateFailReason = a.resultDescription;
+                    _orderCompleted = true;
+                    Log.WriteSystemLog(ModuleName, $"translateKeepingYaw 失敗 (Order {_trackOrderId})：{a.resultDescription}");
+                    WriteStateSeparator($"==================== Order {_trackOrderId} END (TRANSLATE FAILED) ====================");
+                    SendAlarm(AlarmTable.MRTranslateFail);
+                    return;
+                }
+            }
+
+            bool dockDone = string.IsNullOrEmpty(_pendingDockActionId) || DockState == VdaDockState.Docked;
+            bool translateDone = string.IsNullOrEmpty(_pendingTranslateActionId) || TranslateDone;
+            if (_orderArrived && dockDone && translateDone)
+            {
+                if (LastFinalMove == VdaFinalMoveType.TranslateKeepingYaw) TranslateDone = true;
+                _orderCompleted = true;
+                Log.WriteSystemLog(ModuleName, $"MR 已完成 Order {_trackOrderId}");
+                WriteStateSeparator($"==================== Order {_trackOrderId} END (COMPLETED) ====================");
                 OnOrderCompleted?.Invoke(_trackOrderId);
             }
         }
 
+        /// <summary>於 State / StateIdle log 寫入 Order 區隔線</summary>
+        private void WriteStateSeparator(string text)
+        {
+            if (_topicLogs.TryGetValue(TopicReportState, out var stateLog))
+                stateLog.WriteFile("====", text);
+            _stateIdleLog?.WriteFile("====", text);
+        }
+
+        private VdaStateMessage _prevState;
+
+        /// <summary>比對前後 state，將狀態轉換寫入 System log</summary>
+        private void LogStateTransitions(VdaStateMessage st)
+        {
+            var prev = _prevState;
+            _prevState = st;
+            if (prev == null)
+            {
+                Log.WriteSystemLog(ModuleName, $"[State] 初始: orderId={st.orderId}, lastNodeId={st.lastNodeId}, driving={st.driving}, operatingMode={st.operatingMode}");
+                return;
+            }
+
+            if (prev.orderId != st.orderId)
+                Log.WriteSystemLog(ModuleName, $"[State] orderId: {prev.orderId} → {st.orderId}");
+            if (prev.lastNodeId != st.lastNodeId)
+                Log.WriteSystemLog(ModuleName, $"[State] lastNodeId: {prev.lastNodeId} → {st.lastNodeId}");
+            if (prev.driving != st.driving)
+                Log.WriteSystemLog(ModuleName, $"[State] driving: {prev.driving} → {st.driving}");
+            if (prev.operatingMode != st.operatingMode)
+                Log.WriteSystemLog(ModuleName, $"[State] operatingMode: {prev.operatingMode} → {st.operatingMode}");
+
+            var prevActions = new Dictionary<string, string>();
+            foreach (var a in prev.actionStates ?? new List<VdaActionState>())
+                if (a?.actionId != null) prevActions[a.actionId] = a.actionStatus;
+            foreach (var a in st.actionStates ?? new List<VdaActionState>())
+            {
+                if (a?.actionId == null) continue;
+                prevActions.TryGetValue(a.actionId, out var old);
+                if (old != a.actionStatus)
+                    Log.WriteSystemLog(ModuleName, $"[State] action {a.actionType}({a.actionId}): {old ?? "-"} → {a.actionStatus}");
+            }
+
+            var prevErrors = new HashSet<string>();
+            foreach (var e in prev.errors ?? new List<VdaError>())
+                if (e != null) prevErrors.Add($"{e.errorType}|{e.errorLevel}");
+            var curErrors = new HashSet<string>();
+            foreach (var e in st.errors ?? new List<VdaError>())
+            {
+                if (e == null) continue;
+                string key = $"{e.errorType}|{e.errorLevel}";
+                curErrors.Add(key);
+                if (!prevErrors.Contains(key))
+                    Log.WriteSystemLog(ModuleName, $"[State] Error 出現: {e.errorType} ({e.errorLevel}) {e.errorDescription}");
+            }
+            foreach (var key in prevErrors)
+                if (!curErrors.Contains(key))
+                    Log.WriteSystemLog(ModuleName, $"[State] Error 消失: {key.Replace("|", " (")})");
+        }
+
+        /// <summary>目前是否仍在 Dock 狀態 (下一趟出發前需 Undock)</summary>
+        public bool IsDocked => DockState == VdaDockState.Docked;
+
+        /// <summary>車上 UR 手臂 (Socket)</summary>
+        public UR_Robot UR => urRobot1;
+
+        public void Shutdown()
+        {
+            try { urRobot1?.Shutdown(); } catch { }
+            try { mqttClient?.DisconnectAsync().Wait(2000); } catch { }
+            try { mqttClient?.Dispose(); } catch { }
+        }
+
+        // ==========================================
+        // E84 交握 (Robot 動作前先完成交握)
+        // ==========================================
+        /// <summary>E84 模組 (#1 為標準交握，#2 為儲位 STN/VALID2/GO2)</summary>
+        public E84_Cantops E84Cantops { get; private set; }
+        private const int E84Index = 0;
+
+        /// <summary>取料(Unload)交握：回傳 true 表示 E84 Ready (L/U_REQ、READY 已完成)，可開始 Robot 動作</summary>
+        public Task<bool> E84UnloadStartAsync(int station)
+        {
+            return Task.Run(() => E84Cantops != null && E84Cantops.UnloadStart(E84Index, station));
+        }
+
+        /// <summary>放料(Load)交握：回傳 true 表示 E84 Ready</summary>
+        public Task<bool> E84LoadStartAsync(int station)
+        {
+            return Task.Run(() => E84Cantops != null && E84Cantops.LoadStart(E84Index, station));
+        }
+
+        /// <summary>連續取放(Swap)：先取料再放料，CONT 由 E84 狀態機管理。回傳 true 表示取料輪 E84 Ready</summary>
+        public Task<bool> E84SwapStartAsync(int unloadStation, int loadStation)
+        {
+            return Task.Run(() => E84Cantops != null && E84Cantops.SwapStart(E84Index, unloadStation, loadStation));
+        }
+
+        /// <summary>Robot 要開始動作時呼叫 (BUSY ON)</summary>
+        public Task<bool> E84TransferStartAsync()
+        {
+            return Task.Run(() => E84Cantops != null && E84Cantops.TransferStart(E84Index));
+        }
+
+        /// <summary>Robot 動作完成後呼叫 (BUSY OFF、COMPT ON)</summary>
+        public Task<bool> E84TransferFinishAsync()
+        {
+            return Task.Run(() => E84Cantops != null && E84Cantops.TransferFinsih(E84Index));
+        }
+
+        /// <summary>已完成 Carrier 偵測 (Present Sensor 變化，L/U_REQ OFF)</summary>
+        public bool E84CarrierDone()
+        {
+            return E84Cantops != null && E84Cantops.TransferCarrierCheck(E84Index);
+        }
+
+        private TS_E84 E84CommandForm;
+        private void BT_E84Test_Click(object sender, EventArgs e)
+        {
+            if (E84CommandForm == null || E84CommandForm.IsDisposed)
+                E84CommandForm = new TS_E84(this);
+            E84CommandForm.Show();
+            E84CommandForm.BringToFront();
+        }
+
+        /// <summary>人工復歸：所有 E84 DO 歸零</summary>
+        public void E84Reset()
+        {
+            if (E84Cantops != null)
+                E84Cantops.Reset(E84Index);
+        }
+
+        /// <summary>
+        /// 發送 undock_robot instantAction，等待 FINISHED (或 FAILED/逾時)。未 Dock 時直接回傳 true。
+        /// </summary>
+        public async Task<bool> UndockAsync(int timeoutMs = 0)
+        {
+            if (timeoutMs <= 0) timeoutMs = UndockTimeoutMs;
+            if (!IsDocked) return true;
+            if (mqttClient == null) return false;
+
+            var action = VdaActionFactory.Undock(CurrentDockType);
+            var msg = new VdaInstantActionsMessage
+            {
+                headerId = NextVdaHeaderId(),
+                timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
+                manufacturer = Manufacturer,
+                serialNumber = SerialNumber
+            };
+            msg.actions.Add(action);
+            string payload = JsonConvert.SerializeObject(msg, Formatting.None);
+            LogPayload("InstantActions", TopicCommandInstantActions, payload);
+            if (!await mqttClient.SendAsync(TopicCommandInstantActions, payload).ConfigureAwait(false))
+            {
+                Log.WriteSystemLog(ModuleName, "Undock 發送失敗 (MQTT)");
+                return false;
+            }
+            Log.WriteSystemLog(ModuleName, $"送出 Undock (dock_type={CurrentDockType}, action {action.actionId})");
+
+            var start = DateTime.Now;
+            while ((DateTime.Now - start).TotalMilliseconds < timeoutMs)
+            {
+                var a = LastState?.actionStates?.Find(x => x.actionId == action.actionId);
+                if (a != null && a.actionStatus == "FINISHED")
+                {
+                    DockState = VdaDockState.None;
+                    CurrentDockType = null;
+                    Log.WriteSystemLog(ModuleName, "Undock 完成");
+                    return true;
+                }
+                if (a != null && a.actionStatus == "FAILED")
+                {
+                    Log.WriteSystemLog(ModuleName, $"Undock 失敗：{a.resultDescription}");
+                    SendAlarm(AlarmTable.MRUndockFail);
+                    return false;
+                }
+                await Task.Delay(200).ConfigureAwait(false);
+            }
+            Log.WriteSystemLog(ModuleName, "Undock 逾時");
+            SendAlarm(AlarmTable.MRUndockTimeout);
+            return false;
+        }
+
         private void UpdateTopicStatus(bool isConnected)
         {
+            bool wasConnected = Connect;
             Connect = isConnected;
+            if (wasConnected && !isConnected)
+                SendAlarm(AlarmTable.MRDisconnect);
         }
 
         // ==========================================

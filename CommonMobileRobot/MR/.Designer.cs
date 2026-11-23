@@ -77,6 +77,7 @@
             this.lblCurrentPointVal = new System.Windows.Forms.Label();
             this.BT_OrderTest = new System.Windows.Forms.Button();
             this.BT_InstantTest = new System.Windows.Forms.Button();
+            this.BT_E84Test = new System.Windows.Forms.Button();
             this.gbRobotInfo.SuspendLayout();
             this.gbRobotControl.SuspendLayout();
             this.gbMotorStatus.SuspendLayout();
@@ -188,6 +189,7 @@
             // 
             // gbRobotControl
             // 
+            this.gbRobotControl.Controls.Add(this.BT_E84Test);
             this.gbRobotControl.Controls.Add(this.BT_InstantTest);
             this.gbRobotControl.Controls.Add(this.BT_OrderTest);
             this.gbRobotControl.Controls.Add(this.label1);
@@ -632,6 +634,17 @@
             this.BT_InstantTest.UseVisualStyleBackColor = true;
             this.BT_InstantTest.Click += new System.EventHandler(this.BT_InstantTest_Click);
             // 
+            // BT_E84Test
+            // 
+            this.BT_E84Test.Font = new System.Drawing.Font("微軟正黑體", 10F);
+            this.BT_E84Test.Location = new System.Drawing.Point(374, 66);
+            this.BT_E84Test.Name = "BT_E84Test";
+            this.BT_E84Test.Size = new System.Drawing.Size(115, 30);
+            this.BT_E84Test.TabIndex = 16;
+            this.BT_E84Test.Text = "E84 TS";
+            this.BT_E84Test.UseVisualStyleBackColor = true;
+            this.BT_E84Test.Click += new System.EventHandler(this.BT_E84Test_Click);
+            // 
             // MRControl
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
@@ -738,5 +751,6 @@
         public System.Windows.Forms.Button BT_MqttDisconnect;
         public System.Windows.Forms.Button BT_InstantTest;
         public System.Windows.Forms.Button BT_OrderTest;
+        public System.Windows.Forms.Button BT_E84Test;
     }
 }

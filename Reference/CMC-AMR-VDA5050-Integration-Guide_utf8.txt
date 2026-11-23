@@ -1,0 +1,421 @@
+客戶技術文件   /   2026 年 11 月 10 日
+CMC AMR VDA 5050 客戶串接指南
+本文件提供 CMC AMR 的 MQTT 串接方式。車隊控制系統可依範例下發導航任務與動作，透過 state 追蹤執行進度與故障，並透過 factsheet 取得車輛資料。
+串接前準備
+向站台窗口取得 MQTT broker 位址、連接埠、認證與 ACL、車輛識別、地圖 ID、節點座標，以及可用的站點與動作。本文的車號、地圖、座標、站點及下載網址皆為範例，請替換為聯調環境的資料。
+外部介面預設為遙測模式。需由站台啟用任務服務與外部命令轉送，外部 broker 的 order 和 instantActions 才會送到車輛。請在指定測試車及測試區域驗證會造成移動或升降的命令。
+章節索引
+頁	內容
+2–3	MQTT topics、共用欄位與導航 order
+4	Base／Horizon 延伸與 Order Update
+5–9	Action 動作：共用欄位、Omni 移動、對接、離站與升降
+10	即時命令：取消、暫停與恢復
+11–13	Factsheet、state 欄位與完整回報
+14–15	錯誤碼、回報範例與聯調步驟
+隨附範例包
+JSON 以 publish 與 receive 分開，並依 topic 分類。另附 topics.csv 對照完整 topic，以及 errors.csv 查詢平台共用與車型覆寫的硬體告警。檔名對應各節的動作或使用情境。
+
+ 02  MQTT Topics 與共用欄位
+<interfaceName>/<majorVersion>/<manufacturer>/<serialNumber>/<topic>
+uagv/v2/GreenTrans/v2-dev-001/order
+Topic	方向	平台行為
+order	車隊 → 車輛	導航與節點任務。命令發布時 retain=false。
+instantActions	車隊 → 車輛	即時命令與已載入的動作。命令發布時 retain=false。
+state	車輛 → 車隊	任務、動作、車況與故障快照。預設約每秒一筆，另有事件更新。
+connection	車輛 → 車隊	內部 broker 使用 QoS 1 與 retain。外部轉送依橋接收到的 QoS 與 retain，請以近期 state 輔助判斷在線。
+factsheet	車輛 → 車隊	factsheetRequest 觸發。外部轉送設 retain=true，內部原始發布為非 retained。
+visualization	車輛 → 車隊	外部橋接已配置轉送。預設車載橋接發布 state 與 factsheet，視覺化可讀 state.agvPosition 與 velocity。
+每筆 JSON 的共用欄位
+欄位	型別	用法
+headerId	整數	各發布端按 topic 維護遞增計數。任務去重使用 orderId 與 orderUpdateId，動作追蹤使用 actionId。
+timestamp	字串	下發請填 ISO 8601 UTC。connection 回報可能缺少時區尾碼。
+version	字串	命令範例、state、factsheet 使用 2.0.0 預設值。connection 目前固定回報 2.1.0，topic 仍使用 v2。
+manufacturer / serialNumber	字串	與 topic 中的車輛識別完全一致，區分大小寫。
+傳輸採 UTF-8 JSON。外部橋接以 QoS 1 訂閱命令，車載端以 QoS 0 訂閱。發布成功代表 broker 收到訊息，車輛是否接受與完成應以 state 核對。
+
+ 03  導航任務 Order
+新任務使用新的 orderId，orderUpdateId 從 0 開始。首節點代表車輛當前起點，平台從下一個節點開始導航。節點與邊依行駛順序排列，共用一條 sequenceId 序列。
+{
+  "headerId": 1, "timestamp": "2026-11-10T02:00:00.000Z", "version": "2.0.0",
+  "manufacturer": "GreenTrans", "serialNumber": "v2-dev-001",
+  "orderId": "ord-demo-001", "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "N0", "sequenceId": 0, "released": true,
+      "nodePosition": {"x": 0.0, "y": 0.0, "theta": 0.0, "mapId": "demo-map"},
+      "actions": []
+    },
+    {
+      "nodeId": "N1", "sequenceId": 2, "released": true,
+      "nodePosition": {
+        "x": 2.0, "y": 0.0, "theta": 0.0, "mapId": "demo-map",
+        "allowedDeviationXY": 0.0, "allowedDeviationTheta": 0.0
+      },
+      "actions": []
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "N0-N1", "sequenceId": 1, "released": true, "startNodeId": "N0",
+      "endNodeId": "N1",
+      "actions": []
+    }
+  ]
+}
+欄位	用法
+nodes[].nodeId / sequenceId	節點識別及順序。新任務以 0、2、4 等序號配置節點。
+nodes[].nodePosition	x、y 使用公尺，theta 使用弧度。所有節點的 mapId 須與車輛 state.agvPosition.mapId 相符。
+nodePosition.allowedDeviationXY	選填非負數值；目前實作只區分 0 與非 0，不會依數值大小設定 Nav2 的 XY 到點容許誤差。省略或填 0 時，此節點作為導航分段終點；大於 0 且無動作的中間節點可併入同一導航段。0.1 與 1.0 的分段效果相同。有動作的節點與最後一個已釋放節點仍為分段終點；實際到點容許誤差由 Nav2 的 goal checker 設定。
+nodePosition.allowedDeviationTheta	目前沒有作用。此欄位雖有訊息定義，但導航程式未讀取或套用；省略或填入任何值，都不會改變導航分段或到點角度容許誤差。實際到點角度容許誤差由 Nav2 當次使用的 goal checker 之 yaw_goal_tolerance 設定。
+edges[].edgeId / sequenceId	路段識別及順序，例如 1、3、5。startNodeId 和 endNodeId 對應相鄰節點。
+released / actions	released 控制 Base 與 Horizon。動作放入 nodes[].actions。每條邊的 actions 請填空陣列。
+例如 A → B → C 都已釋放，B 無動作，C 是 Base 尾端。B 填 0 時，車端先導航到 B，再導航到 C。B 填 0.10 或 0.50 的分段效果相同。多點導航會將 B 與 C 一起送出，單點導航只送出該段終點 C。
+多點導航（NavigateThroughPoses）依 RemovePassedGoals 移除中途節點，目前半徑為 30 公分。分段終點的 XY 與角度容差由 goal checker 設定。
+
+ 04  路徑延伸與 Order Update
+Base 是自第一個節點連續 released=true 的可執行路段。Horizon 為其後 released=false 的預告路段。若包含 edges，每段邊的 released 必須等於終點節點的 released。車輛到達 Base 尾端且仍有 Horizon 時，會以 newBaseRequest=true 要求延伸。
+初始 Base 與 Horizon
+附檔 base-horizon.json 由 N0 出發，N1 為已釋放的 Base 終點，N2 為未釋放的 Horizon。下方更新從 N1 接續並釋放 N2。
+釋放後續路段
+{
+  "headerId": 3, "timestamp": "2026-11-10T02:00:00.000Z", "version": "2.0.0",
+  "manufacturer": "GreenTrans", "serialNumber": "v2-dev-001",
+  "orderId": "ord-demo-002", "orderUpdateId": 1,
+  "nodes": [
+    {
+      "nodeId": "N1", "sequenceId": 2, "released": true,
+      "nodePosition": {"x": 2.0, "y": 0.0, "theta": 0.0, "mapId": "demo-map"},
+      "actions": []
+    },
+    {
+      "nodeId": "N2", "sequenceId": 4, "released": true,
+      "nodePosition": {"x": 4.0, "y": 0.0, "theta": 0.0, "mapId": "demo-map"},
+      "actions": []
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "N1-N2", "sequenceId": 3, "released": true, "startNodeId": "N1",
+      "endNodeId": "N2",
+      "actions": []
+    }
+  ]
+}
+沿用 orderId，提高 orderUpdateId。更新的第一個節點必須重用上一版 Base 終點的 nodeId 與 sequenceId。平台保留既有 Base 及其動作。相同版本的重送會被忽略，較舊版本會回報 orderUpdateError。
+更新後確認 state.orderUpdateId 前進，並比對待行 nodeStates 與 edgeStates。發出新 orderId 前，請先確認上一筆已完成或取消。 有動作的節點與 Base 尾端會成為分段終點。edge trajectory、限速或轉向欄位依站台設定確認。
+
+ 05  Action 動作
+本章集中說明 Order 節點動作的共用欄位，以及 translateKeepingYaw、dock_robot、undock_robot、lift_up、lift_down 的參數與範例。translateKeepingYaw 僅支援 HARD order action；對接、離站與升降也可用 instantActions 聯調，依各動作說明選擇送法。
+節點進入 Base 後，對應動作才加入 actionStates。抵達節點後依陣列順序與 blockingType 排程。以下單節點 order 在車輛已位於 N0 時執行站點對接。
+{
+  "headerId": 4, "timestamp": "2026-11-10T02:00:00.000Z", "version": "2.0.0",
+  "manufacturer": "GreenTrans", "serialNumber": "v2-dev-001",
+  "orderId": "ord-dock-001", "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "N0", "sequenceId": 0, "released": true,
+      "nodePosition": {"x": 0.0, "y": 0.0, "theta": 0.0, "mapId": "demo-map"},
+      "actions": [
+        {
+          "actionType": "dock_robot", "actionId": "nd-dock-001",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {"key": "use_dock_id", "value": "true"},
+            {"key": "dock_id", "value": "RACK-01"}
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": []
+}
+欄位	用法
+actionType / actionId	動作名稱區分大小寫。每次命令分配新 actionId，使用 state.actionStates[].actionId 關聯。
+blockingType	HARD 等待其他執行中的節點動作結束，執行時阻擋行駛及後續動作。SOFT 阻擋行駛，可與其他相容動作並行。NONE 允許行駛及其他相容動作。
+actionParameters	選填陣列。每筆包含 key 與 value，兩者皆為字串，例如 "true"、"2"。
+actionDescription	選填文字。order 範例可省略，以 actionId 關聯回報。
+
+ Omni 保持車頭朝向移動
+translateKeepingYaw 用於 omni 車型的短距離直線平移，單次位移不超過 1 公尺。只能放入 order 節點的 actions，blockingType 必須為 HARD，不支援 instantActions。車型須啟用 omni 與 HoldOrientation 平移控制；未啟用時 action 回報 FAILED。
+若目標車頭角度不同，先原地旋轉並確認停止，再保持目標朝向平移。移動方向與車頭朝向分開指定；local 座標和方向以本次 action 擷取的起始車身朝向計算，並非旋轉後的朝向。local 的 +X 為前方、+Y 為左方；方向角 0° 為前方、90° 為左方、-90° 為右方。global 以地圖 +X 為 0°、+Y 為 90°。
+參數與預設值
+參數	說明
+target_x、target_y	座標模式須同時提供，單位公尺。position_frame=global 時為地圖絕對座標；local 時為起始車身座標的相對位移。
+position_frame	座標模式使用；local 或 global，預設 global。
+distance	距離模式必填，0 至 1 公尺。不可與 target_x、target_y 混用。
+move_direction_offset_deg	距離模式使用，方向角單位為度，預設 0。後退可填 180；distance 不可填負數。
+direction_frame	距離模式使用；local 或 global，預設 local。
+head_yaw_mode	relative 或 absolute，預設 relative。relative 以起始車頭角度為基準；absolute 為地圖絕對朝向。
+head_yaw_deg	車頭角度，單位為度，逆時針為正。relative 預設 0，保持起始車頭朝向；absolute 必填。
+map_id	使用 global 座標／方向或 absolute 車頭角度時必填，且須與目前定位的 mapId 一致。純 local 且 relative 時可省略。
+兩種模式只能擇一，且不能混入另一模式的 frame／方向參數。未知參數、重複 key、非有限數值或超過 1 公尺的目標均會失敗；global 座標也會檢查目前位置到目標的距離。所有 actionParameters.value 均以字串傳送。
+
+ Omni 移動 Order 範例
+下例保持車頭朝向向左平移 0.3 公尺。發布到 order topic；請換成站台實際 manufacturer、serialNumber、mapId、起始座標，以及本次 timestamp、headerId 和唯一 orderId／actionId。
+{
+  "headerId": 10, "timestamp": "2026-11-16T02:00:00.000Z", "version": "2.0.0",
+  "manufacturer": "GreenTrans", "serialNumber": "v2-dev-001",
+  "orderId": "ord-omni-001", "orderUpdateId": 0,
+  "nodes": [{
+    "nodeId": "N0", "sequenceId": 0, "released": true,
+    "nodePosition": {"x": 0.0, "y": 0.0, "theta": 0.0, "mapId": "demo-map"},
+    "actions": [{
+      "actionType": "translateKeepingYaw", "actionId": "omni-left-001",
+      "blockingType": "HARD",
+      "actionParameters": [
+        {"key": "distance", "value": "0.3"},
+        {"key": "move_direction_offset_deg", "value": "90"},
+        {"key": "direction_frame", "value": "local"},
+        {"key": "head_yaw_mode", "value": "relative"},
+        {"key": "head_yaw_deg", "value": "0"}
+      ]
+    }]
+  }],
+  "edges": []
+}
+其他參數組合
+起始車身座標前方 0.2 公尺、右方 0.1 公尺：target_x="0.2"、target_y="-0.1"、position_frame="local"；省略車頭參數即保持起始朝向。
+移至地圖座標 (2.0, 1.0) 並面向地圖 90°：target_x="2.0"、target_y="1.0"、position_frame="global"、map_id="demo-map"、head_yaw_mode="absolute"、head_yaw_deg="90"。目前位置到該座標須不超過 1 公尺。
+移動前與執行中會檢查定位、costmap、車體 footprint 與路徑障礙。追蹤 state.actionStates 的 actionStatus 和 resultDescription；必須完成移動、通過最終位置與朝向檢查並確認實際停止才回報 FINISHED。若出現 translationStopUnconfirmed，表示無法確認停止，車端會鎖住後續移動並要求現場處置。
+
+ 站點對接與離站
+dock_robot 與 undock_robot 需要站台部署對接服務。下列動作可放入節點 order，也可用 instantActions 單獨聯調。站點 ID 與類型請使用該站台核定值。
+使用站點 ID 對接
+{
+  "headerId": 7, "timestamp": "2026-11-10T02:00:00.000Z", "version": "2.0.0",
+  "manufacturer": "GreenTrans", "serialNumber": "v2-dev-001",
+  "actions": [
+    {
+      "actionType": "dock_robot", "actionId": "ia-007", "blockingType": "NONE",
+      "actionParameters": [
+        {"key": "use_dock_id", "value": "true"},
+        {"key": "dock_id", "value": "RACK-01"}
+      ]
+    }
+  ]
+}
+use_dock_id 必須送字串 "true"，並提供已登錄的 dock_id。車輛使用站點資料庫的位姿與類型。
+使用位姿對接
+dock_robot 的 use_dock_id 未填時，車端按 false 處理，使用指定座標模式，必須提供 dock_type 及 dock_pose；也可明確送字串 "false"。dock_pose 是以逗號分隔的 "x,y,theta"，單位為公尺、公尺、弧度，採站台地圖座標。完整 payload 見 dock_robot-by-pose.json。
+離站
+{
+  "headerId": 9, "timestamp": "2026-11-10T02:00:00.000Z", "version": "2.0.0",
+  "manufacturer": "GreenTrans", "serialNumber": "v2-dev-001",
+  "actions": [
+    {
+      "actionType": "undock_robot", "actionId": "ia-009", "blockingType": "NONE",
+      "actionParameters": [{"key": "dock_type", "value": "Dock_Rack"}]
+    }
+  ]
+}
+undock_robot 不使用 use_dock_id，未填並非預設 false，而是此參數不適用，傳入也會被忽略。離站使用 docking server 保存的上次對接資訊；dock_type 可指定離站使用的站點類型。trigger_global_localization 原意是在離站完成後呼叫全域重新定位服務；車端雖解析此參數且預設為 true，但實際服務呼叫已註解，目前傳 "true"、"false" 或省略均不會觸發重新定位，可省略。對接與離站失敗時，查閱 resultDescription。常見值包括 Dock not in DB、Failed to detect dock、Failed to control。
+
+ SmartRack 升降
+SmartRack 實車與模擬車配置升降動作。升降完成以車端機構回授判斷。以下為單獨聯調命令，任務編排時可將相同 action 放入節點並使用 HARD。
+lift_up
+{
+  "headerId": 12, "timestamp": "2026-11-10T02:00:00.000Z", "version": "2.0.0",
+  "manufacturer": "GreenTrans", "serialNumber": "v2-dev-001",
+  "actions": [
+    {
+      "actionType": "lift_up", "actionId": "ia-012", "blockingType": "NONE",
+      "actionParameters": [{"key": "rfid_tag", "value": "RACK-TAG-01"}]
+    }
+  ]
+}
+rfid_tag 為選填字串。非空時先比對讀到的 RFID，再執行升降。省略或提供空字串會略過 RFID 比對。請使用現場讀取到的標籤。
+lift_down
+{
+  "headerId": 13, "timestamp": "2026-11-10T02:00:00.000Z", "version": "2.0.0",
+  "manufacturer": "GreenTrans", "serialNumber": "v2-dev-001",
+  "actions": [
+    {
+      "actionType": "lift_down", "actionId": "ia-013", "blockingType": "NONE"
+    }
+  ]
+}
+下降無需 RFID 參數。查閱對應 actionId 的 FINISHED 或 FAILED，失敗時讀取 resultDescription。
+車型與部署能力
+升降由 SmartRack 實車與模擬設定提供。對接動作依站台配置與服務可用性啟用。gr00t_manipulation 為已知的設定名稱，當前平台套件未提供可確認的已註冊 handler 與參數契約，請由專案確認後再下發。
+客戶介面以本指南列出的動作為範圍。上游測試、研究用 plugins 及其他標準動作依個別專案確認支援情況。
+
+ 06  即時命令
+發布至 instantActions。頂層使用 actions 陣列，每筆 action 使用獨立 actionId 與 blockingType=NONE。聯調範例採每則一筆命令，回報結果在 state.actionStates。
+取消目前任務
+{
+  "headerId": 1, "timestamp": "2026-11-10T02:00:00.000Z", "version": "2.0.0",
+  "manufacturer": "GreenTrans", "serialNumber": "v2-dev-001",
+  "actions": [
+    {
+      "actionType": "cancelOrder", "actionId": "ia-001", "blockingType": "NONE"
+    }
+  ]
+}
+取消會等待導航及任務動作停止。取消動作 FINISHED 時，待行節點與邊已清空。沒有可取消的任務時，回報 FAILED 及 noOrderToCancel。
+暫停與恢復
+Action	參數	執行結果
+startPause	無	暫停進行中的任務，等待導航停止及可暫停的動作轉態後回報 FINISHED。
+stopPause	無	恢復暫停的任務。若任務未暫停，回報 FAILED。
+factsheetRequest	無	發布 factsheet，動作狀態回報 FINISHED。
+暫停命令範例
+{
+  "headerId": 2, "timestamp": "2026-11-10T02:00:00.000Z", "version": "2.0.0",
+  "manufacturer": "GreenTrans", "serialNumber": "v2-dev-001",
+  "actions": [
+    {
+      "actionType": "startPause", "actionId": "ia-002", "blockingType": "NONE"
+    }
+  ]
+}
+附件提供表中每項命令的獨立 JSON。等待上一個命令完成再送下一個，並以 actionStatus 及 driving 核對結果。
+
+ 07  Factsheet 車輛資料
+先訂閱 uagv/v2/GreenTrans/v2-dev-001/factsheet 與 uagv/v2/GreenTrans/v2-dev-001/state。將下方 JSON 發到 uagv/v2/GreenTrans/v2-dev-001/instantActions，發布時設定 retain=false。
+發布前換成實際車號與當下 UTC 時間，沿用 instantActions 的遞增 headerId，並給每次請求新的 actionId。外部 broker 須啟用命令轉送。
+發布 factsheetRequest
+{
+  "headerId": 6, "timestamp": "2026-11-10T02:00:00.000Z", "version": "2.0.0",
+  "manufacturer": "GreenTrans", "serialNumber": "v2-dev-001",
+  "actions": [
+    {
+      "actionType": "factsheetRequest", "actionId": "ia-006", "blockingType": "NONE"
+    }
+  ]
+}
+車輛回報範例
+{
+  "headerId": 1, "timestamp": "2026-11-10T02:00:01Z", "version": "2.0.0",
+  "manufacturer": "GreenTrans", "serialNumber": "v2-dev-001",
+  "typeSpecification": {
+    "seriesName": "SmartRack", "seriesDescription": "", "agvKinematics": "",
+    "agvClass": "CARRIER", "maxLoadMass": 0.0,
+    "localizationTypes": [],
+    "navigationTypes": []
+  },
+  "physicalParameters": {
+    "speedMin": 0.0, "speedMax": 1.0, "accelerationMax": 0.0, "decelerationMax": 0.0,
+    "heightMin": 0.0, "heightMax": 0.0, "width": 0.0, "length": 0.0
+  },
+  "vendor": {
+    "env": {
+      "interfaceName": "uagv", "majorVersion": "v2", "fab": "", "floor": "",
+      "phase": "", "mapId": "demo-map", "softwareVersion": "",
+      "capabilities": [],
+      "canReverse": false, "maxVelocityRad": 0.0, "maxAccelerationRad": 0.0,
+      "footprintRadiusM": 0.0, "vicinityRadiusM": 0.0, "massKg": 0.0,
+      "momentOfInertiaKgM2": 0.0, "frictionCoefficient": 0.0,
+      "batteryCapacityAhr": 0.0, "rechargeThreshold": 0.3, "rechargeSoc": 0.0,
+      "sensorInfo": []
+    }
+  }
+}
+從 factsheet 接收車輛資料，再確認 state.actionStates 中同一個 actionId（本例 ia-006）為 FINISHED。外部 broker 可能先送出保留的舊快照，請比對新回報的 timestamp 與 headerId。
+回報數值與空字串為示意或預設值。實車規格以站台交付的資料為準。
+
+ 08  Factsheet 與 State 欄位
+Factsheet 欄位	內容
+typeSpecification	車型系列、AGV 類別、最大載重 kg、定位與導航方式。
+physicalParameters	線速度 m/s、加減速度 m/s²、外形尺寸 m。
+vendor.env	CMC 擴充資料，包括 mapId、軟體版本、能力標籤、充電門檻及感測器資訊。rechargeThreshold 為 0–1 比例。
+此平台的 factsheet 提供上述三組資料。協定上限、protocolFeatures、幾何及載重規格等標準區塊，請以交付資料及站台能力表補足。
+State 欄位	用法
+orderId / orderUpdateId	目前或最近接收的任務與版本。驗證任務是否被接受時，應比對兩欄。
+lastNodeId / lastNodeSequenceId	最近抵達的節點與序號。
+nodeStates / edgeStates	待行的節點與邊，包含尚未釋放的 Horizon。released 可區分 Base 與 Horizon。
+newBaseRequest / driving / paused	延伸請求、行駛狀態及暫停欄位。暫停操作請併看 actionStatus 與 driving，因 paused 可能維持預設值。
+actionStates	以 actionId 對應命令，使用 actionStatus 及 resultDescription 判斷執行結果。
+agvPosition / velocity	定位是否初始化、mapId、位置 m、朝向 rad，速度 m/s 及角速度 rad/s。
+batteryState / loads	電量 batteryCharge 為 0–100，另有電壓、充電狀態及車型支援的載荷資訊。
+operatingMode / safetyState	運轉模式、急停 eStop、防護區 fieldViolation。
+errors / information	現有錯誤快照與事件資訊，例如 errorCleared。
+動作狀態可能包含 WAITING、INITIALIZING、RUNNING、PAUSED、FINISHED、FAILED。短動作可能在同一個回報週期內完成。
+
+ 09  State 與 Connection 回報
+範例中導航任務已抵達 N1，待行陣列為空，且 ia-006 已完成。判定導航成功時，同時比對目標節點、動作結果、錯誤與取消紀錄。
+{
+  "headerId": 120, "timestamp": "2026-11-10T02:00:08Z", "version": "2.0.0",
+  "manufacturer": "GreenTrans", "serialNumber": "v2-dev-001",
+  "orderId": "ord-demo-001", "orderUpdateId": 0, "zoneSetId": "", "lastNodeId": "N1",
+  "lastNodeSequenceId": 2,
+  "nodeStates": [],
+  "edgeStates": [],
+  "agvPosition": {
+    "positionInitialized": true, "localizationScore": 0.0, "deviationRange": 0.0,
+    "x": 2.0, "y": 0.0, "theta": 0.0, "mapId": "demo-map", "mapDescription": ""
+  },
+  "velocity": {"vx": 0.0, "vy": 0.0, "omega": 0.0},
+  "loads": [],
+  "driving": false, "paused": false, "newBaseRequest": false,
+  "distanceSinceLastNode": 0.0,
+  "actionStates": [
+    {
+      "actionId": "ia-006", "actionType": "factsheetRequest",
+      "actionDescription": "", "actionStatus": "FINISHED", "resultDescription": ""
+    }
+  ],
+  "batteryState": {
+    "batteryCharge": 82.0, "batteryVoltage": 25.6, "batteryHealth": 0,
+    "charging": false, "reach": 0, "current": 0.0
+  },
+  "operatingMode": "AUTOMATIC",
+  "errors": [],
+  "information": [],
+  "safetyState": {"eStop": "NONE", "fieldViolation": false}
+}
+Connection
+ONLINE 表示車載接入 broker。正常離線會回報 OFFLINE，非預期中斷由內部 broker 的 MQTT Last Will 回報 CONNECTIONBROKEN。
+{
+  "headerId": 0, "timestamp": "2026-11-10T02:00:00.000000", "version": "2.1.0",
+  "manufacturer": "GreenTrans", "serialNumber": "v2-dev-001",
+  "connectionState": "ONLINE"
+}
+visualization 依部署而定。範例包提供標準資料形狀，供已啟用該 topic 的站台比對。
+
+ 10  錯誤碼與處置
+從 state.errors 讀取 errorType、errorLevel、errorDescription 及 errorReferences。以 errorType 搭配 alarmCode 與關聯欄位分流，保留原始文字供排障。errorReferences 是字串鍵值陣列。
+alarmCode	errorType	等級與觸發條件
+1002	validationError	WARNING。JSON 或欄位轉換失敗，或 Base／Horizon 配置有誤。
+1002	orderError	WARNING。節點 mapId 與車輛目前的值不符。
+1002 / 1003	orderUpdateError	WARNING。更新未接上 Base、任務有致命錯誤、版本過舊或已有任務進行。
+2002	actionError	FATAL。任務內的節點動作失敗。檢查 actionStates 及 resultDescription。
+2004	noOrderToCancel	WARNING。車輛沒有執行中的任務可取消。
+3001	navigationError	FATAL。導航目標遭拒、導航中止或非預期取消。
+3002	navigationError	FATAL。因另一項 FATAL 停止導航。可查 causeErrorType 及 causeAlarmCode。
+4001	batteryLevelTooLow	WARNING。電量低於設定的充電門檻，請核對電量與站台充電流程。
+6001	safety.fieldViolation	WARNING。防護區遭入侵，請查看 safetyState。
+6002	vcu.safety.emergencyStop	FATAL。急停生效。
+6008	vcu.communication.timeout	FATAL。VCU 或車輛故障回授逾時。
+6999	hardware.unmappedFault	FATAL。未對應的硬體故障，檢查 nativeCode。
+完整車輛告警可查附件 errors.csv。車型覆寫優先於共用設定。同一 errorType 可能有多個 alarmCode，硬體事件可用 faultId、component、nativeCode 識別來源。
+即時動作的失敗通常從 actionStates 取得。未知的 instant action 可能停留在 WAITING，請設逾時並核對車型能力。某些復原事件會在 information 短暫出現 errorCleared，請持續用 errors 快照同步。
+
+ 11  錯誤回報範例與聯調
+無任務可取消
+以下顯示 state 的錯誤與動作欄位，完整 payload 見 no-order-to-cancel.json。referenceKey 保留車端原始拼法。
+{
+  "errors": [
+    {
+      "errorType": "noOrderToCancel", "errorLevel": "WARNING",
+      "errorDescription": "There is no active order running.",
+      "errorReferences": [
+        {"referenceKey": "action_id", "referenceValue": "ia-001"},
+        {"referenceKey": "alarmCode", "referenceValue": "2004"}
+      ]
+    }
+  ],
+  "actionStates": [
+    {
+      "actionId": "ia-001", "actionType": "cancelOrder", "actionDescription": "",
+      "actionStatus": "FAILED", "resultDescription": ""
+    }
+  ]
+}
+建議聯調順序
+1. 訂閱 connection、state、factsheet，確認車號、近期 state、定位與站台地圖。
+2. 下發 factsheetRequest，核對 factsheet 與 actionId。
+3. 在測試區下發導航 order，核對任務版本、路徑、終點與動作結果。需要分段釋放時，再測 Base 延伸。
+4. 依車型測試動作、暫停／恢復、取消與故障回報。遇到異常時提供 topic、時間、車號、orderId、orderUpdateId、actionId 及原始 state。
+協定參考
+VDA 5050 官方規格與 JSON Schema
+https://github.com/VDA5050/VDA5050/tree/2.0.0
+https://github.com/VDA5050/VDA5050/tree/2.1.0

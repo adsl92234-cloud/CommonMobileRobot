@@ -70,6 +70,7 @@ namespace AGVMap
                         Y = st["node_y"]?.Value<double>() ?? 0,
                         TagNumber = virtualTag++,
                         StationType = stType.Contains("Rack") ? StationTypes.Rack : StationTypes.Normal,
+                        StationTypeName = stType,
                         Enable = true
                     });
                 }

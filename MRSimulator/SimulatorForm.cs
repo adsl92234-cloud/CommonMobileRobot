@@ -31,6 +31,15 @@ namespace MRSimulator
         private readonly Random _rnd = new Random();
         private readonly OccupancyMap _map = new OccupancyMap();
         private VdaVehicleClient _sim;
+        private readonly UrSimulator _ur = new UrSimulator();
+        private readonly TextBox txtUrIp = new TextBox { Width = 90, Text = "127.0.0.1" };
+        private readonly NumericUpDown numUrPort = new NumericUpDown { Width = 60, Minimum = 1, Maximum = 65535, Value = 5000 };
+        private readonly NumericUpDown numUrDelay = new NumericUpDown { Width = 60, Minimum = 0, Maximum = 600000, Increment = 500, Value = 3000 };
+        private readonly NumericUpDown numUrFail = new NumericUpDown { Width = 50, Minimum = 0, Maximum = 100, Value = 0 };
+        private readonly Button btnUr = new Button { Text = "UR 連線", AutoSize = true };
+        private readonly Label lblUrState = new Label { AutoSize = true, Text = "UR: Offline", Padding = new Padding(4, 3, 4, 3), BackColor = Color.LightPink };
+        private readonly NumericUpDown numDockDelay = new NumericUpDown { Width = 60, Minimum = 0, Maximum = 600000, Increment = 500, Value = 2000 };
+        private readonly NumericUpDown numDockFail = new NumericUpDown { Width = 50, Minimum = 0, Maximum = 100, Value = 0 };
         private double _mrRadius = 0.55;
 
         public SimulatorForm()
@@ -42,12 +51,27 @@ namespace MRSimulator
             bar1.Controls.AddRange(new Control[] { new Label { Text = "地圖", AutoSize = true, Padding = new Padding(0, 6, 0, 0) }, txtMap, new Label { Text = "mm/px", AutoSize = true, Padding = new Padding(0, 6, 0, 0) }, numMmPerPixel, btnLoad, btnRandomPose });
             var bar2 = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 34, WrapContents = false, AutoScroll = true };
             bar2.Controls.AddRange(new Control[] { new Label { Text = "Broker", AutoSize = true, Padding = new Padding(0, 6, 0, 0) }, txtBroker, numPort, new Label { Text = "Manufacturer", AutoSize = true, Padding = new Padding(0, 6, 0, 0) }, txtManufacturer, new Label { Text = "Serial", AutoSize = true, Padding = new Padding(0, 6, 0, 0) }, txtSerial, btnConnect, chkLidar });
+            var barUr = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 34, WrapContents = false, AutoScroll = true };
+            barUr.Controls.Add(NewLabel("UR"));
+            barUr.Controls.Add(txtUrIp);
+            barUr.Controls.Add(numUrPort);
+            barUr.Controls.Add(NewLabel("動作 ms"));
+            barUr.Controls.Add(numUrDelay);
+            barUr.Controls.Add(NewLabel("失敗 %"));
+            barUr.Controls.Add(numUrFail);
+            barUr.Controls.Add(btnUr);
+            barUr.Controls.Add(NewLabel("Dock ms"));
+            barUr.Controls.Add(numDockDelay);
+            barUr.Controls.Add(NewLabel("Dock 失敗 %"));
+            barUr.Controls.Add(numDockFail);
+            barUr.Controls.Add(lblUrState);
             var bar3 = new Panel { Dock = DockStyle.Top, Height = 22 };
             bar3.Controls.Add(lblStatus);
 
             Controls.Add(panel);
             Controls.Add(lstLog);
             Controls.Add(bar3);
+            Controls.Add(barUr);
             Controls.Add(bar2);
             Controls.Add(bar1);
 
@@ -60,6 +84,8 @@ namespace MRSimulator
                 btnConnect.Enabled = false;
                 _sim.Manufacturer = txtManufacturer.Text.Trim();
                 _sim.SerialNumber = txtSerial.Text.Trim();
+                _sim.DockDelayMs = (int)numDockDelay.Value;
+                _sim.DockFailRate = (double)numDockFail.Value / 100.0;
                 bool ok = await _sim.ConnectAsync(txtBroker.Text.Trim(), (int)numPort.Value);
                 if (ok) _sim.Start();
                 btnConnect.Enabled = !ok;
@@ -69,7 +95,31 @@ namespace MRSimulator
             panel.Paint += Panel_Paint;
             uiTimer.Tick += (s, e) => { UpdateStatus(); panel.Invalidate(); };
             uiTimer.Start();
-            FormClosing += (s, e) => _sim?.Dispose();
+            numDockDelay.ValueChanged += (s, e) => { if (_sim != null) _sim.DockDelayMs = (int)numDockDelay.Value; };
+            numDockFail.ValueChanged += (s, e) => { if (_sim != null) _sim.DockFailRate = (double)numDockFail.Value / 100.0; };
+            _ur.Log += AddLog;
+            _ur.StateChanged += st =>
+            {
+                if (IsDisposed) return;
+                BeginInvoke(new Action(() =>
+                {
+                    lblUrState.Text = "UR: " + st;
+                    lblUrState.BackColor = st == "Offline" ? Color.LightPink
+                        : st.StartsWith("Ready") ? Color.LightGreen
+                        : st.StartsWith("Busy") ? Color.Khaki : Color.LightYellow;
+                    btnUr.Text = st == "Offline" ? "UR 連線" : "UR 斷線";
+                }));
+            };
+            numUrDelay.ValueChanged += (s, e) => _ur.MotionDelayMs = (int)numUrDelay.Value;
+            numUrFail.ValueChanged += (s, e) => _ur.FailRate = (double)numUrFail.Value / 100.0;
+            btnUr.Click += (s, e) =>
+            {
+                if (_ur.Connected) { _ur.Disconnect(); btnUr.Text = "UR 連線"; return; }
+                _ur.MotionDelayMs = (int)numUrDelay.Value;
+                _ur.FailRate = (double)numUrFail.Value / 100.0;
+                if (_ur.Connect(txtUrIp.Text.Trim(), (int)numUrPort.Value)) btnUr.Text = "UR 斷線";
+            };
+            FormClosing += (s, e) => { _sim?.Dispose(); _ur.Dispose(); };
         }
 
         /// <summary>預設讀取主程式 bin\Debug 的 Setting.xml (MapPath / MmPerPixel / MrLength / MrWidth / Broker)</summary>
@@ -156,6 +206,11 @@ namespace MRSimulator
             lblStatus.Text = $"True ({t.X:F3}, {t.Y:F3}, {t.Theta:F3})  Odom ({o.X:F3}, {o.Y:F3}, {o.Theta:F3})  " +
                              $"V ({_sim.Robot.Vx:F2}, {_sim.Robot.Vy:F2}, {_sim.Robot.Omega:F2})  " +
                              $"Order={_sim.OrderId} LastNode={_sim.LastNodeId} Driving={_sim.Driving} Paused={_sim.Paused} MQTT={(_sim.IsConnected ? "ON" : "OFF")}";
+        }
+
+        private static Label NewLabel(string text)
+        {
+            return new Label { Text = text, AutoSize = true, Padding = new Padding(0, 6, 0, 0) };
         }
 
         private void AddLog(string msg)

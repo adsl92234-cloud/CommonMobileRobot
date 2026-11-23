@@ -20,9 +20,6 @@ namespace MobileRobot
             this.lblConnect = new System.Windows.Forms.Label();
             this.lblControlState = new System.Windows.Forms.Label();
             this.lblAction = new System.Windows.Forms.Label();
-            this.cbCommand = new System.Windows.Forms.ComboBox();
-            this.cbTarget = new System.Windows.Forms.ComboBox();
-            this.cbSlot = new System.Windows.Forms.ComboBox();
             this.btnSend = new System.Windows.Forms.Button();
             this.lblBarcode = new System.Windows.Forms.Label();
             this.picRobot = new System.Windows.Forms.PictureBox();
@@ -60,38 +57,13 @@ namespace MobileRobot
             this.lblAction.Text = "Idle";
             this.lblAction.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
-            // cbCommand
-            // 
-            this.cbCommand.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbCommand.Location = new System.Drawing.Point(5, 46);
-            this.cbCommand.Name = "cbCommand";
-            this.cbCommand.Size = new System.Drawing.Size(130, 23);
-            this.cbCommand.TabIndex = 3;
-            this.cbCommand.SelectedIndexChanged += new System.EventHandler(this.cbCommand_SelectedIndexChanged);
-            // 
-            // cbTarget
-            // 
-            this.cbTarget.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbTarget.Location = new System.Drawing.Point(140, 46);
-            this.cbTarget.Name = "cbTarget";
-            this.cbTarget.Size = new System.Drawing.Size(100, 23);
-            this.cbTarget.TabIndex = 4;
-            // 
-            // cbSlot
-            // 
-            this.cbSlot.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbSlot.Location = new System.Drawing.Point(245, 46);
-            this.cbSlot.Name = "cbSlot";
-            this.cbSlot.Size = new System.Drawing.Size(70, 23);
-            this.cbSlot.TabIndex = 5;
-            // 
             // btnSend
             // 
-            this.btnSend.Location = new System.Drawing.Point(405, 42);
+            this.btnSend.Location = new System.Drawing.Point(5, 42);
             this.btnSend.Name = "btnSend";
-            this.btnSend.Size = new System.Drawing.Size(100, 32);
+            this.btnSend.Size = new System.Drawing.Size(130, 32);
             this.btnSend.TabIndex = 6;
-            this.btnSend.Text = "Send";
+            this.btnSend.Text = "Command";
             this.btnSend.UseVisualStyleBackColor = true;
             this.btnSend.Click += new System.EventHandler(this.btnSend_Click);
             // 
@@ -122,9 +94,6 @@ namespace MobileRobot
             this.Controls.Add(this.lblConnect);
             this.Controls.Add(this.lblControlState);
             this.Controls.Add(this.lblAction);
-            this.Controls.Add(this.cbCommand);
-            this.Controls.Add(this.cbTarget);
-            this.Controls.Add(this.cbSlot);
             this.Controls.Add(this.btnSend);
             this.Controls.Add(this.lblBarcode);
             this.Controls.Add(this.picRobot);
@@ -140,9 +109,6 @@ namespace MobileRobot
         private System.Windows.Forms.Label lblConnect;
         private System.Windows.Forms.Label lblControlState;
         private System.Windows.Forms.Label lblAction;
-        private System.Windows.Forms.ComboBox cbCommand;
-        private System.Windows.Forms.ComboBox cbTarget;
-        private System.Windows.Forms.ComboBox cbSlot;
         private System.Windows.Forms.Button btnSend;
         private System.Windows.Forms.Label lblBarcode;
         private System.Windows.Forms.PictureBox picRobot;

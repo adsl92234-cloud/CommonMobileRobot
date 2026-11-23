@@ -35,6 +35,7 @@ namespace AGVMap
         public double X { get; set; }
         public double Y { get; set; }
         public int StationType { get; set; }
+        public string StationTypeName { get; set; } // station_info 原始 type (例如 Dock_Rack)
         public bool Enable { get; set; } = true;
         public bool IsVirtualPoint { get; set; }
         public bool IsAutoDoor { get; set; }

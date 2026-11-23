@@ -1,0 +1,319 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using log4net;
+using AML.E84;
+using System.Threading;
+
+namespace AML.E84
+{
+	public partial class E84_Cantops : UserControl
+	{
+		public E84_Cantops()
+		{
+			InitializeComponent();
+		}
+
+        ILog Log;
+        MySQL mysql;
+        WriteLog writeLog1 = null;
+        AML.Variable.SYSTEM_ENV ENV = Variable.SYSTEM_ENV.DEV;
+
+        public event AlarmEvent Alarm;
+        public event ClearAlarmEvent ClearAlarm;
+
+        public List<bool> HandoverFInish
+        {
+            get
+            {
+                return _HandoverFInish;
+            }
+        }
+
+        List<bool> _HandoverFInish = new List<bool>();
+
+        string AdamIP = "192.168.8.40";
+        public void SetAdamIP(string value)
+        {
+            AdamIP = value;
+        }
+
+        int _E84Count = 0;
+
+        public int E84Count
+        {
+            get
+            {
+                return _E84Count;
+            }
+        }
+
+        public void Init(int E84_count, MySQL _mysql, AML.Variable.SYSTEM_ENV _env = Variable.SYSTEM_ENV.DEV, ILog _iLog = null, WriteLog _WL = null)
+        {
+            ENV = _env;
+            writeLog1 = _WL;
+            Log = _iLog;
+            mysql = _mysql;
+            _E84Count = E84_count;
+
+            e84Control_Cantops1.Initial(E84_count, AdamIP);
+            e84Control_Cantops1.WriteLogEvt += E84ActiveControl1_WriteLogEvt;
+            e84Control_Cantops1.E84ActiveEvent += E84ActiveControl1_E84ActiveEvent;
+            e84Control_Cantops1.E84ActiveErrorTrigger += E84ActiveControl1_E84ActiveErrorTrigger;
+
+            for (int i = 0; i < E84_count; i++)
+            {
+                _HandoverFInish.Add(false);
+            }
+        }
+
+        public int TA1
+        {
+            set
+            {
+                for (int i = 0; i < e84Control_Cantops1.E84_Unit.Length; i++)
+                    e84Control_Cantops1.E84_Unit[i].TA1 = value;
+            }
+        }
+
+
+        public int TA2
+        {
+            set
+            {
+                for (int i = 0; i < e84Control_Cantops1.E84_Unit.Length; i++)
+                    e84Control_Cantops1.E84_Unit[i].TA2 = value;
+            }
+        }
+
+        public int TA3
+        {
+            set
+            {
+                for (int i = 0; i < e84Control_Cantops1.E84_Unit.Length; i++)
+                    e84Control_Cantops1.E84_Unit[i].TA3 = value;
+            }
+        }
+
+        /*
+        public int TA6
+        {
+            set
+            {
+                for (int i = 0; i < e84ActiveControl1.E84_Unit.Length; i++)
+                    e84ActiveControl1.E84_Unit[i].TA6 = value;
+            }
+        }
+        */
+
+
+
+        private void E84ActiveControl1_E84ActiveErrorTrigger(int index, int errcode, string Description)
+        {
+            Description = "E84-" + index + ",Description-" + Description;
+            Logger("Alarm", Description, "E84");
+            errcode = 80000000 + errcode;
+
+            if (Alarm != null)
+                Alarm(errcode.ToString(), Description);
+
+            int check_error = errcode % 1000;
+            /*
+            401 HO
+            407 Load Job but passive Unload
+            408 Unload Job but passive Load
+            410 TA2 
+            421 TransferStart Fail       
+            */
+            if (check_error == 401 | check_error == 407 | check_error == 408 | check_error == 410 | check_error == 421)
+            {
+                Logger("Alarm", Description + " Auto Clear", "E84");
+                E84ClearAlarm(errcode.ToString());
+            }
+
+        }
+
+        private void E84ClearAlarm(string ALID)
+        {
+            if (ClearAlarm != null)
+                ClearAlarm(ALID);
+        }
+
+        private void E84ActiveControl1_E84ActiveEvent(int index, E84Unit_Cantops.E84ActiveEvt EventType, bool Result)
+        {
+            //  throw new NotImplementedException();
+            string Description = "E84-" + index + ",Event-" + EventType.ToString() + ",Result-";
+
+            if (Result)
+                Description += "True";
+            else
+                Description += "False";
+
+            if (Result)
+            {
+                if (EventType == E84Unit_Cantops.E84ActiveEvt.HandoverFInish)
+                {
+                    Logger("E84", "HandoverFInish index:" + index, "System");
+
+                    _HandoverFInish[index] = true;
+                }
+            }
+
+            Logger("E84", Description, "E84");
+        }
+
+
+
+        private void E84ActiveControl1_WriteLogEvt(int level, string Description)
+        {
+            Logger("E84", Description);
+            //  throw new NotImplementedException();
+        }
+
+        public void Logger(string SubTitle, string Description, string Key = "E84")
+        {
+            if (InvokeRequired)
+            {
+                this.Invoke(new MethodInvoker(delegate () { Logger(SubTitle, Description, Key); }));
+                return;
+            }
+
+            writeLog1.Write(Key, SubTitle, Description);
+            Log = LogManager.GetLogger(Key);
+            Log.Info("[" + SubTitle + "]:" + Description);
+
+            if (Key == "System")
+            {
+                Key = "E84";
+                writeLog1.Write(Key, SubTitle, Description);
+                Log = LogManager.GetLogger(Key);
+                Log.Info("[" + SubTitle + "]:" + Description);
+            }
+        }
+
+
+        public void Reset(int index)
+        {
+            e84Control_Cantops1.E84_Unit[index].ResetE84ActiveUnit();
+            _HandoverFInish[index] = false;
+            // Thread.Sleep(1000);
+        }
+
+        public bool UnloadStart(int index)
+        {
+            if (ENV == Variable.SYSTEM_ENV.DEV)
+                return true;
+
+            bool _result = false;
+            _result = e84Control_Cantops1.E84_Unit[index].E84TheadRun(E84Unit_Cantops.E84ActiveEvt.UnloadStart);
+
+            if (_result)
+                Logger("E84", "UnloadStart Done", "System");
+            else
+                Logger("E84", "UnloadStart Fail", "System");
+
+            return _result;
+        }
+
+        public bool LoadStart(int index)
+        {
+            if (ENV == Variable.SYSTEM_ENV.DEV)
+                return true;
+
+            bool _result = false;
+            _result = e84Control_Cantops1.E84_Unit[index].E84TheadRun(E84Unit_Cantops.E84ActiveEvt.LoadStart);
+
+            if (_result)
+                Logger("E84", "LoadStart Done", "System");
+            else
+                Logger("E84", "LoadStart Fail", "System");
+
+            return _result;
+        }
+
+        public bool SwapStart(int index)
+        {
+            if (ENV == Variable.SYSTEM_ENV.DEV)
+                return true;
+
+            bool _result = false;
+            _result = e84Control_Cantops1.E84_Unit[index].E84TheadRun(E84Unit_Cantops.E84ActiveEvt.SwapStart);
+
+            if (_result)
+                Logger("E84", "SwapStart Done", "System");
+            else
+                Logger("E84", "SwapStart Fail", "System");
+
+            return _result;
+        }
+
+        public bool TransferStart(int index)
+        {
+            if (ENV == Variable.SYSTEM_ENV.DEV)
+                return true;
+
+            bool _result = false;
+
+            _result = e84Control_Cantops1.E84_Unit[index].TransferStart();
+
+            if (_result)
+                Logger("E84", "TransferStart Done", "System");
+            else
+                Logger("E84", "TransferStart Fail", "System");
+
+            return _result;
+        }
+
+        public bool TransferCarrierCheck(int index)
+        {
+            if (ENV == Variable.SYSTEM_ENV.DEV)
+                return true;
+
+            bool _result = false;
+
+            _result = e84Control_Cantops1.E84_Unit[index].TransferCarrierCheck();
+
+            if (_result)
+                Logger("E84", "TransferCarrierCheck Done", "System");
+            else
+                Logger("E84", "TransferCarrierCheck Fail", "System");
+
+
+
+            return _result;
+        }
+
+        public bool TransferFinsih(int index)
+        {
+            if (ENV == Variable.SYSTEM_ENV.DEV)
+                return true;
+
+            bool _result = false;
+            _HandoverFInish[index] = false;
+            _result = e84Control_Cantops1.E84_Unit[index].TransferFinsih();
+
+            if (_result)
+                Logger("E84", "TransferFinsih Done", "System");
+            else
+                Logger("E84", "TransferFinsih Fail", "System");
+
+            return _result;
+        }
+
+        public bool HO_AVBL(int index)
+        {
+            if (ENV == Variable.SYSTEM_ENV.DEV)
+                return true;
+
+            //bool _result = false;
+            //_result = e84ActiveControl1.E84_Unit[index].Ho_Av;
+            return e84Control_Cantops1.E84_Unit[index].Ho_Av;
+        }
+    }
+}

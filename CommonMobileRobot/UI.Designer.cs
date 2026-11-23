@@ -75,6 +75,11 @@
             this.lblOpRobotLabel = new System.Windows.Forms.Label();
             this.btnMRDetail = new System.Windows.Forms.Button();
             this.btnNavigation = new System.Windows.Forms.Button();
+            this.btnStep1EnterAisle = new System.Windows.Forms.Button();
+            this.btnStep2UrGet = new System.Windows.Forms.Button();
+            this.btnStep3UrPut = new System.Windows.Forms.Button();
+            this.btnStep4ExitAisle = new System.Windows.Forms.Button();
+            this.btnStep5Random = new System.Windows.Forms.Button();
             this.btnInterrupt = new System.Windows.Forms.Button();
             this.btnCharging = new System.Windows.Forms.Button();
             this.btnDispatch = new System.Windows.Forms.Button();
@@ -757,6 +762,11 @@
             this.PageOp.Controls.Add(this.panelOpCenter);
             this.PageOp.Controls.Add(this.btnMRDetail);
             this.PageOp.Controls.Add(this.btnNavigation);
+            this.PageOp.Controls.Add(this.btnStep1EnterAisle);
+            this.PageOp.Controls.Add(this.btnStep2UrGet);
+            this.PageOp.Controls.Add(this.btnStep3UrPut);
+            this.PageOp.Controls.Add(this.btnStep4ExitAisle);
+            this.PageOp.Controls.Add(this.btnStep5Random);
             this.PageOp.Controls.Add(this.btnInterrupt);
             this.PageOp.Controls.Add(this.btnCharging);
             this.PageOp.Controls.Add(this.btnDispatch);
@@ -843,6 +853,76 @@
             this.btnNavigation.Text = "🧭 Navigation";
             this.btnNavigation.UseVisualStyleBackColor = false;
             this.btnNavigation.Click += new System.EventHandler(this.btnNavigation_Click);
+            // 
+            // btnStep1EnterAisle
+            // 
+            this.btnStep1EnterAisle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(150)))), ((int)(((byte)(136)))));
+            this.btnStep1EnterAisle.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnStep1EnterAisle.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
+            this.btnStep1EnterAisle.ForeColor = System.Drawing.Color.White;
+            this.btnStep1EnterAisle.Location = new System.Drawing.Point(200, 30);
+            this.btnStep1EnterAisle.Name = "btnStep1EnterAisle";
+            this.btnStep1EnterAisle.Size = new System.Drawing.Size(230, 70);
+            this.btnStep1EnterAisle.TabIndex = 11;
+            this.btnStep1EnterAisle.Text = "1.原點→WP_6 進窄巷";
+            this.btnStep1EnterAisle.UseVisualStyleBackColor = false;
+            this.btnStep1EnterAisle.Click += new System.EventHandler(this.btnStep1EnterAisle_Click);
+            // 
+            // btnStep2UrGet
+            // 
+            this.btnStep2UrGet.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(76)))), ((int)(((byte)(175)))), ((int)(((byte)(80)))));
+            this.btnStep2UrGet.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnStep2UrGet.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
+            this.btnStep2UrGet.ForeColor = System.Drawing.Color.White;
+            this.btnStep2UrGet.Location = new System.Drawing.Point(450, 30);
+            this.btnStep2UrGet.Name = "btnStep2UrGet";
+            this.btnStep2UrGet.Size = new System.Drawing.Size(230, 70);
+            this.btnStep2UrGet.TabIndex = 12;
+            this.btnStep2UrGet.Text = "2.Robot Get";
+            this.btnStep2UrGet.UseVisualStyleBackColor = false;
+            this.btnStep2UrGet.Click += new System.EventHandler(this.btnStep2UrGet_Click);
+            // 
+            // btnStep3UrPut
+            // 
+            this.btnStep3UrPut.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(76)))), ((int)(((byte)(175)))), ((int)(((byte)(80)))));
+            this.btnStep3UrPut.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnStep3UrPut.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
+            this.btnStep3UrPut.ForeColor = System.Drawing.Color.White;
+            this.btnStep3UrPut.Location = new System.Drawing.Point(700, 30);
+            this.btnStep3UrPut.Name = "btnStep3UrPut";
+            this.btnStep3UrPut.Size = new System.Drawing.Size(230, 70);
+            this.btnStep3UrPut.TabIndex = 13;
+            this.btnStep3UrPut.Text = "3.Robot Put";
+            this.btnStep3UrPut.UseVisualStyleBackColor = false;
+            this.btnStep3UrPut.Click += new System.EventHandler(this.btnStep3UrPut_Click);
+            // 
+            // btnStep4ExitAisle
+            // 
+            this.btnStep4ExitAisle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(150)))), ((int)(((byte)(136)))));
+            this.btnStep4ExitAisle.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnStep4ExitAisle.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
+            this.btnStep4ExitAisle.ForeColor = System.Drawing.Color.White;
+            this.btnStep4ExitAisle.Location = new System.Drawing.Point(950, 30);
+            this.btnStep4ExitAisle.Name = "btnStep4ExitAisle";
+            this.btnStep4ExitAisle.Size = new System.Drawing.Size(230, 70);
+            this.btnStep4ExitAisle.TabIndex = 14;
+            this.btnStep4ExitAisle.Text = "4.窄巷退回 WP_6";
+            this.btnStep4ExitAisle.UseVisualStyleBackColor = false;
+            this.btnStep4ExitAisle.Click += new System.EventHandler(this.btnStep4ExitAisle_Click);
+            // 
+            // btnStep5Random
+            // 
+            this.btnStep5Random.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(150)))), ((int)(((byte)(136)))));
+            this.btnStep5Random.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnStep5Random.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
+            this.btnStep5Random.ForeColor = System.Drawing.Color.White;
+            this.btnStep5Random.Location = new System.Drawing.Point(1200, 30);
+            this.btnStep5Random.Name = "btnStep5Random";
+            this.btnStep5Random.Size = new System.Drawing.Size(230, 70);
+            this.btnStep5Random.TabIndex = 15;
+            this.btnStep5Random.Text = "5.WP_6→隨機站點";
+            this.btnStep5Random.UseVisualStyleBackColor = false;
+            this.btnStep5Random.Click += new System.EventHandler(this.btnStep5Random_Click);
             // 
             // btnInterrupt
             // 
@@ -961,6 +1041,9 @@
             this.mrControl1.Name = "mrControl1";
             this.mrControl1.Size = new System.Drawing.Size(1730, 848);
             this.mrControl1.TabIndex = 5;
+            this.mrControl1.TranslateMode = "EdgeOrientation";
+            this.mrControl1.UndockTimeoutMs = 60000;
+            this.mrControl1.WaypointDeviation = 0.1D;
             // 
             // PageDispatchDetail
             // 
@@ -975,12 +1058,14 @@
             // 
             // agvMapControl1
             // 
+            this.agvMapControl1.AStarMaxNodes = 3000000;
             this.agvMapControl1.Font = new System.Drawing.Font("微軟正黑體", 12F);
             this.agvMapControl1.Location = new System.Drawing.Point(23, 6);
             this.agvMapControl1.MmPerPixel = 30D;
             this.agvMapControl1.Name = "agvMapControl1";
             this.agvMapControl1.Size = new System.Drawing.Size(1674, 815);
             this.agvMapControl1.TabIndex = 0;
+            this.agvMapControl1.UnknownCostFactor = 3D;
             // 
             // tabLog
             // 
@@ -1593,6 +1678,11 @@
         private System.Windows.Forms.Label lblOpRobotLabel;
         private System.Windows.Forms.Button btnMRDetail;
         private System.Windows.Forms.Button btnNavigation;
+        private System.Windows.Forms.Button btnStep1EnterAisle;
+        private System.Windows.Forms.Button btnStep2UrGet;
+        private System.Windows.Forms.Button btnStep3UrPut;
+        private System.Windows.Forms.Button btnStep4ExitAisle;
+        private System.Windows.Forms.Button btnStep5Random;
         private System.Windows.Forms.Button btnInterrupt;
         private System.Windows.Forms.Button btnCharging;
         private System.Windows.Forms.Button btnDispatch;

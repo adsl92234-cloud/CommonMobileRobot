@@ -175,9 +175,9 @@ namespace MobileRobot
 
         // 車頭朝向 (弧度)；GLOBAL 時為地圖座標，倒車時與行進方向相反。未指定時不輸出。
         [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public double? orientation { get; set; }
-        [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public string orientationType { get; set; }
+        //public double? orientation { get; set; }
+        //[Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        //public string orientationType { get; set; }
         public List<VdaAction> actions { get; set; } = new List<VdaAction>();
     }
     // ==========================================
@@ -206,11 +206,116 @@ namespace MobileRobot
         public List<VdaActionParameter> actionParameters { get; set; } = new List<VdaActionParameter>();
     }
 
-    // 動作夾帶的參數
+    // 動作夾帶的參數 (CMC: key / value 皆為字串，例如 "true")
     public class VdaActionParameter
     {
         public string key { get; set; }
-        public object value { get; set; }
+        public string value { get; set; }
+    }
+
+    // Dock 狀態
+    public enum VdaDockState { None, Running, Docked, Failed }
+
+    // Order 終點最後一動
+    public enum VdaFinalMoveType { None, Dock, TranslateKeepingYaw }
+
+    // VDA 5050 / CMC 支援的 actionType (區分大小寫)
+    public static class VdaActionTypes
+    {
+        public const string DockRobot = "dock_robot";
+        public const string UndockRobot = "undock_robot";
+        public static string TranslateKeepingYaw = "translateKeepingYaw";
+        public const string CancelOrder = "cancelOrder";
+        public const string StartPause = "startPause";
+        public const string StopPause = "stopPause";
+        public const string FactsheetRequest = "factsheetRequest";
+    }
+
+    // 建立常用 VdaAction，actionId 保證唯一
+    public static class VdaActionFactory
+    {
+        private static int _seq;
+
+        public static string NewActionId(string prefix)
+        {
+            return $"{prefix}-{DateTime.Now:yyyyMMddHHmmssfff}-{System.Threading.Interlocked.Increment(ref _seq)}";
+        }
+
+        /// <summary>節點對接 (order node action, HARD)，dockId 為地圖 station_info.id</summary>
+        public static VdaAction DockById(string dockId)
+        {
+            return new VdaAction
+            {
+                actionId = NewActionId("nd-dock"),
+                actionType = VdaActionTypes.DockRobot,
+                blockingType = "HARD",
+                actionParameters = new List<VdaActionParameter>
+                {
+                    new VdaActionParameter { key = "use_dock_id", value = "true" },
+                    new VdaActionParameter { key = "dock_id", value = dockId }
+                }
+            };
+        }
+
+        /// <summary>離站 (instantAction, NONE)，dockType 為地圖 station_info.type</summary>
+        public static VdaAction Undock(string dockType)
+        {
+            var action = new VdaAction
+            {
+                actionId = NewActionId("ia-undock"),
+                actionType = VdaActionTypes.UndockRobot,
+                blockingType = "NONE"
+            };
+            if (!string.IsNullOrEmpty(dockType))
+                action.actionParameters.Add(new VdaActionParameter { key = "dock_type", value = dockType });
+            return action;
+        }
+
+        /// <summary>終點保持朝向平移 (order node action, HARD)，theta 為 VDA 世界座標弧度</summary>
+        public static VdaAction TranslateKeepingYaw(double? theta)
+        {
+            var action = new VdaAction
+            {
+                actionId = NewActionId("nd-tky"),
+                actionType = VdaActionTypes.TranslateKeepingYaw,
+                blockingType = "HARD"
+            };
+            if (theta.HasValue)
+                action.actionParameters.Add(new VdaActionParameter { key = "theta", value = Math.Round(theta.Value, 3).ToString(System.Globalization.CultureInfo.InvariantCulture) });
+            return action;
+        }
+
+        /// <summary>保持朝向平移至指定世界座標 (order node action, HARD)，參數格式同 Reference payload</summary>
+        public static VdaAction TranslateKeepingYaw(double targetX, double targetY, string headYawMode, double headYawDeg, string mapId, bool ignoreCollision = true)
+        {
+            var ic = System.Globalization.CultureInfo.InvariantCulture;
+            return new VdaAction
+            {
+                actionId = NewActionId("nd-tky"),
+                actionType = VdaActionTypes.TranslateKeepingYaw,
+                blockingType = "HARD",
+                actionParameters = new List<VdaActionParameter>
+                {
+                    new VdaActionParameter { key = "target_x", value = Math.Round(targetX, 3).ToString(ic) },
+                    new VdaActionParameter { key = "target_y", value = Math.Round(targetY, 3).ToString(ic) },
+                    new VdaActionParameter { key = "position_frame", value = "global" },
+                    new VdaActionParameter { key = "head_yaw_mode", value = headYawMode },
+                    new VdaActionParameter { key = "head_yaw_deg", value = headYawDeg.ToString(ic) },
+                    new VdaActionParameter { key = "map_id", value = mapId },
+                    new VdaActionParameter { key = "ignore_collision_detection", value = ignoreCollision ? "true" : "false" }
+                }
+            };
+        }
+
+        public static VdaAction CancelOrder()
+        {
+            return new VdaAction
+            {
+                actionId = NewActionId("ia-cancel"),
+                actionType = VdaActionTypes.CancelOrder,
+                blockingType = "NONE"
+            };
+        }
     }
     public class VdaNodePosition
     {
@@ -226,8 +331,11 @@ namespace MobileRobot
             return Math.Round(v, 3, MidpointRounding.AwayFromZero);
         }
 
-        // 容許
-        //public double? allowedDeviationXY { get; set; }
-        //public double? allowedDeviationTheta { get; set; }
+        // CMC: 只區分 0 / 非 0；非 0 且無動作的中間點併入同一導航段。null 時不輸出
+        [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public double? allowedDeviationXY { get; set; }
+
+        [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public double? allowedDeviationTheta { get; set; }
     }
 }

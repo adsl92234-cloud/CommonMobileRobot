@@ -45,6 +45,10 @@ namespace AGVMap
         public double MmPerPixel { get; set; } = 30.0;
         /// <summary>灰色未知區平移成本倍率，讀取 Setting/AGVMap/UnknownCostFactor。</summary>
         public double UnknownCostFactor { get; set; } = 3.0;
+        /// <summary>A* 最大展開節點數，讀取 Setting/AGVMap/AStarMaxNodes；0 = 不限制。</summary>
+        public int AStarMaxNodes { get; set; } = 3000000;
+        /// <summary>最近一次 Free 規劃的失敗類型</summary>
+        public PlanFailKind LastFailKind => (_pathPlanner as IFootprintPlanner)?.LastFailKind ?? PlanFailKind.None;
         /// <summary>1 像素 = 幾公尺 (VDA5050 座標單位)</summary>
         public double MetersPerPixel => MmPerPixel / 1000.0;
         /// <summary>地圖座標左邊界 (世界座標原點 X)</summary>
@@ -71,6 +75,14 @@ namespace AGVMap
         {
             if (_mapData == null) return new List<MapPoint>();
             return _mapData.Points.Where(p => p.Enable && !p.IsVirtualPoint && p.StationType == stationType).ToList();
+        }
+
+        /// <summary>依站點名稱或 ID 取得地圖站點 (MRMP station 對應)</summary>
+        public MapPoint FindStationByName(string name)
+        {
+            if (_mapData == null || string.IsNullOrEmpty(name)) return null;
+            return _mapData.Points.FirstOrDefault(p => p.Enable && !p.IsVirtualPoint &&
+                (string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase) || p.ID.ToString() == name));
         }
 
         /// <summary>隨機取得 MR 可任意朝向停放的已知空曠點 (地圖座標)</summary>
@@ -185,6 +197,7 @@ namespace AGVMap
             string LogPath = XML.Read("Setting", "Setting/Form1/Logfolder", "D:\\AML");
             int LogCounterLimit = Convert.ToUInt16(XML.Read("Setting", "Setting/Form1/LogCountLimit", "200"));
             int LogFolderLimit = Convert.ToUInt16(XML.Read("Setting", "Setting/Form1/LogFolderLimit", "30"));
+            Log.Initial(ModuleName, false, true, LogPath, LogCounterLimit, LogFolderLimit);
 
             double mmPerPixel;
             if (double.TryParse(XML.Read("Setting", "Setting/AGVMap/MmPerPixel", "30"), out mmPerPixel) && mmPerPixel > 0)
@@ -195,8 +208,8 @@ namespace AGVMap
             Footprint.RefOffsetXMm = ReadSettingDouble("Setting/AGVMap/RefOffsetX", Footprint.RefOffsetXMm, double.MinValue);
             Footprint.RefOffsetYMm = ReadSettingDouble("Setting/AGVMap/RefOffsetY", Footprint.RefOffsetYMm, double.MinValue);
             UnknownCostFactor = ReadSettingDouble("Setting/AGVMap/UnknownCostFactor", UnknownCostFactor, 1);
+            AStarMaxNodes = (int)ReadSettingDouble("Setting/AGVMap/AStarMaxNodes", AStarMaxNodes, 0);
             bool MapSuccess = LoadMap(MapPath);
-            Log.Initial(ModuleName, false, true, LogPath, LogCounterLimit, LogFolderLimit);
             if (MapSuccess)
                 Log.WriteSystemLog(ModuleName, "啟用 MR Path Finding Functn，預設地圖為 : " + MapPath);
             else
@@ -240,7 +253,7 @@ namespace AGVMap
             if (_mapData.Format == "GT Map Format")
                 {
                     Footprint.MmPerPixel = MmPerPixel;
-                    var gridPlanner = new GridAStarPlanner(_mapData, Footprint) { Log = Log, UnknownCostFactor = UnknownCostFactor };
+                    var gridPlanner = new GridAStarPlanner(_mapData, Footprint) { Log = Log, UnknownCostFactor = UnknownCostFactor, MaxExpandedNodes = AStarMaxNodes };
                     _pathPlanner = gridPlanner;
                     Log.WriteSystemLog(ModuleName, gridPlanner.GetGridSummary());
                 }
@@ -388,7 +401,7 @@ namespace AGVMap
             }
         }
 
-        public MapRouteData PlanFreeRoute(IList<RoutePoint> points)
+        public MapRouteData PlanFreeRoute(IList<RoutePoint> points, bool diagnoseOnFail = true)
         {
             var route = new MapRouteData { Success = false };
             if (!IsMapLoaded)
@@ -406,7 +419,7 @@ namespace AGVMap
 
             try
             {
-                route = planner.PlanFreeRoute(points);
+                route = planner.PlanFreeRoute(points, diagnoseOnFail);
 
                 // 手動 Free 模式中，外部 (如 AutoRun) 的規劃不覆蓋使用者點選的畫面
                 if (chkFreeMode.Checked && !_manualFreePlanning)

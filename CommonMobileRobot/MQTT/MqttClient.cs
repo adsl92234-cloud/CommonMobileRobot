@@ -4,19 +4,33 @@ using System.Threading;
 using System.Threading.Tasks;
 using MQTTnet;
 using MQTTnet.Client;
+using MQTTnet.Formatter;
 using MQTTnet.Protocol;
+using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 
 
 namespace AML
 {
+    /// <summary>MQTT 5.0 收到的訊息 (含 Response Topic 與 User Properties)</summary>
+    public class MqttMessageInfo
+    {
+        public string Topic;
+        public string Payload;
+        public string ResponseTopic;
+        public Dictionary<string, string> UserProperties = new Dictionary<string, string>();
+    }
+
     /// <summary>
-    /// 純 C# 封裝的 MQTT 通訊類別 (無 UI 依賴，仿 Socket 風格)
+    /// 純 C# 封裝的 MQTT 通訊類別
     /// </summary>
     public class MqttClient : IDisposable
     {
         private IMqttClient _mqttClient;
         private MqttClientOptions _lastOptions;
+
+        /// <summary>SendAsync 預設逾時 (ms)，避免 QoS1 等不到 PUBACK 時永久阻塞</summary>
+        public int SendTimeoutMs { get; set; } = 5000;
         private readonly System.Collections.Concurrent.ConcurrentDictionary<string, MqttQualityOfServiceLevel> _subscriptions =
             new System.Collections.Concurrent.ConcurrentDictionary<string, MqttQualityOfServiceLevel>();
         private volatile bool _manualDisconnect;
@@ -35,6 +49,9 @@ namespace AML
 
         // 1. 資料到達事件 (類似 Socket DataArrival，回傳 Topic 與原始 JSON Payload)
         public event Action<string, string> DataArrival;
+
+        // 1-2. 含 Response Topic / User Properties 的資料到達事件 (MQTT 5.0 用)
+        public event Action<MqttMessageInfo> MessageReceived;
 
         // 2. 連線狀態變更事件 (true: 已連線, false: 已斷線)
         public event Action<bool> ConnectionChanged;
@@ -68,6 +85,15 @@ namespace AML
 
                 // 觸發 DataArrival 事件
                 DataArrival?.Invoke(topic, payload);
+
+                if (MessageReceived != null)
+                {
+                    var info = new MqttMessageInfo { Topic = topic, Payload = payload, ResponseTopic = e.ApplicationMessage.ResponseTopic };
+                    if (e.ApplicationMessage.UserProperties != null)
+                        foreach (var up in e.ApplicationMessage.UserProperties)
+                            info.UserProperties[up.Name] = up.Value;
+                    MessageReceived.Invoke(info);
+                }
                 return Task.CompletedTask;
             };
 
@@ -123,7 +149,7 @@ namespace AML
         /// <summary>
         /// 連線至 MQTT Broker (Connect)
         /// </summary>
-        public async Task<bool> ConnectAsync(string brokerIp, int port = 1883, string clientId = "")
+        public async Task<bool> ConnectAsync(string brokerIp, int port = 1883, string clientId = "", string username = null, string password = null, MqttProtocolVersion protocol = MqttProtocolVersion.V311)
         {
             try
             {
@@ -132,11 +158,14 @@ namespace AML
                     clientId = "MR_Client_" + Guid.NewGuid().ToString("N").Substring(0, 6);
                 }
 
-                var options = new MqttClientOptionsBuilder()
+                var builder = new MqttClientOptionsBuilder()
                     .WithTcpServer(brokerIp, port)
                     .WithClientId(clientId)
-                    .WithCleanSession()
-                    .Build();
+                    .WithProtocolVersion(protocol)
+                    .WithCleanSession();
+                if (!string.IsNullOrEmpty(username))
+                    builder = builder.WithCredentials(username, password ?? string.Empty);
+                var options = builder.Build();
 
                 _manualDisconnect = false;
                 _lastOptions = options;
@@ -178,7 +207,7 @@ namespace AML
         /// <summary>
         /// 發送資料 (Send / Publish)
         /// </summary>
-        public async Task<bool> SendAsync(string topic, string jsonPayload, MqttQualityOfServiceLevel qos = MqttQualityOfServiceLevel.AtLeastOnce)
+        public async Task<bool> SendAsync(string topic, string jsonPayload, MqttQualityOfServiceLevel qos = MqttQualityOfServiceLevel.AtLeastOnce, int timeoutMs = 0)
         {
             if (!IsConnected)
             {
@@ -186,6 +215,8 @@ namespace AML
                 return false;
             }
 
+            if (timeoutMs <= 0) timeoutMs = SendTimeoutMs;
+            using (var cts = new CancellationTokenSource(timeoutMs))
             try
             {
                 var message = new MqttApplicationMessageBuilder()
@@ -194,8 +225,51 @@ namespace AML
                     .WithQualityOfServiceLevel(qos)
                     .Build();
 
-                await _mqttClient.PublishAsync(message, CancellationToken.None);
+                await _mqttClient.PublishAsync(message, cts.Token).ConfigureAwait(false);
                 return true;
+            }
+            catch (OperationCanceledException) when (cts.IsCancellationRequested)
+            {
+                OnError?.Invoke($"Send Timeout ({topic}): 超過 {timeoutMs} ms 未收到 PUBACK");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                OnError?.Invoke($"Send Exception ({topic}): {ex.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 發送資料 (MQTT 5.0：可帶 User Properties / Response Topic)
+        /// </summary>
+        public async Task<bool> SendAsync(string topic, string jsonPayload, IDictionary<string, string> userProperties, string responseTopic = null, MqttQualityOfServiceLevel qos = MqttQualityOfServiceLevel.AtLeastOnce, int timeoutMs = 0)
+        {
+            if (!IsConnected)
+            {
+                OnError?.Invoke("Send Failed: MQTT is not connected.");
+                return false;
+            }
+
+            if (timeoutMs <= 0) timeoutMs = SendTimeoutMs;
+            using (var cts = new CancellationTokenSource(timeoutMs))
+            try
+            {
+                var mb = new MqttApplicationMessageBuilder()
+                    .WithTopic(topic)
+                    .WithPayload(jsonPayload)
+                    .WithQualityOfServiceLevel(qos);
+                if (!string.IsNullOrEmpty(responseTopic)) mb = mb.WithResponseTopic(responseTopic);
+                if (userProperties != null)
+                    foreach (var kv in userProperties) mb = mb.WithUserProperty(kv.Key, kv.Value ?? string.Empty);
+
+                await _mqttClient.PublishAsync(mb.Build(), cts.Token).ConfigureAwait(false);
+                return true;
+            }
+            catch (OperationCanceledException) when (cts.IsCancellationRequested)
+            {
+                OnError?.Invoke($"Send Timeout ({topic}): 超過 {timeoutMs} ms 未收到 PUBACK");
+                return false;
             }
             catch (Exception ex)
             {

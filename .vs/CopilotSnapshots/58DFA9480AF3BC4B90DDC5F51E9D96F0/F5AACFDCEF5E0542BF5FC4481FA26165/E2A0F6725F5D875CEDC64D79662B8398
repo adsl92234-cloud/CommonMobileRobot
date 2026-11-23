@@ -1,0 +1,218 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using log4net;
+
+namespace AML.E84
+{
+    public partial class E84Control_Cantops : UserControl
+    {
+        WriteLog writeLog1 = null;
+        ILog Log;
+        public E84Control_Cantops()
+        {
+            InitializeComponent();
+        }
+
+        public E84Unit_Cantops[] E84_Unit;
+        private int E84Count;
+
+        public Adam5000s Adam5000;
+        public delegate void DOEventHandler(string moduleName, int index, bool result);
+
+        public delegate void E84HandoffEvent(int index, E84Unit_Cantops.E84ActiveEvt EventType, bool Result);
+        public event E84HandoffEvent E84ActiveEvent;
+        public delegate void ErrorEvent(int index, int errcode, string Description);
+        public event ErrorEvent E84ActiveErrorTrigger;
+        public delegate void LogEvent(int level, string ErrDescription);
+        public event LogEvent WriteLogEvt;
+        public enum E84ActiveCtrl { StartLoad, StartUnLoad, StartSwap, TransferStart, TransferFinish, Reset };
+
+        public void Initial(int e84ActiveCount, string ADAMIP)
+        {
+            try
+            {
+
+                if (e84ActiveCount > 4)
+                    E84Count = 4;
+                else
+                    E84Count = e84ActiveCount;
+                E84_Unit = new E84Unit_Cantops[] { e84Unit_Cantops1, e84Unit_Cantops2, e84Unit_Cantops3, e84Unit_Cantops4 };
+
+                //Adam5000 = new Adam5000s(Adam5000s.AdammSeries.Adam5055s, 4, "ADAM5055", ADAMIP);
+                Adam5000 = new Adam5000s(Adam5000s.AdammSeries.Adam5055s, 4, "ADAM5055", ADAMIP, 502, 200);
+
+                Adam5000.SetDebounce(true, 1500, true);
+
+                foreach (E84Unit_Cantops e84 in E84_Unit)
+                {
+                    e84.Visible = false;
+                }
+                for (int i = 0; i < E84Count; i++)
+                {
+                    int[] di_index = Enumerable.Range(i * 16 + 8, 6).ToArray();
+                    int[] do_index = Enumerable.Range(i * 16, 8).ToArray();
+                    E84_Unit[i].Initialize(i, di_index, do_index);
+                    E84_Unit[i].E84DOCtrl += E84ActiveUnit1_E84DOCtrl;
+                    E84_Unit[i].WriteLog += E84ActiveUnit1_WriteLog;
+                    E84_Unit[i].ErrorTrigger += E84ActiveControl_ErrorTrigger;
+                    E84_Unit[i].E84Event += E84ActiveControl_E84Event;
+                    Adam5000.DI_Change += E84_Unit[i].DAQ_DI_Change;
+                    Adam5000.DO_Change += E84_Unit[i].DAQ_DO_Change;
+                    E84_Unit[i].Visible = true;
+                }
+
+                Adam5000.Log += AdamLog;
+                Adam5000.StartAdam();
+            }
+            catch (Exception ex)
+            {
+
+            }
+        }
+
+        //Event 行為
+        void E84ActiveControl_E84Event(int index, E84Unit_Cantops.E84ActiveEvt EventType, bool Result)
+        {
+            if (E84ActiveEvent != null)
+                E84ActiveEvent(index, EventType, Result);
+
+            //DEMO
+            if (EventType == E84Unit_Cantops.E84ActiveEvt.E84Ready)
+            {
+                /*
+                 * 這邊做些事情叫ROBOT開始動，OK的往下做
+                 * */
+                //E84StartControl(index, E84ActiveCtrl.TransferStart);
+                E84ActiveUnit1_WriteLog(1, "[快訊] E84 通知手臂可以開始動了!!!");
+            }
+            if (EventType == E84Unit_Cantops.E84ActiveEvt.CarrierDetect)
+            {
+                E84ActiveUnit1_WriteLog(1, "[快訊] E84 通知POD處理完成!!!!!");
+            }
+
+        }
+        private void E84ActiveControl_ErrorTrigger(int index, int errcode, string Description)
+        {
+            if (E84ActiveErrorTrigger != null)
+                E84ActiveErrorTrigger(index, errcode, Description);
+        }
+
+        //DO Control
+        void E84ActiveUnit1_E84DOCtrl(int index, bool OnOff)
+        {
+            if (Adam5000.IsConnect)
+            {
+                Adam5000.WriteDO(index, OnOff);
+                //20191106 Modify
+                Adam5000.ReadDO();
+            }
+        }
+
+        //User Control
+        public bool E84StartControl(int index, E84ActiveCtrl Actiontype)
+        {
+            switch (Actiontype)
+            {
+                case E84ActiveCtrl.StartLoad:
+                    return E84_Unit[index].HandShakeStart(E84Unit_Cantops.E84ActiveEvt.LoadStart);
+                    break;
+                case E84ActiveCtrl.StartUnLoad:
+                    return E84_Unit[index].HandShakeStart(E84Unit_Cantops.E84ActiveEvt.UnloadStart);
+                    break;
+                case E84ActiveCtrl.StartSwap:
+                    return E84_Unit[index].SwapStart();
+                    break;
+                case E84ActiveCtrl.TransferStart:
+                    return E84_Unit[index].TransferStart();
+                    break;
+                case E84ActiveCtrl.TransferFinish:
+                    return E84_Unit[index].TransferFinsih();
+                    break;
+                case E84ActiveCtrl.Reset:
+                    E84_Unit[index].ResetE84ActiveUnit();
+                    return true;
+                    break;
+                default:
+                    return false;
+            }
+        }
+
+        void AdamLog(string s, string m)
+        {
+
+            if (WriteLogEvt != null)
+                WriteLogEvt(1, m);
+        }
+
+        //Log Event
+        private void E84ActiveUnit1_WriteLog(int LogLevel, string Description)
+        {
+            if (LogLevel >= 0)
+            {
+                Console.WriteLine(Description);
+            }
+            if (WriteLogEvt != null)
+                WriteLogEvt(LogLevel, Description);
+        }
+
+        void Adam5000_DO_Change(string AdamName, int Index, bool Result)
+        {
+            Console.WriteLine(AdamName + "DO_" + Index.ToString() + " Change to " + Result.ToString());
+        }
+
+        void Adam5000_DI_Change(string AdamName, int Index, bool Result)
+        {
+            Console.WriteLine(AdamName + "DI_" + Index.ToString() + " Change to " + Result.ToString());
+        }
+
+        public bool ConnectCantops(string strComport = "COM1", int baurate = 38400)
+        {
+            return E84_Unit[1].OpenSerialPort(strComport, baurate);
+        }
+
+        public bool ActiveCantops()
+        {
+            string TestMedia = "2";
+            string TestID = "123456";
+            string TestCH = "131";
+            string TestPortNo = "0";
+            string TestOHTNo = "AGV001";
+
+            return E84_Unit[1].SendBCCommand(TestMedia, TestID, TestCH, TestPortNo, TestOHTNo);
+        }
+
+        private void E84ActiveControl1_WriteLogEvt(int level, string Description)
+        {
+            Logger("E84", Description);
+            //  throw new NotImplementedException();
+        }
+
+        public void Logger(string SubTitle, string Description, string Key = "E84")
+        {
+            if (InvokeRequired)
+            {
+                this.Invoke(new MethodInvoker(delegate() { Logger(SubTitle, Description, Key); }));
+                return;
+            }
+
+            writeLog1.Write(Key, SubTitle, Description);
+            Log = LogManager.GetLogger(Key);
+            Log.Info("[" + SubTitle + "]:" + Description);
+
+            if (Key == "System")
+            {
+                Key = "E84";
+                writeLog1.Write(Key, SubTitle, Description);
+                Log = LogManager.GetLogger(Key);
+                Log.Info("[" + SubTitle + "]:" + Description);
+            }
+        }
+    }
+}

@@ -1,0 +1,214 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Windows.Forms;
+
+namespace AML
+{
+    public partial class TS_Robot : Form
+    {
+        #region CommandList
+        public enum RobotCommandList
+        {
+            Get_Status,
+            Set_RobotSpeed,
+            Cmd_Home,
+            Cmd_Get,
+            Cmd_Put,
+            Cmd_GetStandby,
+            Cmd_PutStandby,
+            CLR_Error,
+            CLR_Busy
+        }
+
+        public enum RobotDestList
+        {
+            LoadPort1,
+            LoadPort2,
+            LoadPort3,
+            LoadPort4,
+            Sealer,
+            Cleaner,
+            Oven,
+            //Oven2,
+            //Oven3,
+            //Oven4
+        }
+        #endregion
+
+        private string StageName;
+        private StageType DestStage;
+        private int PortNumber;
+
+        public delegate void OperationLogEvent(string LogString);
+        public event OperationLogEvent OperationLog;
+
+        private EFEMStation Efem;
+        public TS_Robot(EFEMStation ref_Efem)
+        {
+            InitializeComponent();
+            Efem = ref_Efem;
+
+            RobotCommand.DataSource = Enum.GetNames(typeof(RobotCommandList));
+            RobotCommand.SelectedIndex = -1;
+
+            RobotDest.DataSource = Enum.GetNames(typeof(RobotDestList));
+            RobotDest.SelectedIndex = -1;
+
+            RobotArm.DataSource = Enum.GetNames(typeof(RobotArm));
+            RobotArm.SelectedIndex = -1;
+
+            for (int i = 1; i < 10; i++)
+            {
+                WaferRobotSpeed1.Items.Add((i * 10).ToString());
+                WaferRobotSpeed2.Items.Add((i * 10).ToString());
+            }
+
+            //for (int i = 1; i < 26; i++)
+            //    RobotSlot.Items.Add(i.ToString());
+        }
+        private void RobotCommand_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            RobotArm.SelectedIndex = -1;
+            RobotSlot.SelectedIndex = -1;
+            RobotDest.SelectedIndex = -1;
+            WaferRobotSpeed1.SelectedIndex = -1;
+            WaferRobotSpeed2.SelectedIndex = -1;
+            RobotArm.SelectedIndex = -1;
+            RobotSlot.Enabled = false;
+            RobotArm.Enabled = false;
+
+            RobotCommandList temp;
+            Enum.TryParse<RobotCommandList>("Get_Status", out temp);
+            Convert.ToInt32(temp);
+            switch ((RobotCommandList)RobotCommand.SelectedIndex)
+            {
+                case RobotCommandList.Get_Status:
+                case RobotCommandList.Cmd_Home:
+                case RobotCommandList.CLR_Error:
+                case RobotCommandList.CLR_Busy:
+                    RobotDest.Enabled = false;
+                    WaferRobotSpeed1.Enabled = false;
+                    WaferRobotSpeed2.Enabled = false;
+                    SendRobotCommand.Enabled = true;
+                    break;
+                case RobotCommandList.Set_RobotSpeed:
+                    RobotDest.Enabled = false;
+                    WaferRobotSpeed1.Enabled = true;
+                    WaferRobotSpeed2.Enabled = true;
+                    SendRobotCommand.Enabled = false;
+                    break;
+                case RobotCommandList.Cmd_Get:
+                case RobotCommandList.Cmd_Put:
+                case RobotCommandList.Cmd_GetStandby:
+                case RobotCommandList.Cmd_PutStandby:
+                    RobotDest.Enabled = true;
+                    WaferRobotSpeed1.Enabled = false;
+                    WaferRobotSpeed2.Enabled = false;
+                    SendRobotCommand.Enabled = false;
+                    break;
+            }
+        }
+        private void RobotDest_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            RobotArm.Enabled = true;
+            RobotArm.SelectedIndex = -1;
+            switch ((RobotDestList)RobotDest.SelectedIndex)
+            {
+                case RobotDestList.Sealer:
+                case RobotDestList.Cleaner:
+                    RobotSlot.Items.Clear();
+                     for (int i = 1; i < 26; i++)
+                        RobotSlot.Items.Add(i.ToString());
+                    StageName = RobotDest.Text;
+                    DestStage = StageType.Tool;
+                    PortNumber = 1;
+                    RobotSlot.SelectedIndex = 0;
+                    RobotSlot.Enabled = false;
+                    break;
+                case RobotDestList.Oven:
+                    RobotSlot.Items.Clear();
+                    for (int i = 1; i < 5; i++)
+                        RobotSlot.Items.Add(i.ToString());
+                    StageName = RobotDest.Text;
+                    DestStage = StageType.Tool;
+                    PortNumber = 1;
+                    RobotSlot.SelectedIndex = -1;
+                    RobotSlot.Enabled = true;
+                    break;
+                case RobotDestList.LoadPort1:
+                case RobotDestList.LoadPort2:
+                case RobotDestList.LoadPort3:
+                case RobotDestList.LoadPort4:
+                      RobotSlot.Items.Clear();
+                     for (int i = 1; i < 26; i++)
+                        RobotSlot.Items.Add(i.ToString());
+                    StageName = "P" + RobotDest.Text.Substring(8);
+                    DestStage = StageType.Loadport;
+                    PortNumber = Convert.ToInt32(RobotDest.Text.Substring(8));
+                    RobotSlot.SelectedIndex = -1;
+                    RobotSlot.Enabled = true;
+                    break;
+            }
+        }
+
+        private void RobotParameter_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            SendRobotCommand.Enabled = ((RobotSlot.SelectedIndex >= 0));
+            SendRobotCommand.Enabled = (RobotArm.SelectedIndex >= 0);
+        }
+        private void Speed_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            SendRobotCommand.Enabled = (WaferRobotSpeed1.SelectedIndex >= 0 && WaferRobotSpeed2.SelectedIndex >= 0);
+        }
+
+        private void TS_EFEMRobot_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+                Hide();
+            }
+        }
+
+        private void SendRobotCommand_Click(object sender, EventArgs e)
+        {
+            switch ((RobotCommandList)RobotCommand.SelectedIndex)
+            {
+                case RobotCommandList.Get_Status:
+                    Efem.GetRobotStatus();
+                    break;
+                case RobotCommandList.Set_RobotSpeed:
+                    Efem.SetRobotSpeed(Convert.ToInt32(WaferRobotSpeed1.Text), Convert.ToInt32(WaferRobotSpeed2.Text));
+                    break;
+                case RobotCommandList.Cmd_Home:
+                    Efem.CmdRobotHome();
+                    break;
+                case RobotCommandList.Cmd_Get:
+                    Efem.GetWafer(StageName, DestStage, PortNumber, Convert.ToInt32(RobotSlot.Text), (RobotArm)RobotArm.SelectedIndex);
+                    break;
+                case RobotCommandList.Cmd_Put:
+                    Efem.PutWafer(StageName, DestStage, PortNumber, Convert.ToInt32(RobotSlot.Text), (RobotArm)RobotArm.SelectedIndex);
+                    break;
+                case RobotCommandList.Cmd_GetStandby:
+                    Efem.GetStandby(StageName, DestStage, PortNumber, Convert.ToInt32(RobotSlot.Text), (RobotArm)RobotArm.SelectedIndex);
+                    break;
+                case RobotCommandList.Cmd_PutStandby:
+                    Efem.PutStandby(StageName, DestStage, PortNumber, Convert.ToInt32(RobotSlot.Text), (RobotArm)RobotArm.SelectedIndex);
+                    break;
+                case RobotCommandList.CLR_Error:
+                    Efem.ResetRobotError();
+                    break;
+                case RobotCommandList.CLR_Busy:
+                    Efem.ClrRobotBusy();
+                    break;
+            }
+            if (OperationLog != null)
+                OperationLog("Send robot command:" + RobotCommand.Text + "," + RobotDest.Text + "," + RobotArm.Text + "," + WaferRobotSpeed1.Text + "," + WaferRobotSpeed2.Text);
+        }
+    }
+}
