@@ -67,5 +67,45 @@ namespace CommonMobileRobot.Properties
                 resourceCulture = value;
             }
         }
+
+        internal static global::System.Drawing.Bitmap UR_Robot
+        {
+            get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("UR_Robot", resourceCulture))); }
+        }
+
+        internal static global::System.Drawing.Bitmap UR_RobotWithFeeder
+        {
+            get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("UR_RobotWithFeeder", resourceCulture))); }
+        }
+
+        internal static global::System.Drawing.Bitmap UR_Red_Light
+        {
+            get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("UR_Red_Light", resourceCulture))); }
+        }
+
+        internal static global::System.Drawing.Bitmap UR_Yellow_Light
+        {
+            get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("UR_Yellow_Light", resourceCulture))); }
+        }
+
+        internal static global::System.Drawing.Bitmap UR_Green_Light
+        {
+            get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("UR_Green_Light", resourceCulture))); }
+        }
+
+        internal static global::System.Drawing.Bitmap MR_Buffer
+        {
+            get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("MR_Buffer", resourceCulture))); }
+        }
+
+        internal static global::System.Drawing.Bitmap MR_BufferWithFeeder
+        {
+            get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("MR_BufferWithFeeder", resourceCulture))); }
+        }
+
+        internal static global::System.Drawing.Bitmap MR_BufferUnknown
+        {
+            get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("MR_BufferUnknown", resourceCulture))); }
+        }
     }
 }

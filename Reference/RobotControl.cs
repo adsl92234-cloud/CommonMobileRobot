@@ -17,32 +17,41 @@ namespace AML
     public partial class RobotControl : UserControl
     {
         public enum RobotProcessState { Busy, Idle, Alarm };
-        public enum RobotStageType { Shelf, Port1, Port2, Stocker, Robot };
+        public enum RobotStageType { Shelf, Port1, Port2, Stocker, Robot, Unknown };
         public enum RobotTransType { Put_Standby, Put_Home, Put_NoHome };
         public enum RobotJogType { Tool, Robot, Joint_1, Joint_2, Joint_3, Joint_4, Joint_5, Joint_6 }
         public enum RobotMotionType { P2P, Line };
-        public enum RobotDevelopType { HomeDirectly, Zup2Safe, Zdw2Target, h_trigger, Cart1Safe, Cart2Safe }
+        public enum RobotDevelopType { Zup2Safe, h_trigger }
         public enum RobotMappingState { Upper, Layer, Lower, Empty, Unknown = 99 };
         public enum RobotActionItem
         {
-            Transfer, Get, Put, TeachGet, Home, Mapping, Jog, Clamp, CalibCamera, Developer, Servo,
-            StopMotion, RunMotion, ResetError, PoseData, HeartBeat
+            Initial, Transfer, TransferGetEnd, RobotPresent, RobotAbsent, Transfer_PutCheck, Get, Put, TeachGet, Home, Mapping, Jog, Clamp, CalibCamera, Developer, Servo,
+            StopMotion, RunMotion, ResetError, PoseData, HeartBeat, CameraEnd, Zup2Safe,
+            put, Unknown, RobotStatus
         };
-
-        public delegate void RobotActionEvent(RobotActionItem Action, string Info);
-        public event RobotActionEvent RobotAction;
+        public enum RobotTrafficType { Ready, Busy, Alarm, Unknown };
+        public struct RobotInfo
+        {
+            public RobotActionItem Motion;
+            public RobotStageType Position;
+            public string index;
+        }
+        public delegate bool RobotBeforeTransferEvent(RobotActionItem Action, RobotStageType Stage, int PositionNumber, string Info = "");
+        public delegate bool RobotAfterTransferEvent(RobotActionItem Action, RobotStageType Stage, int PositionNumber, string Info = "");
+        public delegate bool RobotNeedAOIOffsetEvent(RobotStageType Stage, double[] BasePose, ref double[] NewPose);
+        public event RobotBeforeTransferEvent RobotBeforeAction;
+        public event RobotAfterTransferEvent RobotAfterAction;
+        public event RobotNeedAOIOffsetEvent RobotNeedAOIOffset;
         public event AlarmEvent Alarm;
         public event MotionEvent Event;
         public event MotionWithValueEvent EventWithValue;
 
         public AML_LogPage Log = new AML_LogPage();
         public Object MotionLock = new Object();
-        public Button TsRobotBtn = new Button();
-        public Label ConnectLabel = new Label();
-        public TS_Robot TsRobot;
-        public GTRS_FoupInfo Foup, Board;
 
-        private CoreControl Core;
+        public Label ConnectLabel = new Label();
+
+
         private ModbusClient UltraSonic;
         private SocketServer SocketMotion;
         private SocketClient SocketSystem;
@@ -56,37 +65,37 @@ namespace AML
         private double[] USonicSTK = new double[2];
         private string Robot_MotionIP, Robot_SystemIP, Robot_USonicIP;
         private int Robot_MotionPort, Robot_SystemPort, Robot_USonicPort;
-        /////////////////////////////////////////////////////////////////// 2022/0320 JAY For cycle test
-        private string CyclePicture;
-        /////////////////////////////////////////////////////////////////// 2022/0320 JAY For cycle test
+        private double UltraSonicRange;
+
+        public double[] MaxCameraOffset = new double[3];
         public string CurrentRobotPose;
         public int BusyTime;
         public int ModuleNumber = 9;
         public string ModuleName = "Robot";
         public RobotMappingState MappingState = RobotMappingState.Unknown;
-
+        //private RobotActionItem LastMotion = RobotActionItem.Unknown;
+        RobotInfo LastRobotInfo = new RobotInfo();
         //====Reply Flag====
         public bool TransCycleStop = true;
-        public bool RunMotionFlag = true;
         public bool GetRobotReply = false;
         private bool HeartBeatFlag = false;
-        private bool RobotInitialEnd = false;
+        private bool HeartBeatConnect = true;
         public bool MappingRetryFlag = false;
+        public bool FirstQryStatus = true;
+        public bool MappingAllExcuting = false;
+        private bool Ultrasonic_Current_Flag = true;
         //========狀態========
         private bool _sysConnect;
         private bool _movConnect;
         private bool _usonicConnect;
         private bool _connect;
-        private bool _lock;
         private bool _busy;
-        private bool _servoOn;
+        private bool _runMotion;
         private bool _alarm;
         private bool _home;
         private bool _showHeartBeat;
-        private bool _present;
         private string _version;
-        private string _info;
-        private int _speedsetpoint;
+        private RobotTrafficType _status;
 
         //========設定========
         public string Version
@@ -112,19 +121,24 @@ namespace AML
                     this.Invoke(new MethodInvoker(delegate() { Info = value; }));
                     return;
                 }
-                _info = value;
+                Object.Info = value;
             }
-            get
-            {
-                if (Foup.CarrierPresent)
-                    return Foup.CarrierInfo;
-                else if (Board.CarrierPresent)
-                    return Board.CarrierInfo;
-                else
-                    return string.Empty;
-            }
+            get { return Object.Info; }
         }
-        public bool Present
+        public string Id
+        {
+            set
+            {
+                if (InvokeRequired)
+                {
+                    this.Invoke(new MethodInvoker(delegate() { Id = value; }));
+                    return;
+                }
+                Object.Id = value;
+            }
+            get { return Object.Id; }
+        }
+        public ObjPresentState Present
         {
             set
             {
@@ -133,11 +147,10 @@ namespace AML
                     this.Invoke(new MethodInvoker(delegate() { Present = value; }));
                     return;
                 }
-                _present = value;
+                Object.Present = value;
             }
-            get { return (Foup.CarrierPresent || Board.CarrierPresent); }
+            get { return Object.Present; }
         }
-
         public bool SysConnect
         {
             set
@@ -182,23 +195,15 @@ namespace AML
                 if (InvokeRequired)
                     this.Invoke(new MethodInvoker(delegate() { ConnectLabel.BackColor = (value ? Color.LightGreen : Color.Red); }));
                 else
+                {
                     ConnectLabel.BackColor = (value ? Color.LightGreen : Color.Red);
+                    Status = value ? Status : RobotTrafficType.Alarm;
+                }
+
+                if (!value)
+                    SetRobotNOThomeAndUnknown();
             }
             get { return _connect; }
-        }
-        public bool Lock
-        {
-            set
-            {
-                if (InvokeRequired)
-                {
-                    this.Invoke(new MethodInvoker(delegate() { Lock = value; }));
-                    return;
-                }
-                LockLabel.Visible = value;
-                _lock = value;
-            }
-            get { return _lock; }
         }
         public bool Busy
         {
@@ -209,23 +214,30 @@ namespace AML
                     this.Invoke(new MethodInvoker(delegate() { Busy = value; }));
                     return;
                 }
-                BusyLabel.Visible = value;
+                //BusyLabel.Visible = value;
+                if (value)
+                    Home = false;
+
                 _busy = value;
+                Status = value ? RobotTrafficType.Busy : Status;
             }
             get { return _busy; }
         }
-        public bool ServoOn
+        public bool RunMotion
         {
             set
             {
                 if (InvokeRequired)
                 {
-                    this.Invoke(new MethodInvoker(delegate() { ServoOn = value; }));
+                    this.Invoke(new MethodInvoker(delegate() { RunMotion = value; }));
                     return;
                 }
-                _servoOn = value;
+                _runMotion = value;
+                //StopMotionLabel.Text = value?"Normal":"STOP";
+                //StopMotionLabel.BackColor =  value?Color.LightGreen:Color.LightPink;
+                Status = value ? Status : RobotTrafficType.Alarm;
             }
-            get { return _servoOn; }
+            get { return _runMotion; }
         }
         public bool AlarmStatus
         {
@@ -236,8 +248,9 @@ namespace AML
                     this.Invoke(new MethodInvoker(delegate() { AlarmStatus = value; }));
                     return;
                 }
-                AlarmLabel.Visible = value;
+                //AlarmLabel.Visible = value;
                 _alarm = value;
+                Status = value ? RobotTrafficType.Alarm : Status;
             }
             get { return _alarm; }
         }
@@ -245,13 +258,25 @@ namespace AML
         {
             set
             {
+                _home = value;
                 if (InvokeRequired)
                 {
-                    this.Invoke(new MethodInvoker(delegate() { Home = value; }));
+                    this.Invoke(new MethodInvoker(delegate()
+                    {
+                        picHome.Image = (value ? AML.Properties.Resources.Home : AML.Properties.Resources.NotHome);
+                        picHomelabel.Text = (value ? "Home" : "NotHome");
+                        //Status = value ? RobotTrafficType.Ready : Status;
+                    }));
                     return;
                 }
-                HomeLabel.Visible = value;
-                _home = value;
+
+                else
+                {
+                    picHome.Image = (value ? AML.Properties.Resources.Home : AML.Properties.Resources.NotHome);
+                    picHomelabel.Text = (value ? "Home" : "NotHome");
+                    Status = value ? RobotTrafficType.Ready : Status;
+                }
+
             }
             get { return _home; }
         }
@@ -268,12 +293,70 @@ namespace AML
             }
             get { return _showHeartBeat; }
         }
-        public int Speed;
+        public string Speed
+        {
+            set
+            {
+                if (InvokeRequired)
+                {
+                    this.Invoke(new MethodInvoker(delegate() { Speed = value; }));
+                    return;
+                }
+                txtRobotSpeed.Text = value;
+            }
+            get { return txtRobotSpeed.Text; }
+        }
+        public RobotTrafficType Status
+        {
+            set
+            {
+                if (InvokeRequired)
+                {
+                    this.Invoke(new MethodInvoker(delegate() { Status = value; }));
+                    return;
+                }
+                _status = value;
+                switch (value)
+                {
+                    case RobotTrafficType.Ready:
+                        pictraffic.Image = AML.Properties.Resources.traffic_green;
+                        trafficlabel.Text = "Ready";
+                        break;
+                    case RobotTrafficType.Busy:
+                        pictraffic.Image = AML.Properties.Resources.traffic_yellow;
+                        trafficlabel.Text = "Busy";
+                        break;
+                    case RobotTrafficType.Alarm:
+                        pictraffic.Image = AML.Properties.Resources.traffic_red;
+                        trafficlabel.Text = "Alarm";
+                        break;
+                    default:
+                        pictraffic.Image = AML.Properties.Resources.traffic_red;
+                        trafficlabel.Text = "Unknown";
+                        break;
+                }
+            }
+            get { return _status; }
+        }
 
         #region SECS Item
         private string ALID_Robot_HeartBeatDisconnect = "7000000";
         private string ALID_Robot_RunMotionIsStopped = "7000001";
-        private string ALID_Robot_CommandStatusTimeout = "7000002";
+        private string ALID_Robot_CommandStatusTimeout = "7000002";     //先別砍 但Core有一樣的
+        private string ALID_Robot_MappingUnknown = "7000003";
+        private string ALID_Robot_StatusDisconnect = "7000004";
+        private string ALID_Robot_StatusAlarm = "7000005";
+        private string ALID_Robot_Busy = "7000006";
+        private string ALID_Robot_ServoOff = "7000007";
+        private string ALID_Robot_NotHome = "7000008";
+        private string ALID_Robot_MappingING = "7000009";
+        private string ALID_Robot_ClampAndLockDiff = "7000010";
+        private string ALID_Robot_HandIsNotEmpty = "7000011";
+        private string ALID_Robot_InitialPositionError = "7000012";
+        private string ALID_Robot_FoupToBoardStorage = "7000013";
+        private string ALID_Robot_CrossoverLP = "7000014";
+        private string ALID_Robot_ShelftoShelf = "7000015";
+        private string ALID_Robot_HandIsEmptyOrUnknown = "7000016";
         private string ALID_Robot_SystemDisconnect = "7010000";
         private string ALID_Robot_MotionDisconnect = "7020000";
         private string ALID_Robot_UltraSonicDisconnect = "7030000";
@@ -283,6 +366,7 @@ namespace AML
         {
             transferStart,
             transferEnd,
+            transferGetEnd,
             getStart,
             getEnd,
             putStart,
@@ -310,24 +394,21 @@ namespace AML
             resetErrorStart,
             resetErrorEnd,
             robotPresent,
-            robotHome,
-
+            robotAbsent,
             InitialEnd,
         }
         #endregion
 
         private string mapping_result = string.Empty;
 
+
         //=====Initial=====
         public RobotControl()
         {
             InitializeComponent();
-            UI_Initial();
         }
-        public void Initial(CoreControl Ref_Core)
+        public void Initial()
         {
-            Core = Ref_Core;
-
             #region Log / Seting.xml Initial
             string LogPath = XML.Read("Setting/Form1/Logfolder", "D:\\AML");
             int LogCounterLimit = Convert.ToInt32(XML.Read("Setting/Form1/LogCountLimit", "200"));
@@ -346,15 +427,18 @@ namespace AML
             USonicThres[3] = Convert.ToDouble(XML.Read(XmlNode + "SensorThreshold", "Empty", "0"));
             USonicSTK[0] = Convert.ToDouble(XML.Read(XmlNode + "SensorSTK", "Upper", "0"));
             USonicSTK[1] = Convert.ToDouble(XML.Read(XmlNode + "SensorSTK", "Empty", "0"));
+            MaxCameraOffset[0] = Convert.ToDouble(XML.Read(XmlNode + "MaxCameraOffset", "X", "3"));
+            MaxCameraOffset[1] = Convert.ToDouble(XML.Read(XmlNode + "MaxCameraOffset", "Y", "3"));
+            MaxCameraOffset[2] = Convert.ToDouble(XML.Read(XmlNode + "MaxCameraOffset", "RZ", "0.5"));
             BusyTime = Convert.ToInt32(XML.Read(XmlNode + "BusyTime", "30"));
+            UltraSonicRange = Convert.ToDouble(XML.Read(XmlNode + "Ultrasonic_range", "6"));
             ModuleName = XML.Read(XmlNode + "Name", "Unknown");
+            Ultrasonic_Current_Flag = XML.Read("Setting/Robot/Robot_Ultrasonic_current", "False").ToUpper() == "TRUE" ? true : false;
             Log.Initial(ModuleName, false, true, LogPath, LogCounterLimit, LogFolderLimit);
             Log.Write(ModuleName, "System SocketIP: " + Robot_SystemIP + ", SocketPort: " + Robot_SystemPort + ",BusyTime: " + BusyTime);
             Log.Write(ModuleName, "Motion SocketIP: " + Robot_MotionIP + ", SocketPort: " + Robot_MotionPort + ",BusyTime: " + BusyTime);
             #endregion
-            /////////////////////////////////////////////////////////////////// 2022/0320 JAY For cycle test
-            CyclePicture = XML.Read(XmlNode + "CycleImage", "value", "False");
-            /////////////////////////////////////////////////////////////////// 2022/0320 JAY For cycle test
+
             //===== Tool Socket Initial =====
             try
             {
@@ -396,27 +480,21 @@ namespace AML
                 SocketMotion.Listening(Robot_MotionIP, Robot_MotionPort);
                 SocketSystem.Socket_Connect();
                 UltraSonic.Connect();
+
+                LastRobotInfo.Motion = RobotActionItem.Unknown;
+                LastRobotInfo.Position = RobotStageType.Unknown;
+                LastRobotInfo.index = string.Empty;
+
+                Thread JAY = new Thread(() =>
+                {
+                    RobotHeartBeat();
+                });
+                JAY.Start();
             }
             catch (Exception ex)
             { Log.WriteSystemLog(ModuleName, ModuleName + " Socket Initial Fail: " + ex.Message); }
-            //===== Tool TS Initial =====
-            try
-            {
-                TsRobot = new TS_Robot(this);
-                TsRobotBtn.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-                TsRobotBtn.Size = new System.Drawing.Size(147, 59);
-                TsRobotBtn.Text = "Robot Command";
-                TsRobotBtn.Click += new System.EventHandler(TsRobotBtn_Click);
-                TsRobot.Initial();
-            }
-            catch (Exception ex)
-            { Log.WriteSystemLog(ModuleName, ModuleName + " TroubleShooting Initial Fail: " + ex.Message); }
 
-        }
-        public void UI_Initial()
-        {
-            Foup = new GTRS_FoupInfo(panFoup, picFoup, lblFoupId, lblFoupInfo);
-            Board = new GTRS_FoupInfo(panBoard, picBoard, lblBoardId, lblBoardInfo);
+
         }
 
         public string GetSqlRobotPoseEC(RobotStageType Stage, int BinNumber)
@@ -439,6 +517,88 @@ namespace AML
         {
             string SVID = "90" + ((int)Stage).ToString() + BinNumber.ToString().PadLeft(4, '0');
             MySQL.SetSV(SVID, Pose);
+        }
+
+        private void UpdateConnectStatus()
+        {
+            Connect = SysConnect && MovConnect && USonicConnect;
+            if (!MovConnect)
+            {
+                HeartBeatFlag = false;
+            }
+            if (Connect)
+            {
+
+                QryRobotStatus();
+            }
+            else
+                FirstQryStatus = true;
+        }
+        private void SetRobotNOThomeAndUnknown()
+        {
+            Home = false;
+            Present = ObjPresentState.Unknown;
+            Speed = string.Empty;
+            Status = RobotTrafficType.Unknown;
+        }
+        private bool RobotMotion_SelfPrecheck(bool CheckMustHome = true, bool CheckMustRunmotion = true, bool CheckMappingExcuting = true, bool CheckMustInterlock = true)
+        {
+            if (!Connect)//包含 RobotMotion + Robot System + Ultrasonic 三個連線狀態
+            {
+                string alarm_description = ALID_Robot_StatusDisconnect + ",Robot Status is disconnect. Command Fail";
+                throw new Exception("Robot Motion Precheck Error : Robot is Disconnect 無法接受指令," + alarm_description);
+            }
+            if (AlarmStatus)
+            {
+                string alarm_description = ALID_Robot_StatusAlarm + ",Robot Status is Alarm. Command Fail";
+                throw new Exception("Robot Motion Precheck Error : Robot 為Alarm狀態，請現場確認 Robot 狀態後，使用左下角清除錯誤," + alarm_description);
+            }
+            if (Busy)
+            {
+                string alarm_description = ALID_Robot_Busy + ",Robot is Busy. Command Fail";
+                throw new Exception("Robot Motion Precheck Error : Robot Busy，請現場確認 Robot 狀態後，使用左下角清除錯誤," + alarm_description);
+            }
+            if (CheckMustRunmotion && !RunMotion)
+            {
+                string alarm_description = ALID_Robot_ServoOff + ",Robot Servo Off. Command Fail";
+                throw new Exception("Robot Motion Precheck Error : Robot Servo Off，請現場確認 Robot 狀態後，使用左下角清除錯誤," + alarm_description);
+            }
+            if (CheckMustHome && !Home)
+            {
+                string alarm_description = ALID_Robot_NotHome + ",Robot is not Home. Command Fail";
+                throw new Exception("Robot Motion Precheck Error : Robot is not Home，請現場確認 Robot 狀態後，下Home," + alarm_description);
+            }
+            if (CheckMappingExcuting && MappingAllExcuting)
+            {
+                string alarm_description = ALID_Robot_MappingING + ",Robot is Mapping. Command Fail";
+                throw new Exception("Robot Motion Precheck Error : Robot 尚在執行 Mapping，請現場確認 Robot 狀態後下Home," + alarm_description);
+            }
+            char[] Status = UpdateRobotSensorStatus();
+            if (Status[0] != Status[1] && CheckMustInterlock)
+            {
+                string alarm_description = ALID_Robot_ClampAndLockDiff + ",Robot Clamp and Lock is different. Command Fail";
+                throw new Exception("Robot Motion Precheck Error : Robot Clamp 跟 lock狀態不一致，請現場確認Robot狀態," + alarm_description);
+            }
+
+            return true;
+        }
+        private void UltraSonic_ConnectedChanged(object sender)
+        {
+            if (UltraSonic.Connected)
+            {
+                USonicConnect = true;
+                Log.Write(ModuleName, ModuleName + " UltraSonic connect successful");
+                Log.WriteSystemLog(ModuleName, ModuleName + " UltraSonic connect successful");
+            }
+            else
+            {
+                USonicConnect = false;
+                Log.Write(ModuleName, ModuleName + " UltraSonic disconnect");
+                Log.WriteSystemLog(ModuleName, ModuleName + " UltraSonic disconnect");
+                SendAlarm(ALID_Robot_UltraSonicDisconnect, ModuleName + " UltraSonic disconnect");
+            }
+            UpdateConnectStatus();
+            //throw new NotImplementedException();
         }
 
         //=====Socket=====
@@ -537,18 +697,18 @@ namespace AML
                 {
                     token = Received_data[i].Substring(1).Split(',');
                     if (token.Length < 1)
-                        Log.WriteSystemLog(ModuleName + " -> UI", Received_data[i]);
+                        Log.WriteSystemLog(ModuleName + " -> AML", Received_data[i]);
                     else
                     {
                         try
                         {
                             if (!Received_data[i].Contains(RobotActionItem.HeartBeat.ToString()))
-                                Log.Write(ModuleName + " -> UI", Received_data[i] + "@\r\n");   // 先寫Log再進 Handler
+                                Log.Write(ModuleName + " -> AML", Received_data[i] + "@\r\n");   // 先寫Log再進 Handler
                             RobotRecHandler(Received_data[i].Substring(1).Split(','));
                         }
                         catch (Exception ex)
                         {
-                            Log.Write(ModuleName + " -> UI", ex.ToString());
+                            Log.Write(ModuleName + " -> AML", ex.ToString());
                         }
                     }
                 }
@@ -623,190 +783,253 @@ namespace AML
                 //Log.Write("Robot1 -> UI", Received_data[i] + "\r\n");
             }
         }
+        private void SendAfterTransfer(RobotActionItem Action, RobotStageType StageType, int number, string info = "")
+        {
+            if (RobotAfterAction != null)
+                RobotAfterAction(Action, StageType, number, info);
+        }
 
-        private void UltraSonic_ConnectedChanged(object sender)
-        {
-            if (UltraSonic.Connected)
-            {
-                USonicConnect = true;
-                Log.Write(ModuleName, ModuleName + " UltraSonic connect successful");
-                Log.WriteSystemLog(ModuleName, ModuleName + " UltraSonic connect successful");
-            }
-            else
-            {
-                USonicConnect = false;
-                Log.Write(ModuleName, ModuleName + " UltraSonic disconnect");
-                Log.WriteSystemLog(ModuleName, ModuleName + " UltraSonic disconnect");
-                SendAlarm(ALID_Robot_UltraSonicDisconnect, ModuleName + " UltraSonic disconnect");
-            }
-            UpdateConnectStatus();
-            //throw new NotImplementedException();
-        }
-        private void UpdateConnectStatus()
-        {
-            Connect = MovConnect; // (SysConnect && MovConnect && USonicConnect) ? true : false;
-            if (!MovConnect)
-            {
-                HeartBeatFlag = false;
-                RobotInitialEnd = false;
-            }
-        }
 
         //=====通訊處理=====
         private void RobotRecHandler(string[] Received)
         {
             int Port;
-            switch (Received[0])
+            int tempIndex;
+            RobotControl.RobotStageType tempStage;
+            try
             {
-                case "Ack":
-                    #region Ack
-                    if (Received[Received.Length - 2] != "0")
-                    {
-                        Log.WriteSystemLog(ModuleName, "機台拒絕" + Received[1] + " 指令");
-                        return;
-                    }
-                    #endregion
-                    break;
-                case "Ans":
-                    #region Ans
-                    switch (Received[1])
-                    {
-                        case "robotstatus":  //YYYYYY
-                            //Status 列項順序未出來
-                            Busy = (Received[2] != "Idle");
-                            AlarmStatus = (Received[3] == "Alarm");
-                            Home = (Received[4] == "Home");
-                            ServoOn = (Received[5] == "1");
-                            Present = (RobotSensorStatus[3] == '1' || RobotSensorStatus[4] == '1');
-                            Info = (Present) ? _info : string.Empty;
-                            Log.WriteSystemLog(ModuleName, "RobotStatus: " + Received[2]);
-                            break;
-                        case "CurrentPose":
-                            Log.WriteSystemLog(ModuleName, "RobotCurrentPose: " + Received[2]);
-                            CurrentRobotPose = Received[2];
-                            SendRobotAction(RobotActionItem.PoseData, Received[2]);
-                            GetRobotReply = true;
-                            break;
-                        case "RobotPose":
-                            Log.WriteSystemLog(ModuleName, "詢問" + Received[2] + "_" + Received[3] + " RobotPose: (" + Received[4] + ")");
-                            break;
-                        case "HeartBeat":
-                            bool Motion = (Received[2].Split('=')[1] == "1");
-                            Version = Received[3].Split('=')[1];
-                            HeartBeatFlag = true;
-                            if (RunMotionFlag != Motion)
-                            {
-                                Log.WriteSystemLog(ModuleName, "Robot Motion is " + ((Motion) ? "Running" : "Stopped"));
-                                if (!Motion)
-                                    SendAlarm(ALID_Robot_RunMotionIsStopped, "Robot Run Motion is Stopped");
-                                RunMotionFlag = Motion;
-                            }
-                            if (Received.Length > 5)
-                                RobotSensorStatus = Received[5].ToCharArray();
-
-                            if (ShowHeartBeat)
-                                SendRobotAction(RobotActionItem.HeartBeat, Received[4]);
-
-                            #region Keep Adam Alive
-                            int DataVal;
-                            if (UltraSonic.Connected)  //Keep Adam Alive
-                                DataVal = UltraSonic.ReadHoldingRegisters(4, 1)[0];  //Register = 4;
-                            #endregion
-
-                            break;
-                    }
-                    #endregion
-                    break;
-                case "Evt":
-                    #region Evt
-                    if (Received[1].Substring(Received[1].Length - 5, 5).ToUpper() == "START")
-                    {
-                        Busy = true;
-                        Home = false;
-                    }
-                    RobotEvt Evt;
-                    if (Enum.TryParse<RobotEvt>(Received[1], out Evt))
-                    {
-                        TextInfo TI = CultureInfo.CurrentCulture.TextInfo;
-                        switch (Evt)
+                HeartBeatFlag = true; // test robot connect OK or not
+                switch (Received[0])
+                {
+                    case "Ack":
+                        #region Ack
+                        if (Received[Received.Length - 2] != "0")
                         {
-                            case RobotEvt.InitialEnd:
-                                Version = Received[2];
-                                HeartBeatFlag = true;
-                                RobotInitialEnd = true;
+                            Log.WriteSystemLog(ModuleName, "機台拒絕" + Received[1] + " 指令");
+                            return;
+                        }
+                        #endregion
+                        break;
+                    case "Ans":
+                        #region Ans
+                        switch (Received[1])
+                        {
+                            case "robotstatus":
+                                //Status 列項順序未出來
+                                //Busy = (Received[2] != "Idle");
+                                AlarmStatus = (Received[3] == "Alarm");
+                                Home = (Received[4] == "Home");
+                                bool ServoOn = (Received[5] == "Servo_On");
+                                switch (Received[6])
+                                {
+                                    case "ObjOnHand":
+                                        if (Present == ObjPresentState.Absent || Present == ObjPresentState.Unknown)
+                                            Present = ObjPresentState.Unknown;
+                                        break;
+                                    case "HandEmpty":
+                                        Present = ObjPresentState.Absent;
+                                        break;
+                                    case "Unknown":
+                                        Present = ObjPresentState.Unknown;
+                                        break;
+                                    default:
+                                        Log.WriteSystemLog(ModuleName, "Robot reply present status undefined");
+                                        break;
+                                }
+                                Busy = (Received[2] != "Idle");
+                                Status = ((Received[2] == "Idle" && Received[3] != "Alarm") && ServoOn) ? RobotTrafficType.Ready : Status;
+                                Speed = Received[7];
+                                Log.WriteSystemLog(ModuleName, "RobotStatus: " + Received[2]);
 
-                                Thread HeartBeat = new Thread(RobotHeartBeat);
-                                HeartBeat.IsBackground = true;
-                                HeartBeat.Start();
-                                break;
-                            case RobotEvt.transferStart:
-                            case RobotEvt.transferEnd:
-                                Received[2] = TI.ToTitleCase(Received[2]);
-                                Received[5] = TI.ToTitleCase(Received[5]);
-                                bool[] TransSTK = new bool[2];
-                                TransSTK[0] = (Received[2] == RobotStageType.Stocker.ToString());
-                                TransSTK[1] = (Received[6] == RobotStageType.Stocker.ToString());
-                                if (TransSTK.Contains(true))
-                                {
-                                    Port = (Array.IndexOf(TransSTK, true) == 1) ? Convert.ToInt16(Received[3]) : Convert.ToInt16(Received[6]);
-                                    if (Core.STK.Connect)
-                                        Core.STK.CmdSetDO_Access(Port, Evt == RobotEvt.transferStart);
-                                }
-                                if (Evt == RobotEvt.transferEnd)
-                                    SendRobotAction(RobotActionItem.Transfer, Received[5] + "," + Received[6]);
-                                break;
-                            case RobotEvt.getStart:
-                            case RobotEvt.getEnd:
-                                Received[2] = TI.ToTitleCase(Received[2]);
-                                if (Received[2] == RobotStageType.Stocker.ToString())
-                                {
-                                    Port = Convert.ToInt16(Received[3]);
-                                    if (Core.STK.Connect)
-                                        Core.STK.CmdSetDO_Access(Port, Evt == RobotEvt.getStart);
-                                }
-                                if (Evt == RobotEvt.getEnd)
-                                    SendRobotAction(RobotActionItem.Get, Received[2] + "," + Received[3]);
-                                break;
-                            case RobotEvt.putStart:
-                            case RobotEvt.putEnd:
-                                Received[2] = TI.ToTitleCase(Received[2]);
-                                if (Received[2] == RobotStageType.Stocker.ToString())
-                                {
-                                    Port = Convert.ToInt16(Received[3]);
-                                    if (Core.STK.Connect)
-                                        Core.STK.CmdSetDO_Access(Port, Evt == RobotEvt.putStart);
-                                }
-                                if (Evt == RobotEvt.putEnd)
-                                    SendRobotAction(RobotActionItem.Put, Received[2] + "," + Received[3]);
-                                break;
-                            case RobotEvt.mappingEnd:
-                                Received[2] = TI.ToTitleCase(Received[2]);
-                                if (!MappingRetryFlag)
-                                    SendRobotAction(RobotActionItem.Mapping, Received[2] + "," + Received[3]);
-                                else
-                                {
-                                    MappingRetry(Received[2], Convert.ToInt16(Received[3]));
-                                    MappingRetryFlag = false;
-                                }
+                                SendAfterTransfer(RobotActionItem.RobotStatus, RobotStageType.Robot, -1);
 
+                                GetRobotReply = true;
                                 break;
-                            case RobotEvt.robotPresent:
-                                Received[2] = TI.ToTitleCase(Received[2]);
-                                SendRobotAction(RobotActionItem.Get, Received[2] + "," + Received[3]);
+                            case "CurrentPose":
+                                Log.WriteSystemLog(ModuleName, "RobotCurrentPose: " + Received[2]);
+                                CurrentRobotPose = Received[2];
+                                if (RobotAfterAction != null)
+                                    RobotAfterAction(RobotActionItem.PoseData, RobotStageType.Robot, 0, Received[2]);
+                                GetRobotReply = true;
                                 break;
-                            case RobotEvt.robotHome:
-                                Home = true;
+                            case "RobotPose":
+                                Log.WriteSystemLog(ModuleName, "詢問" + Received[2] + "_" + Received[3] + " RobotPose: (" + Received[4] + ")");
+                                break;
+                            case "HeartBeat":
+                                bool Motion = (Received[2].Split('=')[1] == "1");
+                                Version = Received[3].Split('=')[1];
+                                if (RunMotion != Motion)
+                                {
+                                    Log.WriteSystemLog(ModuleName, "Robot Motion is " + ((Motion) ? "Running" : "Stopped"));
+                                    if (!Motion)
+                                        SendAlarm(ALID_Robot_RunMotionIsStopped, "Robot Run Motion is Stopped");
+                                    RunMotion = Motion;
+                                }
+                                if (Received.Length > 5)
+                                    RobotSensorStatus = Received[5].ToCharArray();
+
+                                if (ShowHeartBeat)
+                                    Check_RobotAfterTransfer(RobotActionItem.HeartBeat, RobotStageType.Robot, 0, Received[4]);
+
+                                #region Keep Adam Alive
+                                int DataVal;
+                                if (UltraSonic.Connected)  //Keep Adam Alive
+                                    DataVal = UltraSonic.ReadHoldingRegisters(4, 1)[0];  //Register = 4;
+                                #endregion
+
                                 break;
                         }
-                    }
-                    if (Received[1].Substring(Received[1].Length - 3, 3).ToUpper() == "END")
-                        Busy = false;
-                    #endregion
-                    break;
-                case "Alm":    // Alm,800001,Z axis moving error
-                    SendAlarm(Received[1], Received[2]);
-                    break;
+                        #endregion
+                        break;
+                    case "Evt":
+                        #region Evt
+                        if (Received[1].Substring(Received[1].Length - 5, 5).ToUpper() == "START")
+                        {
+                            Busy = true;
+                            Home = false;
+                        }
+                        RobotEvt Evt;
+                        if (Enum.TryParse<RobotEvt>(Received[1], out Evt))
+                        {
+                            TextInfo TI = CultureInfo.CurrentCulture.TextInfo;
+                            switch (Evt)
+                            {
+                                //case RobotEvt.InitialEnd:
+                                //    Version = Received[2];
+                                //    HeartBeatFlag = true;
+                                //    RobotInitialEnd = true;
+
+                                //    Thread HeartBeat = new Thread(RobotHeartBeat);
+                                //    HeartBeat.IsBackground = true;
+                                //    HeartBeat.Start();
+                                //    break;
+
+                                //case RobotEvt.transferStart:
+                                case RobotEvt.transferEnd:
+                                    Received[2] = TI.ToTitleCase(Received[2]);
+                                    Received[5] = TI.ToTitleCase(Received[5]);
+                                    Enum.TryParse<RobotControl.RobotStageType>(Received[5], out tempStage);
+                                    tempIndex = Convert.ToInt16(Received[6]);
+                                    if (Evt == RobotEvt.transferEnd && RobotAfterAction != null)
+                                        RobotAfterAction(RobotActionItem.Transfer, tempStage, tempIndex, string.Empty);
+                                    Home = true;
+                                    Busy = false;
+                                    Status = RobotTrafficType.Ready;
+                                    break;
+                                case RobotEvt.transferGetEnd:
+                                    Received[2] = TI.ToTitleCase(Received[2]);
+                                    Enum.TryParse<RobotControl.RobotStageType>(Received[2], out tempStage);
+                                    tempIndex = Convert.ToInt16(Received[3]);
+                                    if (Evt == RobotEvt.transferGetEnd && RobotAfterAction != null)
+                                        RobotAfterAction(RobotActionItem.TransferGetEnd, tempStage, tempIndex, string.Empty);
+                                    break;
+                                case RobotEvt.getEnd:
+                                    Received[2] = TI.ToTitleCase(Received[2]);
+                                    Enum.TryParse<RobotControl.RobotStageType>(Received[2], out tempStage);
+                                    tempIndex = Convert.ToInt16(Received[3]);
+                                    if (Evt == RobotEvt.getEnd && RobotAfterAction != null)
+                                        RobotAfterAction(RobotActionItem.Get, tempStage, tempIndex, string.Empty);
+                                    Home = true;
+                                    Busy = false;
+                                    break;
+                                //case RobotEvt.putStart:
+                                case RobotEvt.putEnd:
+                                    Received[2] = TI.ToTitleCase(Received[2]);
+                                    Enum.TryParse<RobotControl.RobotStageType>(Received[2], out tempStage);
+                                    tempIndex = Convert.ToInt16(Received[3]);
+                                    if (Evt == RobotEvt.putEnd && RobotAfterAction != null)
+                                        RobotAfterAction(RobotActionItem.Put, tempStage, tempIndex, string.Empty);
+                                    Home = true;
+                                    Busy = false;
+                                    break;
+                                case RobotEvt.mappingEnd:
+                                    Received[2] = TI.ToTitleCase(Received[2]);
+                                    Enum.TryParse<RobotControl.RobotStageType>(Received[2], out tempStage);
+                                    tempIndex = Convert.ToInt16(Received[3]);
+
+                                    char[] Mapped = new char[] { '2', '2', '2' };            //char[] {上層, 層板, 下層};
+                                    for (int mapping_time = 0; mapping_time < 5; mapping_time++)
+                                    {
+                                        if (!QryMappingColumnResult(tempStage, out Mapped)) //超音波 0:無, 1:有, 2:未知
+                                        {
+                                            Log.WriteSystemLog(ModuleName, "Robot 動作指令 CmdMapping Fail");
+                                            return;
+                                        }
+                                        if (mapping_time > 1) //retry超過一次還是要記錄Log
+                                            Mapped = new char[] { '2', '2', '2' };
+
+                                        if (Mapped[1] != '2')
+                                            break;
+
+                                        Thread.Sleep(3000);
+                                        Log.WriteSystemLog(ModuleName, "Robot 動作指令 CmdMappingRetry Fail");
+                                    }
+
+                                    if (Mapped[1] == '2')
+                                        SendAlarm(ALID_Robot_MappingUnknown, "Robot mapping result Shelf Unknown");
+
+                                    if (RobotAfterAction != null)
+                                        RobotAfterAction(RobotActionItem.Mapping, tempStage, tempIndex, new string(Mapped));
+                                    //Busy = false;
+                                    break;
+                                case RobotEvt.robotPresent:
+                                    Received[2] = TI.ToTitleCase(Received[2]);
+                                    Enum.TryParse<RobotControl.RobotStageType>(Received[2], out tempStage);
+                                    tempIndex = Convert.ToInt16(Received[3]);
+                                    if (RobotAfterAction != null)
+                                        RobotAfterAction(RobotActionItem.RobotPresent, tempStage, tempIndex, string.Empty);
+                                    break;
+                                case RobotEvt.robotAbsent:
+                                    Received[2] = TI.ToTitleCase(Received[2]);
+                                    Enum.TryParse<RobotControl.RobotStageType>(Received[2], out tempStage);
+                                    tempIndex = Convert.ToInt16(Received[3]);
+                                    if (RobotAfterAction != null)
+                                        RobotAfterAction(RobotActionItem.RobotAbsent, tempStage, tempIndex, string.Empty);
+                                    break;
+                                case RobotEvt.homeEnd:
+                                    Home = true;
+                                    MappingAllExcuting = false;
+                                    if (RobotAfterAction != null)
+                                        RobotAfterAction(RobotActionItem.Home, RobotStageType.Robot, 0);
+
+                                    //Busy = false;                        
+                                    Thread.Sleep(200); // 等待Robot處理
+                                    QryRobotStatus();
+                                    break;
+                                case RobotEvt.resetErrorEnd:
+                                    AlarmStatus = false;
+                                    Thread.Sleep(2000);
+                                    CmdRunMotion();
+                                    break;
+                                case RobotEvt.developerEnd:
+                                    if (Received[2].ToUpper() == "ZUP2SAFE")
+                                    {
+                                        if (RobotAfterAction != null)//不解 lock
+                                            RobotAfterAction(RobotActionItem.Zup2Safe, RobotStageType.Robot, 0, Received[2]);
+                                        Busy = false;
+                                    }
+                                    break;
+                                case RobotEvt.runMotionEnd:
+                                    QryRobotStatus();
+                                    break;
+                                case RobotEvt.clampEnd:
+                                    Busy = false;
+                                    break;
+                            }
+                        }
+                        #endregion
+                        break;
+                    case "Alm":    // Alm,800001,Z axis moving error
+                        AlarmStatus = true;
+                        SendAlarm(Received[1], Received[2]);
+                        break;
+                }
             }
+            catch (Exception ex)
+            {
+                Log.WriteSystemLog(ModuleName, "RobotRecHandler Error: " + ex.Message);
+            }
+
         }
         private void SendSystemThread_Dowork()
         {
@@ -839,11 +1062,26 @@ namespace AML
             {
                 Cmd = SendMotionQueue.DeQueue();
 
-                //if (!Connect)
-                //{
-                //    Log.WriteSystemLog(ModuleName, ModuleName + " motion is disconnect");
-                //    continue;
-                //}
+                if (!MovConnect)
+                {
+                    Log.WriteSystemLog(ModuleName, ModuleName + " motion is disconnect");
+                    continue;
+                }
+                try
+                {
+                    if (Cmd.Split(',')[0].ToUpper() == "CMD")
+                    {
+                        Enum.TryParse<RobotActionItem>(Cmd.Split(',')[1], out LastRobotInfo.Motion);
+                        Enum.TryParse<RobotStageType>(Cmd.Split(',')[2], out LastRobotInfo.Position);
+                        LastRobotInfo.index = Cmd.Split(',')[3].ToString();
+                    }
+                }
+                catch
+                {
+                    LastRobotInfo.Motion = RobotActionItem.Unknown;
+                    LastRobotInfo.Position = RobotStageType.Unknown;
+                    LastRobotInfo.index = string.Empty;
+                }
                 try
                 {
                     Cmd = "~" + Cmd.ToLower() + "@";
@@ -857,32 +1095,45 @@ namespace AML
                 }
             }
         }
-        private void RobotHeartBeat() //timeout: 5s
+        private void RobotHeartBeat() //timeout: 2s
         {
             //每秒接收 Robot HearBeat Event
             //漏收直接發Alarm，等人員處理 reconnect
-            Thread.Sleep(2000);
+            Thread.Sleep(10000);
             int i = 0;
-            int timeout = 5;
+            int timeout = 2;
             int time = timeout * 10;
-            while (i < time && MovConnect)
+            while (true)
             {
-                if (!HeartBeatFlag)
+                Thread.Sleep(1000);
+
+                while (MovConnect)
                 {
-                    Thread.Sleep(100);
-                    i++;
-                    continue;
-                }
-                else
-                {
-                    i = 0;
-                    HeartBeatFlag = false;
+                    if (!HeartBeatFlag)
+                    {
+                        if (i > time)
+                        {
+                            if (HeartBeatConnect)
+                                Log.WriteSystemLog("HeartBeat", "Robot Heart Beat Disconnect 2 sec");
+                            HeartBeatConnect = false;
+                            i = 0;
+                        }
+                        Thread.Sleep(100);
+                        i++;
+                        continue;
+                    }
+                    else
+                    {
+                        i = 0;
+                        HeartBeatFlag = false;
+                        HeartBeatConnect = true;
+                    }
                 }
             }
-            SendAlarm(ALID_Robot_HeartBeatDisconnect, "Robot Heartbeat discoonnect");
+            //SendAlarm(ALID_Robot_HeartBeatDisconnect, "Robot Heartbeat discoonnect");
             return;
         }
-        private void WaitRobot(int timeout)
+        private void WaitRobotReply(int timeout)
         {
             int i = 0;
             int time = timeout * 10;
@@ -912,10 +1163,21 @@ namespace AML
                     DataVal = 65534 + DataVal;
                 //else
                 //    DataVal = 32768 + DataVal;
-                double Vol = Math.Round((DataVal / 65535.0) * 10.0, 3, MidpointRounding.AwayFromZero);
                 // 0V (150mm) - 10V (1300mm) 比例換算
-                Distance = Math.Round(Vol / 10 * (1300 - 150) + 150, 3, MidpointRounding.AwayFromZero);
-                Log.WriteSystemLog(ModuleName, "UltraSonic Read Register: " + Register + "成功: " + DataVal + "(" + Vol + "V) = " + Distance + "mm");
+                double Vol = 0;
+                if (Ultrasonic_Current_Flag)
+                {
+                    Vol = Math.Round((DataVal / 65535.0) * 16 + 4, 3, MidpointRounding.AwayFromZero); //電流型
+                    Distance = Math.Round((Vol - 4) / 16 * (1300 - 150) + 150, 3, MidpointRounding.AwayFromZero); //電流型
+                    Log.WriteSystemLog(ModuleName, "UltraSonic Read Register: " + Register + "成功: " + DataVal + "(" + Vol + "mA) = " + Distance + "mm");// 電流型
+                }
+
+                else
+                {
+                    Vol = Math.Round((DataVal / 65535.0) * 10.0, 3, MidpointRounding.AwayFromZero);
+                    Distance = Math.Round(Vol / 10 * (1300 - 150) + 150, 3, MidpointRounding.AwayFromZero);
+                    Log.WriteSystemLog(ModuleName, "UltraSonic Read Register: " + Register + "成功: " + DataVal + "(" + Vol + "V) = " + Distance + "mm");
+                }
             }
             catch (Exception ex)
             {
@@ -924,54 +1186,69 @@ namespace AML
             }
             return Distance;
         }
-        public RobotMappingState QryCartStatus(RobotStageType Stage)
+        private bool QryMappingColumnResult(RobotStageType Stage, out char[] MapResult)
         {
+            //超音波 0:無, 1:有, 2:未知
+            MapResult = new char[] { '2', '2', '2' };
             try
             {
                 double Distance = QryUltraSonicValue();
                 switch (Stage)
                 {
-                    case RobotStageType.Stocker:
-                        if (Distance < 0)
-                            throw new Exception("UltraSonic Distance Value Error");
-                        if (Distance < USonicSTK[0])
-                            throw new Exception("UltraSonic Distance 'Upper' Threshold Setting Error");
-                        if (Distance > USonicSTK[0] && Distance < USonicSTK[1])
-                            return RobotMappingState.Upper;
-                        else
-                            return RobotMappingState.Empty;
-                        throw new Exception("UltraSonic Distance 'Upper' Threshold Setting Error");
-
+                    //case RobotStageType.Stocker:
+                    //    if (Distance <= USonicSTK[0] + 6.5 && USonicSTK[0] - 6.5 <= Distance)
+                    //        MapResult = new char[] { '1' };
+                    //    else if (Distance <= USonicSTK[1] + 6.5 && USonicSTK[1] - 6.5 <= Distance)
+                    //        MapResult = new char[] { '0' };
+                    //    else
+                    //        MapResult = new char[] { '2' };
+                    //    break;
                     case RobotStageType.Port1:
                     case RobotStageType.Port2:
-                        if (Distance < 0)
-                            throw new Exception("UltraSonic Distance Value Error");
-                        if (Distance < USonicThres[0])
-                            throw new Exception("UltraSonic Distance 'Upper' Threshold Setting Error");
-                        for (int i = USonicThres.Length - 1; i >= 0; i--)
-                        {
-                            if (Distance < USonicThres[i])
-                                continue;
-                            else
-                                return (RobotMappingState)i;
-                        }
-                        throw new Exception("UltraSonic Distance 'Upper' Threshold Setting Error");
+                        if (Distance <= USonicThres[0] + UltraSonicRange && USonicThres[0] - UltraSonicRange <= Distance)
+                            MapResult = new char[] { '1', '1', '2' };
+                        else if (Distance <= USonicThres[1] + UltraSonicRange && USonicThres[1] - UltraSonicRange <= Distance)
+                            MapResult = new char[] { '0', '1', '2' };
+                        else if (Distance <= USonicThres[2] + UltraSonicRange && USonicThres[2] - UltraSonicRange <= Distance)
+                            MapResult = new char[] { '0', '0', '1' };
+                        else if (Distance <= USonicThres[3] + UltraSonicRange && USonicThres[3] - UltraSonicRange <= Distance)
+                            MapResult = new char[] { '0', '0', '0' };
+                        else
+                            MapResult = new char[] { '2', '2', '2' };
+                        break;
                     default:
-                        throw new Exception("UltraSonic Unknown Stage");
+                        throw new Exception("UltraSonic Unknown Result");
                 }
+                return true;
             }
             catch (Exception ex)
             {
                 Log.WriteSystemLog(ModuleName, "Mapping Result Error: " + ex.Message);
                 SendAlarm(ALID_Robot_UltraSonicDisconnect, ModuleName + " UltraSonic Distance Error");
-                return RobotMappingState.Unknown;
+                return false;
             }
         }
 
         //===== Cmd System List =====
-        public void CmdSetRobotSpeed(int Speed)
+        private ObjPresentState ObjectType(RobotStageType GetStage, int PositionNumber)
         {
-
+            switch (GetStage)
+            {
+                case RobotStageType.Stocker:
+                    return ObjPresentState.FoupPresent;
+                case RobotStageType.Shelf:
+                    return ObjPresentState.BoardPresent;
+                case RobotStageType.Port1:
+                case RobotStageType.Port2:
+                    if (PositionNumber >= 1 && PositionNumber <= 6)
+                        return ObjPresentState.FoupPresent;
+                    else if (PositionNumber >= 7 && PositionNumber <= 9)
+                        return ObjPresentState.BoardPresent;
+                    else
+                        return ObjPresentState.Unknown;
+                default:
+                    return ObjPresentState.Unknown;
+            }
         }
 
         //===== Cmd Motion List =====
@@ -983,36 +1260,35 @@ namespace AML
         {
             // 問真空開啟/有無片狀態/home點位置/Alarm/ServoOn
             if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
+                throw (new Exception(ModuleName + " is Disconnect 無法接受指令，請執行Reconnect重新連線"));
+
             SendMotionQueue.EnQueue("Qry,RobotStatus,");
             Log.WriteSystemLog(ModuleName, "正在取得 Robot 目前狀態");
+        }
+        public bool QryRobotStatus_WaitReply()
+        {
+            GetRobotReply = false;
+            QryRobotStatus();
+            WaitRobotReply(30);
+            return GetRobotReply;
         }
         public void QryRobotCurrentPose(bool Wait)
         {
             // 問真空開啟/有無片狀態/home點位置/Alarm/ServoOn
             if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
+                throw (new Exception(ModuleName + " is Disconnect 無法接受指令，請執行Reconnect重新連線"));
             GetRobotReply = false;
             CurrentRobotPose = null;
             SendMotionQueue.EnQueue("Qry,CurrentPose,");
             Log.WriteSystemLog(ModuleName, "正在取得 Robot 目前狀態");
             if (Wait)
-                WaitRobot(10);
+                WaitRobotReply(10);
         }
         public void QryRobotPose(RobotStageType Stage, int Index)
         {
             // 問真空開啟/有無片狀態/home點位置/Alarm/ServoOn
             if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
+                throw (new Exception(ModuleName + " is Disconnect 無法接受指令，請執行Reconnect重新連線"));
             if (Index < 1 || Index > 9)
             {
                 throw (new Exception(ModuleName + " GetIndex/PutIndex 指定位置錯誤，無法執行動作"));
@@ -1021,86 +1297,78 @@ namespace AML
             Log.WriteSystemLog(ModuleName, "正在取得 Robot 目前點位數值");
         }
 
+        #region offset function
         public void CmdTransfer_Offset(RobotStageType GetStage, int GetIndex, RobotStageType PutStage, int PutIndex, RobotTransType TransType)
         {
-            if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
-            if ((GetIndex < 1 || GetIndex > 9) || (PutIndex < 1 || PutIndex > 9))
-            {
-                throw (new Exception(ModuleName + " GetIndex/PutIndex 指定位置錯誤，無法執行動作"));
-            }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
-            //if (GetStage == RobotStageType.Port1 || PutStage == RobotStageType.Port1)
-            //{
-            //    if (!Core.FoupCart.LPs[0].CartPlacement || !Core.FoupCart.LPs[0].CartStageUp || !Core.FoupCart.LPs[0].CartOpen)
-            //        throw new Exception("Station Port1 Cart Status is NOT able to execute robot transfer");
-            //}
-            //if (GetStage == RobotStageType.Port2 || PutStage == RobotStageType.Port2)
-            //{
-            //    if (!Core.FoupCart.LPs[1].CartPlacement || !Core.FoupCart.LPs[1].CartStageUp || !Core.FoupCart.LPs[1].CartOpen)
-            //        throw new Exception("Station Port2 Cart Status is NOT able to execute robot transfer");
-            //}
+            if (!RobotMotion_SelfPrecheck())
+                return;
 
-            //Thread Motion = new Thread(()=>
-            //{
-            double[] NewGetPose = null;
-            double[] NewPutPose = null;
-            switch (GetStage)
+            if (Present != ObjPresentState.Absent)
             {
-                case RobotStageType.Port1:
-                case RobotStageType.Port2:
-                    int GetPort = (int)GetStage;
-                    string GetPose = GetSqlRobotPoseSV(GetStage, GetIndex);
-                    double[] BaseGetPose = GetPose.Split(',').Select(Double.Parse).ToArray();
-                    if (!Core.AOI.GetNewGraspPoseFromCartImage(GetPort, BaseGetPose, out NewGetPose))
-                    {
-                        Log.WriteSystemLog(ModuleName, "Robot Can't get mark grasp pose");
-                        //NewGetPose = GetSqlRobotPoseEC(GetStage, GetIndex).Split(',').Select(Double.Parse).ToArray();
-                    }
-                    break;
+                Log.WriteSystemLog(ModuleName, "Robot 手臂帳籍不為空，無法執行 Transfer_Offset");
+                return;
             }
-            switch (PutStage)
+            if (ObjectType(GetStage, GetIndex) != ObjectType(PutStage, PutIndex))
             {
-                case RobotStageType.Port1:
-                case RobotStageType.Port2:
-                    int PutPort = (int)PutStage;
-                    string PutPose = GetSqlRobotPoseSV(PutStage, PutIndex);
-                    double[] BasePutPose = PutPose.Split(',').Select(Double.Parse).ToArray();
-                    if (!Core.AOI.GetNewGraspPoseFromCartImage(PutPort, BasePutPose, out NewPutPose))
-                    {
-                        Log.WriteSystemLog(ModuleName, "Robot Can't get mark grasp pose");
-                        //NewPutPose = GetSqlRobotPoseEC(PutStage, PutIndex).Split(',').Select(Double.Parse).ToArray();
-                    }
-                    break;
+                Log.WriteSystemLog(ModuleName, "Robot 動作 FOUP <-> Board 儲位，無法執行 Transfer");
+                return;
             }
-            string strNewGetPose = (NewGetPose == null) ? string.Empty : string.Join(",", NewGetPose);
-            string strNewPutPose = (NewPutPose == null) ? string.Empty : string.Join(",", NewPutPose);
-            CmdTransfer(GetStage, GetIndex, PutStage, PutIndex, TransType, strNewGetPose, strNewPutPose);
-            //});
-            //Motion.Start();
-            //Thread.Sleep(5000);
+            if (!Check_RobotBeforeTransfer(RobotActionItem.Get, GetStage, GetIndex))
+                return;
+
+            if (!Check_RobotBeforeTransfer(RobotActionItem.Put, PutStage, PutIndex))
+                return;
+
+            Thread Motion = new Thread(() =>
+            {
+                double[] NewGetPose = null;
+                double[] NewPutPose = null;
+                switch (GetStage)
+                {
+                    case RobotStageType.Port1:
+                    case RobotStageType.Port2:
+                        string GetPose = GetSqlRobotPoseSV(GetStage, GetIndex);
+                        double[] BaseGetPose = GetPose.Split(',').Select(Double.Parse).ToArray();
+                        if (!Check_RobotAOIOffset(GetStage, BaseGetPose, ref NewGetPose))
+                        {
+                            Log.WriteSystemLog(ModuleName, "Robot 獲取 Get AOI Offset 值失敗");
+                            return;
+                        }
+                        break;
+                }
+                switch (PutStage)
+                {
+                    case RobotStageType.Port1:
+                    case RobotStageType.Port2:
+                        string PutPose = GetSqlRobotPoseSV(PutStage, PutIndex);
+                        double[] BasePutPose = PutPose.Split(',').Select(Double.Parse).ToArray();
+                        if (!Check_RobotAOIOffset(PutStage, BasePutPose, ref NewPutPose))
+                        {
+                            Log.WriteSystemLog(ModuleName, "Robot 獲取 Put AOI Offset 值失敗");
+                            return;
+                        }
+                        break;
+                }
+                string strNewGetPose = (NewGetPose == null) ? string.Empty : string.Join(",", NewGetPose);
+                string strNewPutPose = (NewPutPose == null) ? string.Empty : string.Join(",", NewPutPose);
+                if (!CmdTransfer(GetStage, GetIndex, PutStage, PutIndex, TransType, strNewGetPose, strNewPutPose))
+                    return;
+            });
+            Motion.Start();
         }
         public void CmdGet_Offset(RobotStageType Stage, int Index)
         {
-            if (!Connect)
+            if (!RobotMotion_SelfPrecheck())
+                return;
+
+            if (Object.Present != ObjPresentState.Absent)
             {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
+                Log.WriteSystemLog(ModuleName, "Robot 手臂帳籍不為空，無法執行 Get_Offset");
+                return;
             }
-            if (Index < 1 || Index > 9)
-            {
-                throw (new Exception(ModuleName + " GetIndex 指定位置錯誤，無法執行動作"));
-            }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
+
+            if (!Check_RobotBeforeTransfer(RobotActionItem.Get, Stage, Index))
+                return;
 
             Thread Motion = new Thread(() =>
             {
@@ -1109,12 +1377,12 @@ namespace AML
                 {
                     case RobotStageType.Port1:
                     case RobotStageType.Port2:
-                        int GetPort = (int)Stage;
-                        string GetPose = GetSqlRobotPoseSV(Stage, Index);
-                        double[] BaseGetPose = GetPose.Split(',').Select(Double.Parse).ToArray();
-                        if (!Core.AOI.GetNewGraspPoseFromCartImage(GetPort, BaseGetPose, out NewPose))
+                        string Pose = GetSqlRobotPoseSV(Stage, Index);
+                        double[] BasePose = Pose.Split(',').Select(Double.Parse).ToArray();
+                        if (!Check_RobotAOIOffset(Stage, BasePose, ref NewPose))
                         {
-                            NewPose = GetSqlRobotPoseEC(Stage, Index).Split(',').Select(Double.Parse).ToArray();
+                            Log.WriteSystemLog(ModuleName, "Robot 獲取 Get AOI Offset 值失敗");
+                            return;
                         }
                         break;
                 }
@@ -1125,19 +1393,18 @@ namespace AML
         }
         public void CmdPut_Offset(RobotStageType Stage, int Index)
         {
-            if (!Connect)
+            if (!RobotMotion_SelfPrecheck())
+                return;
+
+
+            if (Object.Present == ObjPresentState.Absent || Object.Present == ObjPresentState.Unknown)
             {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
+                Log.WriteSystemLog(ModuleName, "Robot 手臂帳籍為空 or 未知，無法執行 Put");
+                return;
             }
-            if (Index < 1 || Index > 9)
-            {
-                throw (new Exception(ModuleName + " PutIndex 指定位置錯誤，無法執行動作"));
-            }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
+
+            if (!Check_RobotBeforeTransfer(RobotActionItem.Put, Stage, Index))
+                return;
 
             Thread Motion = new Thread(() =>
             {
@@ -1146,12 +1413,12 @@ namespace AML
                 {
                     case RobotStageType.Port1:
                     case RobotStageType.Port2:
-                        int GetPort = (int)Stage;
-                        string GetPose = GetSqlRobotPoseSV(Stage, Index);
-                        double[] BaseGetPose = GetPose.Split(',').Select(Double.Parse).ToArray();
-                        if (!Core.AOI.GetNewGraspPoseFromCartImage(GetPort, BaseGetPose, out NewPose))
+                        string Pose = GetSqlRobotPoseSV(Stage, Index);
+                        double[] BasePose = Pose.Split(',').Select(Double.Parse).ToArray();
+                        if (!Check_RobotAOIOffset(Stage, BasePose, ref NewPose))
                         {
-                            NewPose = GetSqlRobotPoseEC(Stage, Index).Split(',').Select(Double.Parse).ToArray();
+                            Log.WriteSystemLog(ModuleName, "Robot 獲取 Put AOI Offset 值失敗");
+                            return;
                         }
                         break;
                 }
@@ -1162,19 +1429,17 @@ namespace AML
         }
         public void CmdTeachGet_Offset(RobotStageType Stage, int Index)
         {
-            if (!Connect)
+            if (!RobotMotion_SelfPrecheck())
+                return;
+
+            if (Object.Present != ObjPresentState.Absent)
             {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
+                Log.WriteSystemLog(ModuleName, "Robot 手臂帳籍不為空，無法執行 TeachGet_Offset");
+                return;
             }
-            if (Index < 1 || Index > 9)
-            {
-                throw (new Exception(ModuleName + " TeachGetIndex 指定位置錯誤，無法執行動作"));
-            }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
+
+            if (!Check_RobotBeforeTransfer(RobotActionItem.Get, Stage, Index))
+                return;
 
             Thread Motion = new Thread(() =>
             {
@@ -1183,12 +1448,12 @@ namespace AML
                 {
                     case RobotStageType.Port1:
                     case RobotStageType.Port2:
-                        int GetPort = (int)Stage;
-                        string GetPose = GetSqlRobotPoseSV(Stage, Index);
-                        double[] BaseGetPose = GetPose.Split(',').Select(Double.Parse).ToArray();
-                        if (!Core.AOI.GetNewGraspPoseFromCartImage(GetPort, BaseGetPose, out NewPose))
+                        string Pose = GetSqlRobotPoseSV(Stage, Index);
+                        double[] BasePose = Pose.Split(',').Select(Double.Parse).ToArray();
+                        if (!Check_RobotAOIOffset(Stage, BasePose, ref NewPose))
                         {
-                            NewPose = GetSqlRobotPoseEC(Stage, Index).Split(',').Select(Double.Parse).ToArray();
+                            Log.WriteSystemLog(ModuleName, "Robot 獲取 TeachGet AOI Offset 值失敗");
+                            return;
                         }
                         break;
                 }
@@ -1197,258 +1462,262 @@ namespace AML
             });
             Motion.Start();
         }
-        public void CmdMapping_Offset(RobotStageType Stage, int Index)
-        {
-            if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
-            if (Index < 1 || Index > 9)
-            {
-                throw (new Exception(ModuleName + " TeachGetIndex 指定位置錯誤，無法執行動作"));
-            }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
+        #endregion
 
+        public bool CmdMappingAll(RobotStageType Stage, bool CompleteBackToHome = true)
+        {
+
+            if (!RobotMotion_SelfPrecheck(LastRobotInfo.Motion != RobotActionItem.Mapping))
+            {
+                Log.WriteSystemLog("Robot Motion Precheck Fail");
+                return false;
+            }
+
+            if (Present != ObjPresentState.Absent)
+            {
+                string alarm_description = ALID_Robot_HandIsNotEmpty + ",Robot Hand is not empty. Command Fail";
+                throw new Exception("Mapping時 Robot 手臂帳籍不為空," + alarm_description);
+            }
+
+            if (!Check_RobotBeforeTransfer(RobotActionItem.Mapping, Stage, 3))
+                return false;
+
+            MappingAllExcuting = true;
             Thread Motion = new Thread(() =>
             {
-                double[] NewPose = null;
-                switch (Stage)
+                for (int j = 3; j >= 1; j--)
                 {
-                    case RobotStageType.Port1:
-                    case RobotStageType.Port2:
-                        int GetPort = (int)Stage;
-                        string GetPose = GetSqlRobotPoseSV(Stage, Index);
-                        double[] BaseGetPose = GetPose.Split(',').Select(Double.Parse).ToArray();
-                        if (!Core.AOI.GetNewGraspPoseFromCartImage(GetPort, BaseGetPose, out NewPose))
+                    int i = 0;
+                    if (!CmdMapping(Stage, j))
+                        return;
+                    while (Busy)
+                    {
+                        if (i > 300)
                         {
-                            NewPose = GetSqlRobotPoseEC(Stage, Index).Split(',').Select(Double.Parse).ToArray();
+                            Log.WriteSystemLog(ModuleName, ModuleName + " Mapping All timeout: 30s");
+                            return;
                         }
-                        break;
+                        Thread.Sleep(100);
+                        i++;
+                    }
                 }
-                string strNewPose = (NewPose == null) ? string.Empty : string.Join(",", NewPose);
-                CmdMapping(Stage, Index, strNewPose);
+
+                if (CompleteBackToHome)
+                    CmdHome_Mapping(true);
+
+                int t = 0;
+                while (Busy)
+                {
+                    if (t > 200)
+                    {
+                        Log.WriteSystemLog(ModuleName, ModuleName + " After Mapping All, Home timeout: 20s");
+                        return;
+                    }
+                    Thread.Sleep(100);
+                    t++;
+                }
+                MappingAllExcuting = false;
             });
             Motion.Start();
+            return true;
         }
-
-        public void CmdTransfer(RobotStageType GetStage, int GetIndex, RobotStageType PutStage, int PutIndex, RobotTransType TransType, string NewGetPose = "", string NewPutPose = "")
+        public bool CmdTransfer(RobotStageType GetStage, int GetIndex, RobotStageType PutStage, int PutIndex, RobotTransType TransType = RobotTransType.Put_Home, string NewGetPose = "", string NewPutPose = "")
         {
-            //if (!Connect)
-            //{
-            //    Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-            //    throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            //}
-            if ((GetIndex < 1 || GetIndex > 9) || (PutIndex < 1 || PutIndex > 9))
+            if (!RobotMotion_SelfPrecheck(LastRobotInfo.Motion != RobotActionItem.Mapping))
+                return false;
+
+            if (LastRobotInfo.Motion == RobotActionItem.Mapping && GetStage != LastRobotInfo.Position)
             {
-                throw (new Exception(ModuleName + " GetIndex/PutIndex 指定位置錯誤，無法執行動作"));
+                string alarm_description = ALID_Robot_InitialPositionError + ",After Mapping , Robot initial position Fail. Command Fail";
+                throw new Exception("Transfer失敗 : Mapping後 Robot 動作起始位置非" + LastRobotInfo.Position.ToString() + "，無法執行Transfer," + alarm_description);
             }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
-            //if (GetStage == RobotStageType.Port1 || PutStage == RobotStageType.Port1)
-            //{
-            //    if (!Core.FoupCart.LPs[0].CartPlacement || !Core.FoupCart.LPs[0].CartStageUp || !Core.FoupCart.LPs[0].CartOpen)
-            //        throw new Exception("Station Port1 Cart Status is NOT able to execute robot transfer");
-            //}
-            //if (GetStage == RobotStageType.Port2 || PutStage == RobotStageType.Port2)
-            //{
-            //    if (!Core.FoupCart.LPs[1].CartPlacement || !Core.FoupCart.LPs[1].CartStageUp || !Core.FoupCart.LPs[1].CartOpen)
-            //        throw new Exception("Station Port2 Cart Status is NOT able to execute robot transfer");
-            //}
+
+            if (Present != ObjPresentState.Absent)
+            {
+                string alarm_description = ALID_Robot_HandIsNotEmpty + ",Robot Hand is not empty. Command Fail";
+                throw new Exception("Transfer失敗 : Robot 手臂帳籍不為空，無法執行 Transfer," + alarm_description);
+            }
+            if (ObjectType(GetStage, GetIndex) != ObjectType(PutStage, PutIndex))
+            {
+                string alarm_description = ALID_Robot_FoupToBoardStorage + ",Robot Hand is FOUP but destination is Board storage. Command Fail";
+                throw new Exception("Robot 動作 FOUP <-> Board 儲位，無法執行 Transfer," + alarm_description);
+            }
+            if ((GetStage == RobotStageType.Port1 || GetStage == RobotStageType.Port2) && (PutStage == RobotStageType.Port1 || PutStage == RobotStageType.Port2))
+            {
+                string alarm_description = ALID_Robot_CrossoverLP + ",Robot path crossover LP1 and LP2. Command Fail";
+                throw new Exception("Robot 動作 Port1 <-> Port2 儲位，無法執行 Transfer," + alarm_description);
+            }
+            if (GetStage == RobotStageType.Shelf && PutStage == RobotStageType.Shelf)
+            {
+                string alarm_description = ALID_Robot_ShelftoShelf + ",Robot cmd is shelf to shelf. Command Fail";
+                throw new Exception("Robot 動作 Shelf <-> Shelf 儲位，無法執行 Transfer," + alarm_description);
+            }
+
+            if (!Check_RobotBeforeTransfer(RobotActionItem.Get, GetStage, GetIndex))
+                return false;
+
+            if (!Check_RobotBeforeTransfer(RobotActionItem.Transfer_PutCheck, PutStage, PutIndex)) //不用檢查 Robot 手上在籍
+                return false;
+
+
+            if (NewGetPose != "")
+            {
+                //檢察NewPose合理性
+            }
+
+            if (NewPutPose != "")
+            {
+                //檢察NewPose合理性
+            }
+
             Busy = true;
-            /////////////////////////////////////////////////////////////////// 2022/0320 JAY For cycle test
-            bool GetFlag = true;
-            bool PutFlag = true;
-            if (!(NewGetPose == string.Empty))
-            {
-                try
-                {
-                    string SqlGetPoseString = GetSqlRobotPoseSV(GetStage, GetIndex);
-                    float SqlGetPoseFloatX = float.Parse(SqlGetPoseString.Split(',')[0]);
-                    float SqlGetPoseFloatY = float.Parse(SqlGetPoseString.Split(',')[1]);
-                    float SqlGetPoseFloatRZ = float.Parse(SqlGetPoseString.Split(',')[5]);
-                    float NewGetPoseX = float.Parse(NewGetPose.Split(',')[0]);
-                    float NewGetPoseY = float.Parse(NewGetPose.Split(',')[1]);
-                    float NewGetPoseRZ = float.Parse(NewGetPose.Split(',')[5]);
-                    if (Math.Abs(SqlGetPoseFloatX - NewGetPoseX) < 2.0 && Math.Abs(SqlGetPoseFloatY - NewGetPoseY) < 2.0)
-                    {
-                        if (Math.Abs(SqlGetPoseFloatRZ - NewGetPoseRZ) < 1.0)
-                            GetFlag = false;
-                    }
-                }
-                catch (Exception ex) { Log.WriteSystemLog(ModuleName, "Get String to Float Fail : " + ex.ToString()); }
-
-            }
-            if (!(NewPutPose == string.Empty))
-            {
-                try
-                {
-                    string SqlPutPose = GetSqlRobotPoseSV(PutStage, PutIndex);
-                    float SqlPutPoseFloatX = float.Parse(SqlPutPose.Split(',')[0]);
-                    float SqlPutPoseFloatY = float.Parse(SqlPutPose.Split(',')[1]);
-                    float SqlPutPoseFloatRZ = float.Parse(SqlPutPose.Split(',')[5]);
-                    float NewPutPoseX = float.Parse(NewPutPose.Split(',')[0]);
-                    float NewPutPoseY = float.Parse(NewPutPose.Split(',')[1]);
-                    float NewPutPoseRZ = float.Parse(NewPutPose.Split(',')[5]);
-                    if (Math.Abs(SqlPutPoseFloatX - NewPutPoseX) < 2.0 && Math.Abs(SqlPutPoseFloatY - NewPutPoseY) < 2.0)
-                    {
-                        if (Math.Abs(SqlPutPoseFloatRZ - NewPutPoseRZ) < 1.0)
-                            PutFlag = false;
-                    }
-                }
-                catch (Exception ex) { Log.WriteSystemLog(ModuleName, "Put String to Float Fail : " + ex.ToString()); }
-            }
-            if (GetFlag || PutFlag)
-                Log.WriteSystemLog(ModuleName, "Robot" + ((!GetFlag) ? "Get" : "Put") + "Offset Error, SPEC XY:2mm, RZ:1.0(degree)");
-
-            if (CyclePicture.ToUpper() == "False")
-            {
-                GetFlag = true;
-                PutFlag = true;
-            }
-            /////////////////////////////////////////////////////////////////// 2022/0320 JAY For cycle test
-            string GetPose = ((NewGetPose == string.Empty) || GetFlag) ? GetSqlRobotPoseSV(GetStage, GetIndex) : NewGetPose;
-            string PutPose = ((NewPutPose == string.Empty) || PutFlag) ? GetSqlRobotPoseSV(PutStage, PutIndex) : NewPutPose;
+            string GetPose = (NewGetPose == string.Empty) ? GetSqlRobotPoseSV(GetStage, GetIndex) : NewGetPose;
+            string PutPose = (NewPutPose == string.Empty) ? GetSqlRobotPoseSV(PutStage, PutIndex) : NewPutPose;
             string GetRobotCmd = GetStage.ToString() + "," + GetIndex.ToString() + ",(" + GetPose + ")";
             string PutRobotCmd = PutStage.ToString() + "," + PutIndex.ToString() + ",(" + PutPose + ")";
             SendMotionQueue.EnQueue("Cmd," + RobotActionItem.Transfer.ToString() + "," + GetRobotCmd + "," + PutRobotCmd + "," + TransType.ToString() + ",");
             Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.Transfer.ToString() + " 動作 (" + GetStage.ToString() + "," + GetIndex + " to " + PutStage.ToString() + "," + PutIndex + ")");
+            return true;
         }
-        public void CmdGet(RobotStageType Stage, int Index, string NewPose = "")
+        public bool CmdGet(RobotStageType Stage, int Index, string NewPose = "")
         {
-            if (!Connect)
+            if (!RobotMotion_SelfPrecheck())
+                return false;
+
+            if (Present != ObjPresentState.Absent)
             {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
+                string alarm_description = ALID_Robot_HandIsNotEmpty + ",Robot Hand is not empty. Command Fail";
+                throw new Exception("Transfer失敗 : Robot 手臂帳籍不為空，無法執行 Get," + alarm_description);
             }
-            if (Index < 1 || Index > 9)
+
+            if (!Check_RobotBeforeTransfer(RobotActionItem.Get, Stage, Index))
+                return false;
+
+            if (NewPose != "")
             {
-                throw (new Exception(ModuleName + " GetIndex 指定位置錯誤，無法執行動作"));
+                //檢察NewPose合理性
             }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
-            if (Stage == RobotStageType.Port1 || Stage == RobotStageType.Port2)
-            {
-                int port = (Stage == RobotStageType.Port1) ? 1 : 2;
-                //if (!Core.FoupCart.LPs[port - 1].CartPlacement || !Core.FoupCart.LPs[port - 1].CartStageUp || !Core.FoupCart.LPs[port - 1].CartOpen)
-                //    throw new Exception("Station Port" + port + " Cart Status is NOT able to execute robot get");
-            }
+
             Busy = true;
             string RobotPose = (NewPose == string.Empty) ? GetSqlRobotPoseSV(Stage, Index) : NewPose;
             string RobotCmd = Stage.ToString() + "," + Index.ToString() + ",(" + RobotPose + ")";
             SendMotionQueue.EnQueue("Cmd," + RobotActionItem.Get.ToString() + "," + RobotCmd + ",");
             Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.Get.ToString() + " 動作");
-
+            return true;
         }
-        public void CmdPut(RobotStageType Stage, int Index, string NewPose = "")
+        public bool CmdPut(RobotStageType Stage, int Index, string NewPose = "")
         {
-            if (!Connect)
+            if (!RobotMotion_SelfPrecheck())
+                return false;
+
+            if (Present == ObjPresentState.Absent || Present == ObjPresentState.Unknown)
             {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
+                string alarm_description = ALID_Robot_HandIsEmptyOrUnknown + ",Robot Hand is empty or Unknown. Command Fail";
+                throw new Exception("Robot 手臂帳籍為空 or 未知，無法執行 Put," + alarm_description);
             }
-            if (Index < 1 || Index > 9)
+
+            if (!Check_RobotBeforeTransfer(RobotActionItem.Put, Stage, Index))
+                return false;
+
+            if (NewPose != "")
             {
-                throw (new Exception(ModuleName + " PutIndex 指定位置錯誤，無法執行動作"));
+                //檢察NewPose合理性
             }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
-            if (Stage == RobotStageType.Port1 || Stage == RobotStageType.Port2)
-            {
-                int port = (Stage == RobotStageType.Port1) ? 1 : 2;
-                //if (!Core.FoupCart.LPs[port - 1].CartPlacement || !Core.FoupCart.LPs[port - 1].CartStageUp || !Core.FoupCart.LPs[port - 1].CartOpen)
-                //    throw new Exception("Station Port" + port + " Cart Status is NOT able to execute robot put");
-            }
+
             Busy = true;
             string RobotPose = (NewPose == string.Empty) ? GetSqlRobotPoseSV(Stage, Index) : NewPose;
             string RobotCmd = Stage.ToString() + "," + Index.ToString() + ",(" + RobotPose + ")";
             SendMotionQueue.EnQueue("Cmd," + RobotActionItem.Put.ToString() + "," + RobotCmd + ",");
             Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.Put.ToString() + " 動作");
+            return false;
         }
         public void CmdTeachGet(RobotStageType Stage, int Index, string NewPose = "")
         {
-            if (!Connect)
+            if (!RobotMotion_SelfPrecheck())
+                return;
+
+            if (Present != ObjPresentState.Absent)
             {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
+                Log.WriteSystemLog(ModuleName, "Robot 手臂帳籍不為空，無法執行 TeachGet");
+                return;
             }
-            if (Index < 1 || Index > 9)
+
+            if (!Check_RobotBeforeTransfer(RobotActionItem.Get, Stage, Index))
+                return;
+
+            if (NewPose != "")
             {
-                throw (new Exception(ModuleName + " TeachGetIndex 指定位置錯誤，無法執行動作"));
+                //檢察NewPose合理性
             }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
-            if (Stage == RobotStageType.Port1 || Stage == RobotStageType.Port2)
-            {
-                int port = (Stage == RobotStageType.Port1) ? 1 : 2;
-                if (!Core.FoupCart.LPs[port - 1].CartPlacement || !Core.FoupCart.LPs[port - 1].CartStageUp || !Core.FoupCart.LPs[port - 1].CartOpen)
-                    throw new Exception("Station Port" + port + " Cart Status is NOT able to execute robot get");
-            }
+
             Busy = true;
             string RobotPose = (NewPose == string.Empty) ? GetSqlRobotPoseSV(Stage, Index) : NewPose;
             string RobotCmd = Stage.ToString() + "," + Index.ToString() + ",(" + RobotPose + ")";
             SendMotionQueue.EnQueue("Cmd," + RobotActionItem.TeachGet.ToString() + "," + RobotCmd + ",");
             Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.TeachGet.ToString() + " 動作");
         }
-        public void CmdHome(bool AutoRun)
+        public bool CmdMapping(RobotStageType Stage, int Index, string NewPose = "")//Robot單一儲位Mapping
         {
-            if (!Connect)
+            if (!RobotMotion_SelfPrecheck(LastRobotInfo.Motion != RobotActionItem.Mapping, true, false))
+                return false;
+
+            if (Present != ObjPresentState.Absent)
             {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
+                Log.WriteSystemLog(ModuleName, "Robot 手臂帳籍不為空，無法執行 Mapping");
+                return false;
             }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
+
+            if (!Check_RobotBeforeTransfer(RobotActionItem.Mapping, Stage, Index))
+                return false;
+
+            if (NewPose != "")
+            {
+                //檢察NewPose合理性
+            }
+
             Busy = true;
-            SendMotionQueue.EnQueue("Cmd," + RobotActionItem.Home.ToString() + "," + (AutoRun ? "Fast" : "Slow") + ",");
-            Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.Home.ToString() + " 動作");
-        }
-        public void CmdMapping(RobotStageType Stage, int Index, string NewPose = "")
-        {
-            if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
-            if (Index < 1 || Index > 9)
-            {
-                throw (new Exception(ModuleName + " TeachGetIndex 指定位置錯誤，無法執行動作"));
-            }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
-            Busy = true;
-            string RobotPose = (NewPose == string.Empty) ? GetSqlRobotPoseSV(Stage, Index) : NewPose;
             string ConvertMapPose = (Index % 3 == 0) ? "3" : (Index % 3).ToString();
+            string RobotPose = (NewPose == string.Empty) ? GetSqlRobotPoseSV(Stage, Convert.ToInt16(ConvertMapPose)) : NewPose;
             string RobotCmd = Stage.ToString() + "," + ConvertMapPose + ",(" + RobotPose + ")";
             SendMotionQueue.EnQueue("Cmd," + RobotActionItem.Mapping.ToString() + "," + RobotCmd + ",");
             Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.Mapping.ToString() + " 動作");
+            return true;
+        }
+
+        public bool CmdHome(bool FastMotion)
+        {
+            if (!RobotMotion_SelfPrecheck(false))
+                return false;
+
+            if (!Check_RobotBeforeTransfer(RobotActionItem.Home, RobotStageType.Robot, 0))
+                return false;
+
+            Busy = true;
+            SendMotionQueue.EnQueue("Cmd," + RobotActionItem.Home.ToString() + "," + (FastMotion ? "Fast" : "Slow") + ",");//最後一個逗號是否可移除
+            Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.Home.ToString() + " 動作");
+            return true;
+        }
+        public bool CmdHome_Mapping(bool FastMotion)    // mapping 完回Home
+        {
+            if (!RobotMotion_SelfPrecheck(false, true, false))
+                return false;
+
+            if (!Check_RobotBeforeTransfer(RobotActionItem.Home, RobotStageType.Robot, 0))
+                return false;
+
+            Busy = true;
+            SendMotionQueue.EnQueue("Cmd," + RobotActionItem.Home.ToString() + "," + (FastMotion ? "Fast" : "Slow") + ",");//最後一個逗號是否可移除
+            Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.Home.ToString() + " 動作");
+            return true;
         }
         public void CmdCartesianJog(RobotJogType JogType, RobotMotionType MovType, string movPose)
         {
-            if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
+            if (!RobotMotion_SelfPrecheck(false))
+                return;
+
+            if (!CheckJogValueResonable(movPose))
+                return;
+
             Busy = true;
             string RobotCmd = JogType.ToString() + "," + MovType.ToString() + ",(" + movPose + ")";
             SendMotionQueue.EnQueue("Cmd," + RobotActionItem.Jog.ToString() + "," + RobotCmd + ",");
@@ -1456,132 +1725,97 @@ namespace AML
         }
         public void CmdJointJog(RobotJogType JogType, double Theta)
         {
-            if (!Connect)
+            if (!RobotMotion_SelfPrecheck(false))
+                return;
+
+            if (Theta > 3 || Theta < -3)
             {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
+                Log.WriteSystemLog(ModuleName, "Robot Jog Joint6 選轉角度過大(+-3)，無法接受指令");
+                return;
             }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
+
             Busy = true;
-            string RobotPose = "0,0,0,0,0,0";
+            string RobotPose = "0,0,0,0,0,0";//需固定填死參數
             string RobotCmd = JogType.ToString() + "," + Theta.ToString() + ",(" + RobotPose + ")";
             SendMotionQueue.EnQueue("Cmd," + RobotActionItem.Jog.ToString() + "," + RobotCmd + ",");
             Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.Jog.ToString() + " 動作");
         }
-        public void CmdClamp(bool OnOff)
+
+        public void CmdClamp(bool OnOff)//Teach 會使用
         {
-            if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
+            if (!RobotMotion_SelfPrecheck(false, false, true, false))
+                return;
+
+            //還需要卡啥?
+
             Busy = true;
             SendMotionQueue.EnQueue("Cmd," + RobotActionItem.Clamp.ToString() + "," + (OnOff ? "Close" : "Open") + ",");
             Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.Clamp.ToString() + " " + (OnOff ? "Close" : "Open") + "動作");
         }
-        public void CmdClampLock(bool OnOff)
+        public void CmdGripperLock(bool OnOff)
         {
-            if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
+            if (!RobotMotion_SelfPrecheck(false, false, true, false))
+                return;
+
+            //還需要卡啥?
+
             Busy = true;
             SendMotionQueue.EnQueue("Cmd," + RobotActionItem.Clamp.ToString() + "," + (OnOff ? "Lock" : "Unlock") + ",");
             Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.Clamp.ToString() + " " + (OnOff ? "Lock" : "Unlock") + "動作");
         }
-        public void CmdServo(bool OnOff)
+
+        public void CmdRunMotion()
         {
-            if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
-            Busy = true;
-            SendMotionQueue.EnQueue("Cmd," + RobotActionItem.Servo.ToString() + "," + (OnOff ? "On" : "Off") + ",");
-            Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.Servo.ToString() + " " + (OnOff ? "On" : "Off") + "動作");
+            if (!RobotMotion_SelfPrecheck(false, false, true, false))
+                return;
+
+            SendMotionQueue.EnQueue("Cmd," + RobotActionItem.RunMotion.ToString() + ",");
+            Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.RunMotion.ToString() + " 動作");
         }
         public void CmdStopMotion()
         {
-            if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
-            //Busy = true;
+            if (!RobotMotion_SelfPrecheck(false))
+                return;
+
             SendMotionQueue.EnQueue("Cmd," + RobotActionItem.StopMotion.ToString() + ",");
             Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.StopMotion.ToString() + " 動作");
-        }
-        public void CmdRunMotion()
-        {
-            if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
-            if (RunMotionFlag)
-            {
-                Log.WriteSystemLog(ModuleName, "Robot " + RobotActionItem.RunMotion.ToString() + " 狀態中");
-                return;
-            }
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
-            //Busy = true;
-            SendMotionQueue.EnQueue("Cmd," + RobotActionItem.RunMotion.ToString() + ",");
-            Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.RunMotion.ToString() + " 動作");
         }
         public void CmdResetError()
         {
             if (!Connect)
             {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
+                Log.WriteSystemLog("Core", "Robot未連線，無法 Reset Error");
+                return;
             }
+
+            //需卡關 robot busy?b
+
             SendMotionQueue.EnQueue("Cmd," + RobotActionItem.ResetError.ToString() + ",");
             Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.ResetError.ToString() + " 動作");
         }
+
         public void CmdCalibCamera(AoiUnitLocate CamName, int PoseNo)
         {
-            if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
             if (PoseNo < 1 || PoseNo > 14)
             {
                 throw (new Exception(ModuleName + " CalibCamera PoseNo 輸入錯誤，無法執行動作"));
             }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (!Core.FoupCart.TeachingMode)
-                throw new Exception(Core.FoupCart.ModuleName + " is NOT CameraTeachingMode，無法執行Robot CalibCamera動作");
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
-            if (CamName.ToString().Contains("Port"))
-            {
-                int port = (CamName.ToString().Contains("Port1")) ? 1 : 2;
-                if (Core.FoupCart.LPs[port - 1].CartPresent || Core.FoupCart.LPs[port - 1].CartPlacement)
-                    throw new Exception("Station Port" + port + " Cart Status is NOT able to execute robot CalibCamera");
-            }
-            Busy = true;
             RobotStageType CamStage = (CamName.ToString().Contains("Port1") ? RobotStageType.Port1 : RobotStageType.Port2);
+
+            if (!RobotMotion_SelfPrecheck(LastRobotInfo.Motion != RobotActionItem.CalibCamera))
+                return;
+            else
+            {
+                if (CamStage != LastRobotInfo.Position)
+                {
+                    Log.WriteSystemLog(ModuleName, "Mapping後 Robot 動作起始位置非" + LastRobotInfo.Position.ToString() + "，無法執行CalibCamera");
+                    return;
+                }
+            }
+            if (!Check_RobotBeforeTransfer(RobotActionItem.CalibCamera, CamStage, 0))
+                return;
+
+            Busy = true;
             int CamIndex = (CamName.ToString().Contains("STK")) ? 100 : 200;
             string RobotPose = GetSqlRobotPoseSV(CamStage, CamIndex);
             string RobotCmd = CamName.ToString() + "," + PoseNo.ToString() + ",(" + RobotPose + ")";
@@ -1590,85 +1824,41 @@ namespace AML
         }
         public void CmdCalibCameraEnd(AoiUnitLocate CamName)
         {
-            if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (!Core.FoupCart.TeachingMode)
-                throw new Exception(Core.FoupCart.ModuleName + " is NOT CameraTeachingMode，無法執行Robot CalibCamera動作");
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
-            if (CamName.ToString().Contains("Port"))
-            {
-                int port = (CamName.ToString().Contains("Port1")) ? 1 : 2;
-                if (Core.FoupCart.LPs[port - 1].CartPresent || Core.FoupCart.LPs[port - 1].CartPlacement)
-                    throw new Exception("Station Port" + port + " Cart Status is NOT able to execute robot CalibCamera");
-            }
-            Busy = true;
+            if (!RobotMotion_SelfPrecheck(false))
+                return;
             RobotStageType CamStage = (CamName.ToString().Contains("Port1") ? RobotStageType.Port1 : RobotStageType.Port2);
+            if (!Check_RobotBeforeTransfer(RobotActionItem.CameraEnd, CamStage, 0))
+                return;
+
+            Busy = true;
             int CamIndex = (CamName.ToString().Contains("STK")) ? 100 : 200;
             string RobotPose = GetSqlRobotPoseSV(CamStage, CamIndex);
             string RobotCmd = CamName.ToString() + ",end,(" + RobotPose + ")";
-            SendMotionQueue.EnQueue("Cmd," + RobotActionItem.CalibCamera.ToString() + "," + RobotCmd + ",");
-            Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.CalibCamera.ToString() + " 動作");
+            SendMotionQueue.EnQueue("Cmd," + RobotActionItem.CameraEnd.ToString() + "," + RobotCmd + ",");//確認是否 camera end 
+            Log.WriteSystemLog(ModuleName, "正在執行 Robot " + RobotActionItem.CameraEnd.ToString() + " 動作");
         }
-        public void CmdCartSafe(int Port)
+        public void CmdDeveloper(RobotDevelopType CmdType, string Var)   //討論怎麼卡
         {
-            if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
-            Busy = true;
-            string RobotPose = "0,0,0,0,0,0";
-            RobotDevelopType CmdType = (Port == 1) ? RobotDevelopType.Cart1Safe : RobotDevelopType.Cart2Safe;
-            RobotMotionType MovType = (Home) ? RobotMotionType.P2P : RobotMotionType.Line;
-            string RobotCmd = ((MovType == RobotMotionType.Line) ? "line" : "p2p") + "," + CmdType.ToString() + ",(" + RobotPose + ")";
-            SendMotionQueue.EnQueue("Cmd," + RobotActionItem.Developer.ToString() + "," + RobotCmd);
-            Log.WriteSystemLog(ModuleName, "正在執行 Robot " + CmdType.ToString() + " 動作");
-        }
-        public void CmdDeveloper(RobotDevelopType CmdType, string Var)
-        {
-            if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
-            if (!RunMotionFlag)
-                throw (new Exception(ModuleName + " Robot為StopMotion狀態中，無法執行動作"));
-            if (Busy || Lock)
-                throw (new Exception(ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作"));
+            if (!RobotMotion_SelfPrecheck(false))
+                return;
+
+            //討論怎麼卡
+
             Busy = true;
             string RobotPose = "0,0,0,0,0,0";
             string RobotCmd = Var.ToString() + ",(" + RobotPose + ")";
             SendMotionQueue.EnQueue("Cmd," + RobotActionItem.Developer.ToString() + "," + CmdType.ToString() + "," + RobotCmd);
             Log.WriteSystemLog(ModuleName, "正在執行 Robot " + CmdType.ToString() + " 動作");
         }
-        public void CmdUserDefined(string CmdStr)
+
+        public void CmdUserDefined(string CmdStr)//人豪輸入密碼使用 only  之後需要拿掉
         {
-            if (!Connect)
-            {
-                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
-                throw (new Exception(ModuleName + " is Disconnect 無法接受指令"));
-            }
+            if (!RobotMotion_SelfPrecheck(false))
+                return;
             Busy = true;
             SendMotionQueue.EnQueue(CmdStr + ",");
             Log.WriteSystemLog(ModuleName, "正在執行 Robot " + CmdStr + " 動作");
         }
-        public void CmdMappingRetry(RobotStageType Stage, int Index, string ExceptionResult)
-        {
-            MappingRetryFlag = true;
-            mapping_result = ExceptionResult;
-            CmdMapping(Stage, Index);
-        }
-
         //=====Setting Job=====
         public void BusyFlash(bool Flash)
         {
@@ -1677,13 +1867,6 @@ namespace AML
             else
                 BusyLabel.BackColor = Flash ? Color.Yellow : Color.WhiteSmoke;
         }
-        public void LockFlash(bool Flash)
-        {
-            if (InvokeRequired)
-                this.Invoke(new MethodInvoker(delegate() { LockLabel.BackColor = Flash ? Color.LightPink : Color.WhiteSmoke; }));
-            else
-                LockLabel.BackColor = Flash ? Color.LightPink : Color.WhiteSmoke;
-        }
 
         //===== Send Alarm =====
         private void SendAlarm(string Code, string Description)
@@ -1691,69 +1874,108 @@ namespace AML
             if (Alarm != null)
                 Alarm(Code, Description);
         }
-        private void SendRobotAction(RobotActionItem action, string info)
-        {
-            if (RobotAction != null)
-                RobotAction(action, info);
-        }
-
-        public void TroubleShootingBtn(bool visible)
-        {
-            TsRobotBtn.Visible = visible;
-        }
-        public void TroubleShootingPannel()
-        {
-            TsRobot.Hide();
-        }
-        private void TsRobotBtn_Click(object sender, EventArgs e)
-        {
-            if (!TsRobot.Visible)
-            {
-                TsRobot.Location = new System.Drawing.Point(500, 300);
-                TsRobot.Show();
-            }
-            else
-                TsRobot.Hide();
-        }
+        //public void TroubleShootingBtn(bool visible)
+        //{
+        //    //TsRobotBtn.Visible = visible;
+        //}
+        //public void TroubleShootingPannel()
+        //{
+        //    //TsRobot.Hide();
+        //}
+        //private void TsRobotBtn_Click(object sender, EventArgs e)
+        //{
+        //    if (!TsRobot.Visible)
+        //    {
+        //        TsRobot.Location = new System.Drawing.Point(500, 300);
+        //        TsRobot.Show();
+        //    }
+        //    else
+        //        TsRobot.Hide();
+        //}
 
         //=====  Function  =====
-        private void MappingRetry(string stage, int Index)
+
+
+        public bool Check_RobotBeforeTransfer(RobotActionItem Action, RobotStageType Stage, int PositionNumber, string Infomation = "")
+        {
+            if (RobotBeforeAction == null)
+            {
+                Log.WriteSystemLog(ModuleName, "沒註冊 Check_RobotBeforeTransfer 不能用 Robot 唷");
+                return false;
+            }
+
+            return RobotBeforeAction(Action, Stage, PositionNumber, Infomation);
+        }
+        public bool Check_RobotAfterTransfer(RobotActionItem Action, RobotStageType Stage, int PositionNumber, string Infomation = "")
+        {
+            if (RobotAfterAction == null)
+            {
+                Log.WriteSystemLog(ModuleName, "沒註冊 Check_RobotAfterTransfer 不能用 Robot 唷");
+                return false;
+            }
+
+            return RobotAfterAction(Action, Stage, PositionNumber, Infomation);
+        }
+        public bool Check_RobotAOIOffset(RobotStageType Stage, double[] BasePose, ref double[] NewPos)
+        {
+            if (RobotNeedAOIOffset == null)
+            {
+                Log.WriteSystemLog(ModuleName, "沒註冊 RobotStokerTransferAction 不能用 Robot 唷");
+                return false;
+            }
+            return RobotNeedAOIOffset(Stage, BasePose, ref NewPos);
+        }
+        private bool CheckJogValueResonable(string movPose)
         {
             try
             {
-                RobotStageType port = RobotStageType.Port1;
-                Enum.TryParse<RobotStageType>(stage, out port);
-
-                bool[] stageIdx = new bool[] { false, false, false }; //上、中、下
-                int mapping_times = 0;
-                int retry = 5;
-
-                while (mapping_times <= retry)
+                string[] tocken = movPose.Split(',');
+                if (tocken.Length != 6)
                 {
-                    mapping_times++;
-                    RobotMappingState mapping_state = QryCartStatus(port);
-                    string[] mapping_array = mapping_result.Split(',');
-                    bool top_true = (mapping_state == RobotMappingState.Upper || mapping_state == RobotMappingState.Unknown);
-                    bool top_false = (((mapping_state == RobotMappingState.Empty || mapping_state == RobotMappingState.Layer)) || mapping_state == RobotMappingState.Lower);
-                    bool middle_true = (((mapping_state == RobotMappingState.Layer || mapping_state == RobotMappingState.Upper)) || mapping_state == RobotMappingState.Unknown);
-                    bool middle_false = (mapping_state == RobotMappingState.Lower || mapping_state == RobotMappingState.Empty);
-                    bool down_false = mapping_state == RobotMappingState.Empty;
-                    bool down_true = !down_false;
-                    stageIdx[0] = (mapping_array[0] == "0") ? top_false : top_true;
-                    stageIdx[1] = (mapping_array[1] == "0") ? middle_false : middle_true;
-                    stageIdx[2] = (mapping_array[2] == "0") ? down_false : down_true;
-                    if (!stageIdx.Contains(false))
-                    {
-                        Log.WriteSystemLog(ModuleName, "Mapping Retry 第" + mapping_times + "次 Success");
-                        return;
-                    }
-                    Log.WriteSystemLog(ModuleName, "Mapping Retry 第" + mapping_times + "次 Fail");
+                    Log.WriteSystemLog(ModuleName, "Jog 參數數量異常 (需六個參數)");
+                    return false;
                 }
+                for (int i = 0; i < tocken.Length; i++)
+                {
+                    if (i < 3)
+                    {
+                        if (Math.Abs(int.Parse(tocken[i])) > 30)
+                        {
+                            Log.WriteSystemLog(ModuleName, "Jog 第" + (i + 1).ToString() + "個參數超過 30 (mm)");
+                            return false;
+                        }
+
+                    }
+                    if (i >= 3)
+                    {
+                        if (Math.Abs(int.Parse(tocken[i])) > 3)
+                        {
+                            Log.WriteSystemLog(ModuleName, "Jog 第" + (i + 1).ToString() + "個參數超過 3 (degree)");
+                            return false;
+                        }
+
+                    }
+
+                }
+                return true;
             }
-            catch (Exception ex)
+            catch
             {
-                Log.WriteSystemLog(ModuleName, "Retry Fail: " + ex.Message);
+                Log.WriteSystemLog(ModuleName, "Jog 參數數量異常");
+                return false;
             }
+
         }
+
+        private void AlarmLabel_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void RobotControl_Load(object sender, EventArgs e)
+        {
+
+        }
+
     }
 }

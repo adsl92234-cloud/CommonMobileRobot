@@ -1,0 +1,18 @@
+2026/11/29 19:20:30:438 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT
+2026/11/29 19:20:30:450 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT
+2026/11/29 19:20:54:737 [Mobile_Robot]:Alarm 5000005: MR MQTT disconnect
+2026/11/29 19:22:10:102 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT
+2026/11/29 19:22:10:110 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT
+2026/11/29 19:24:07:263 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT
+2026/11/29 19:24:07:273 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT
+2026/11/29 19:26:06:335 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT
+2026/11/29 19:26:06:342 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT
+2026/11/29 19:27:03:191 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT
+2026/11/29 19:27:03:198 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT
+2026/11/29 19:27:50:086 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT
+2026/11/29 19:27:50:093 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT
+2026/11/29 19:28:26:700 [Mobile_Robot]:Alarm 5000001: MR Dock fail
+2026/11/29 19:29:20:785 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT
+2026/11/29 19:29:20:793 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT
+2026/11/29 19:31:15:659 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT
+2026/11/29 19:31:15:669 [Mobile_Robot]:Alarm 80000910: E84 RS232 set fail: Adam disconnected, cannot SELECT

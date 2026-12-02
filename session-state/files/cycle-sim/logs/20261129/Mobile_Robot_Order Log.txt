@@ -1,0 +1,3265 @@
+2026/11/29 19:22:09:644 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 1,
+  "timestamp": "2026-11-29T11:22:09.636Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192209636",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192209633-1",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "3.19"
+            },
+            {
+              "key": "target_y",
+              "value": "4.1"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-179.908747671079"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 6.92,
+        "y": 4.1,
+        "theta": 0.0,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:22:11:095 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 2,
+  "timestamp": "2026-11-29T11:22:11.095Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192211095",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192211095-2",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "4.096"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192211095-3",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "1.162"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192211095-4",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "1.26"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-88.2355004501468"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192211095-5",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "3.68"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.3814160404084"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 6.92,
+        "y": 4.1,
+        "theta": 0.0,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:22:12:695 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 3,
+  "timestamp": "2026-11-29T11:22:12Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192212693",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "START",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 6.92,
+        "y": 4.1,
+        "theta": 0.0,
+        "mapId": "Building_B"
+      }
+    },
+    {
+      "nodeId": "WP_1",
+      "sequenceId": 2,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 6.135,
+        "y": 3.136,
+        "theta": -2.473,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 0.05
+      }
+    },
+    {
+      "nodeId": "1002",
+      "sequenceId": 4,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-dock-20261129192212695-6",
+          "actionType": "dock_robot",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "use_dock_id",
+              "value": "true"
+            },
+            {
+              "key": "dock_id",
+              "value": "dock_3"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 4.26,
+        "y": 1.65,
+        "theta": -2.473,
+        "mapId": "Building_B"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "Edge_START_WP_1",
+      "sequenceId": 1,
+      "released": true,
+      "startNodeId": "START",
+      "endNodeId": "WP_1",
+      "actions": []
+    },
+    {
+      "edgeId": "Edge_WP_1_1002",
+      "sequenceId": 3,
+      "released": true,
+      "startNodeId": "WP_1",
+      "endNodeId": "1002",
+      "actions": []
+    }
+  ]
+}
+2026/11/29 19:24:06:788 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 1,
+  "timestamp": "2026-11-29T11:24:06.779Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192406779",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192406777-1",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "3.19"
+            },
+            {
+              "key": "target_y",
+              "value": "4.1"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-179.908747671079"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 6.92,
+        "y": 4.1,
+        "theta": 0.0,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:24:13:282 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 2,
+  "timestamp": "2026-11-29T11:24:13.282Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192413282",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192413282-2",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "6.92"
+            },
+            {
+              "key": "target_y",
+              "value": "4.1"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-179.908747671079"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192413282-3",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "4.096"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192413282-4",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "1.162"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192413282-5",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "1.26"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-88.2355004501468"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192413282-6",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "3.68"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.3814160404084"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 3.22,
+        "y": 4.116,
+        "theta": 3.139,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:24:32:388 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 3,
+  "timestamp": "2026-11-29T11:24:32.388Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192432388",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192432388-7",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "1.26"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-88.2355004501468"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192432388-8",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "1.162"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 9.5,
+        "y": 3.645,
+        "theta": -1.56,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:24:38:874 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 4,
+  "timestamp": "2026-11-29T11:24:38Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192438872",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "START",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 7.981,
+        "y": 1.165,
+        "theta": -1.57,
+        "mapId": "Building_B"
+      }
+    },
+    {
+      "nodeId": "1002",
+      "sequenceId": 2,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-dock-20261129192438872-9",
+          "actionType": "dock_robot",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "use_dock_id",
+              "value": "true"
+            },
+            {
+              "key": "dock_id",
+              "value": "dock_3"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 4.26,
+        "y": 1.65,
+        "theta": 3.012,
+        "mapId": "Building_B"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "Edge_START_1002",
+      "sequenceId": 1,
+      "released": true,
+      "startNodeId": "START",
+      "endNodeId": "1002",
+      "actions": []
+    }
+  ]
+}
+2026/11/29 19:24:54:087 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 6,
+  "timestamp": "2026-11-29T11:24:54Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192454087",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "START",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 4.288,
+        "y": 1.637,
+        "theta": 3.016,
+        "mapId": "Building_B"
+      }
+    },
+    {
+      "nodeId": "WP_1",
+      "sequenceId": 2,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 6.165,
+        "y": 3.166,
+        "theta": 0.892,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 0.05
+      }
+    },
+    {
+      "nodeId": "1003",
+      "sequenceId": 4,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 6.92,
+        "y": 4.1,
+        "theta": 0.892,
+        "mapId": "Building_B"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "Edge_START_WP_1",
+      "sequenceId": 1,
+      "released": true,
+      "startNodeId": "START",
+      "endNodeId": "WP_1",
+      "actions": []
+    },
+    {
+      "edgeId": "Edge_WP_1_1003",
+      "sequenceId": 3,
+      "released": true,
+      "startNodeId": "WP_1",
+      "endNodeId": "1003",
+      "actions": []
+    }
+  ]
+}
+2026/11/29 19:26:05:918 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 1,
+  "timestamp": "2026-11-29T11:26:05.909Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192605909",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192605907-1",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "3.19"
+            },
+            {
+              "key": "target_y",
+              "value": "4.1"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-179.908747671079"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 6.92,
+        "y": 4.1,
+        "theta": 0.0,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:26:12:383 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 2,
+  "timestamp": "2026-11-29T11:26:12.383Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192612383",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192612383-2",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "6.92"
+            },
+            {
+              "key": "target_y",
+              "value": "4.1"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-179.908747671079"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192612383-3",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "4.096"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192612383-4",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "1.162"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192612383-5",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "1.26"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-88.2355004501468"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192612383-6",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "3.68"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.3814160404084"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 3.221,
+        "y": 4.117,
+        "theta": 3.138,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:26:31:730 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 3,
+  "timestamp": "2026-11-29T11:26:31.729Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192631729",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192631729-7",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "1.26"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-88.2355004501468"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192631729-8",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "1.162"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 9.5,
+        "y": 3.657,
+        "theta": -1.56,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:26:38:214 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 4,
+  "timestamp": "2026-11-29T11:26:38Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192638212",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "START",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 7.978,
+        "y": 1.166,
+        "theta": -1.57,
+        "mapId": "Building_B"
+      }
+    },
+    {
+      "nodeId": "1002",
+      "sequenceId": 2,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-dock-20261129192638213-9",
+          "actionType": "dock_robot",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "use_dock_id",
+              "value": "true"
+            },
+            {
+              "key": "dock_id",
+              "value": "dock_3"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 4.26,
+        "y": 1.65,
+        "theta": 3.012,
+        "mapId": "Building_B"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "Edge_START_1002",
+      "sequenceId": 1,
+      "released": true,
+      "startNodeId": "START",
+      "endNodeId": "1002",
+      "actions": []
+    }
+  ]
+}
+2026/11/29 19:26:53:472 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 6,
+  "timestamp": "2026-11-29T11:26:53Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192653472",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "START",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 4.286,
+        "y": 1.652,
+        "theta": 3.011,
+        "mapId": "Building_B"
+      }
+    },
+    {
+      "nodeId": "WP_1",
+      "sequenceId": 2,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 6.195,
+        "y": 3.196,
+        "theta": -2.246,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 0.05
+      }
+    },
+    {
+      "nodeId": "1003",
+      "sequenceId": 4,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 6.92,
+        "y": 4.1,
+        "theta": -2.246,
+        "mapId": "Building_B"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "Edge_START_WP_1",
+      "sequenceId": 1,
+      "released": true,
+      "startNodeId": "START",
+      "endNodeId": "WP_1",
+      "actions": []
+    },
+    {
+      "edgeId": "Edge_WP_1_1003",
+      "sequenceId": 3,
+      "released": true,
+      "startNodeId": "WP_1",
+      "endNodeId": "1003",
+      "actions": []
+    }
+  ]
+}
+2026/11/29 19:27:02:736 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 1,
+  "timestamp": "2026-11-29T11:27:02.725Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192702726",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192702723-1",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "3.19"
+            },
+            {
+              "key": "target_y",
+              "value": "4.1"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-179.908747671079"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 6.92,
+        "y": 4.1,
+        "theta": 0.0,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:27:09:222 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 2,
+  "timestamp": "2026-11-29T11:27:09.221Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192709221",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192709221-2",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "6.92"
+            },
+            {
+              "key": "target_y",
+              "value": "4.1"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-179.908747671079"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192709221-3",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "4.096"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192709221-4",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "1.162"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192709221-5",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "1.26"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-88.2355004501468"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192709221-6",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "3.68"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.3814160404084"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 3.221,
+        "y": 4.119,
+        "theta": 3.137,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:27:28:333 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 3,
+  "timestamp": "2026-11-29T11:27:28.333Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192728333",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192728333-7",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "1.26"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-88.2355004501468"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192728333-8",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "1.162"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 9.499,
+        "y": 3.65,
+        "theta": -1.56,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:27:34:782 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 4,
+  "timestamp": "2026-11-29T11:27:34Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192734780",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "START",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 7.982,
+        "y": 1.166,
+        "theta": -1.57,
+        "mapId": "Building_B"
+      }
+    },
+    {
+      "nodeId": "1002",
+      "sequenceId": 2,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-dock-20261129192734782-9",
+          "actionType": "dock_robot",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "use_dock_id",
+              "value": "true"
+            },
+            {
+              "key": "dock_id",
+              "value": "dock_3"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 4.26,
+        "y": 1.65,
+        "theta": 3.012,
+        "mapId": "Building_B"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "Edge_START_1002",
+      "sequenceId": 1,
+      "released": true,
+      "startNodeId": "START",
+      "endNodeId": "1002",
+      "actions": []
+    }
+  ]
+}
+2026/11/29 19:27:42:113 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 6,
+  "timestamp": "2026-11-29T11:27:42Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192742113",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "START",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 4.286,
+        "y": 1.66,
+        "theta": 3.006,
+        "mapId": "Building_B"
+      }
+    },
+    {
+      "nodeId": "WP_1",
+      "sequenceId": 2,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 6.195,
+        "y": 3.196,
+        "theta": -2.246,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 0.05
+      }
+    },
+    {
+      "nodeId": "1003",
+      "sequenceId": 4,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 6.92,
+        "y": 4.1,
+        "theta": -2.246,
+        "mapId": "Building_B"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "Edge_START_WP_1",
+      "sequenceId": 1,
+      "released": true,
+      "startNodeId": "START",
+      "endNodeId": "WP_1",
+      "actions": []
+    },
+    {
+      "edgeId": "Edge_WP_1_1003",
+      "sequenceId": 3,
+      "released": true,
+      "startNodeId": "WP_1",
+      "endNodeId": "1003",
+      "actions": []
+    }
+  ]
+}
+2026/11/29 19:27:49:688 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 1,
+  "timestamp": "2026-11-29T11:27:49.677Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192749677",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192749674-1",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "3.19"
+            },
+            {
+              "key": "target_y",
+              "value": "4.1"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-179.908747671079"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 6.92,
+        "y": 4.1,
+        "theta": 0.0,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:27:56:192 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 2,
+  "timestamp": "2026-11-29T11:27:56.192Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192756192",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192756192-2",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "6.92"
+            },
+            {
+              "key": "target_y",
+              "value": "4.1"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-179.908747671079"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192756192-3",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "4.096"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192756192-4",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "1.162"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192756192-5",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "1.26"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-88.2355004501468"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192756192-6",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "3.68"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.3814160404084"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 3.22,
+        "y": 4.115,
+        "theta": 3.138,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:28:15:400 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 3,
+  "timestamp": "2026-11-29T11:28:15.4Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192815400",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192815400-7",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "1.26"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-88.2355004501468"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192815400-8",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "1.162"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 9.5,
+        "y": 3.648,
+        "theta": -1.56,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:28:21:858 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 4,
+  "timestamp": "2026-11-29T11:28:21Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192821857",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "START",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 7.979,
+        "y": 1.166,
+        "theta": -1.57,
+        "mapId": "Building_B"
+      }
+    },
+    {
+      "nodeId": "1002",
+      "sequenceId": 2,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-dock-20261129192821858-9",
+          "actionType": "dock_robot",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "use_dock_id",
+              "value": "true"
+            },
+            {
+              "key": "dock_id",
+              "value": "dock_3"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 4.26,
+        "y": 1.65,
+        "theta": 3.012,
+        "mapId": "Building_B"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "Edge_START_1002",
+      "sequenceId": 1,
+      "released": true,
+      "startNodeId": "START",
+      "endNodeId": "1002",
+      "actions": []
+    }
+  ]
+}
+2026/11/29 19:29:20:306 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 1,
+  "timestamp": "2026-11-29T11:29:20.298Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192920298",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192920296-1",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "3.19"
+            },
+            {
+              "key": "target_y",
+              "value": "4.1"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-179.908747671079"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 6.92,
+        "y": 4.1,
+        "theta": 0.0,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:29:26:815 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 2,
+  "timestamp": "2026-11-29T11:29:26.815Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192926815",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192926815-2",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "6.92"
+            },
+            {
+              "key": "target_y",
+              "value": "4.1"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-179.908747671079"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192926815-3",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "4.096"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192926815-4",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "1.162"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192926815-5",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "1.26"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-88.2355004501468"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192926815-6",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "3.68"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.3814160404084"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 3.222,
+        "y": 4.118,
+        "theta": 3.138,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:29:46:030 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 3,
+  "timestamp": "2026-11-29T11:29:46.03Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192946030",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129192946030-7",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "1.26"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-88.2355004501468"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129192946030-8",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "1.162"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 9.5,
+        "y": 3.648,
+        "theta": -1.56,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:29:52:534 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 4,
+  "timestamp": "2026-11-29T11:29:52Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129192952532",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "START",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 7.978,
+        "y": 1.165,
+        "theta": -1.57,
+        "mapId": "Building_B"
+      }
+    },
+    {
+      "nodeId": "1002",
+      "sequenceId": 2,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-dock-20261129192952533-9",
+          "actionType": "dock_robot",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "use_dock_id",
+              "value": "true"
+            },
+            {
+              "key": "dock_id",
+              "value": "dock_3"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 4.26,
+        "y": 1.65,
+        "theta": 3.012,
+        "mapId": "Building_B"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "Edge_START_1002",
+      "sequenceId": 1,
+      "released": true,
+      "startNodeId": "START",
+      "endNodeId": "1002",
+      "actions": []
+    }
+  ]
+}
+2026/11/29 19:30:07:743 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 6,
+  "timestamp": "2026-11-29T11:30:07Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129193007742",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "START",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 4.284,
+        "y": 1.633,
+        "theta": 3.017,
+        "mapId": "Building_B"
+      }
+    },
+    {
+      "nodeId": "WP_1",
+      "sequenceId": 2,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 6.195,
+        "y": 3.196,
+        "theta": 0.896,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 0.05
+      }
+    },
+    {
+      "nodeId": "1003",
+      "sequenceId": 4,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 6.92,
+        "y": 4.1,
+        "theta": 0.896,
+        "mapId": "Building_B"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "Edge_START_WP_1",
+      "sequenceId": 1,
+      "released": true,
+      "startNodeId": "START",
+      "endNodeId": "WP_1",
+      "actions": []
+    },
+    {
+      "edgeId": "Edge_WP_1_1003",
+      "sequenceId": 3,
+      "released": true,
+      "startNodeId": "WP_1",
+      "endNodeId": "1003",
+      "actions": []
+    }
+  ]
+}
+2026/11/29 19:31:15:232 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 1,
+  "timestamp": "2026-11-29T11:31:15.223Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129193115223",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129193115221-1",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "3.19"
+            },
+            {
+              "key": "target_y",
+              "value": "4.1"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-179.908747671079"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 6.92,
+        "y": 4.1,
+        "theta": 0.0,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:31:21:740 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 2,
+  "timestamp": "2026-11-29T11:31:21.74Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129193121740",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129193121740-2",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "6.92"
+            },
+            {
+              "key": "target_y",
+              "value": "4.1"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-179.908747671079"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129193121740-3",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "4.096"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129193121740-4",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "1.162"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129193121740-5",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "1.26"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-88.2355004501468"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129193121740-6",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "3.68"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.3814160404084"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 3.219,
+        "y": 4.119,
+        "theta": 3.137,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:31:40:911 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 3,
+  "timestamp": "2026-11-29T11:31:40.911Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129193140911",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "tmp_carter01_start",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-tky-20261129193140911-7",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.5"
+            },
+            {
+              "key": "target_y",
+              "value": "1.26"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-88.2355004501468"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionId": "nd-tky-20261129193140911-8",
+          "actionType": "translateKeepingYaw",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "1.162"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-89.9543738355393"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 9.5,
+        "y": 3.649,
+        "theta": -1.56,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 1.0,
+        "allowedDeviationTheta": 3.1415926535897931
+      }
+    }
+  ],
+  "edges": []
+}
+2026/11/29 19:31:47:358 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 4,
+  "timestamp": "2026-11-29T11:31:47Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129193147357",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "START",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 7.98,
+        "y": 1.166,
+        "theta": -1.57,
+        "mapId": "Building_B"
+      }
+    },
+    {
+      "nodeId": "1002",
+      "sequenceId": 2,
+      "released": true,
+      "actions": [
+        {
+          "actionId": "nd-dock-20261129193147358-9",
+          "actionType": "dock_robot",
+          "actionDescription": "",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "use_dock_id",
+              "value": "true"
+            },
+            {
+              "key": "dock_id",
+              "value": "dock_3"
+            }
+          ]
+        }
+      ],
+      "nodePosition": {
+        "x": 4.26,
+        "y": 1.65,
+        "theta": 3.012,
+        "mapId": "Building_B"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "Edge_START_1002",
+      "sequenceId": 1,
+      "released": true,
+      "startNodeId": "START",
+      "endNodeId": "1002",
+      "actions": []
+    }
+  ]
+}
+2026/11/29 19:32:02:658 [TX]:Topic=uagv/v2/GreenTrans/carter01/order
+{
+  "headerId": 6,
+  "timestamp": "2026-11-29T11:32:02Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "ORD_20261129193202657",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "START",
+      "sequenceId": 0,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 4.282,
+        "y": 1.654,
+        "theta": 3.009,
+        "mapId": "Building_B"
+      }
+    },
+    {
+      "nodeId": "WP_1",
+      "sequenceId": 2,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 6.165,
+        "y": 3.166,
+        "theta": 0.892,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 0.05
+      }
+    },
+    {
+      "nodeId": "1003",
+      "sequenceId": 4,
+      "released": true,
+      "actions": [],
+      "nodePosition": {
+        "x": 6.92,
+        "y": 4.1,
+        "theta": 0.892,
+        "mapId": "Building_B"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "Edge_START_WP_1",
+      "sequenceId": 1,
+      "released": true,
+      "startNodeId": "START",
+      "endNodeId": "WP_1",
+      "actions": []
+    },
+    {
+      "edgeId": "Edge_WP_1_1003",
+      "sequenceId": 3,
+      "released": true,
+      "startNodeId": "WP_1",
+      "endNodeId": "1003",
+      "actions": []
+    }
+  ]
+}

@@ -40,7 +40,11 @@ namespace MRSimulator
         private readonly Label lblUrState = new Label { AutoSize = true, Text = "UR: Offline", Padding = new Padding(4, 3, 4, 3), BackColor = Color.LightPink };
         private readonly NumericUpDown numDockDelay = new NumericUpDown { Width = 60, Minimum = 0, Maximum = 600000, Increment = 500, Value = 2000 };
         private readonly NumericUpDown numDockFail = new NumericUpDown { Width = 50, Minimum = 0, Maximum = 100, Value = 0 };
+        private readonly NumericUpDown numBattery = new NumericUpDown { Width = 60, Minimum = 0, Maximum = 100, DecimalPlaces = 1, Value = 100 };
+        private double _mrLength = 0.94;
+        private double _mrWidth = 0.605;
         private double _mrRadius = 0.55;
+        private string _cursorInfo;
 
         public SimulatorForm()
         {
@@ -64,6 +68,8 @@ namespace MRSimulator
             barUr.Controls.Add(numDockDelay);
             barUr.Controls.Add(NewLabel("Dock 失敗 %"));
             barUr.Controls.Add(numDockFail);
+            barUr.Controls.Add(NewLabel("電量 %"));
+            barUr.Controls.Add(numBattery);
             barUr.Controls.Add(lblUrState);
             var bar3 = new Panel { Dock = DockStyle.Top, Height = 22 };
             bar3.Controls.Add(lblStatus);
@@ -93,10 +99,14 @@ namespace MRSimulator
             };
             btnRandomPose.Click += (s, e) => RandomPose();
             panel.Paint += Panel_Paint;
+            panel.MouseMove += (s, e) => UpdateCursorInfo(e.Location);
+            panel.MouseWheel += (s, e) => UpdateCursorInfo(e.Location);
+            panel.MouseLeave += (s, e) => { _cursorInfo = null; panel.Invalidate(); };
             uiTimer.Tick += (s, e) => { UpdateStatus(); panel.Invalidate(); };
             uiTimer.Start();
             numDockDelay.ValueChanged += (s, e) => { if (_sim != null) _sim.DockDelayMs = (int)numDockDelay.Value; };
             numDockFail.ValueChanged += (s, e) => { if (_sim != null) _sim.DockFailRate = (double)numDockFail.Value / 100.0; };
+            numBattery.ValueChanged += (s, e) => { if (_sim != null) _sim.BatteryPercent = (double)numBattery.Value; };
             _ur.Log += AddLog;
             _ur.StateChanged += st =>
             {
@@ -143,10 +153,15 @@ namespace MRSimulator
                     if (!string.IsNullOrEmpty(mapPath)) txtMap.Text = Path.IsPathRooted(mapPath) ? mapPath : Path.Combine(d, mapPath);
                     if (decimal.TryParse(Read("Setting/AGVMap/MmPerPixel"), out decimal mpp)) numMmPerPixel.Value = mpp;
                     if (double.TryParse(Read("Setting/AGVMap/MrLength"), out double len) && double.TryParse(Read("Setting/AGVMap/MrWidth"), out double wid))
+                    {
+                        _mrLength = len / 1000.0;
+                        _mrWidth = wid / 1000.0;
                         _mrRadius = Math.Sqrt(len * len + wid * wid) / 2000.0 + 0.02;
+                    }
                     string broker = Read("Setting/MQTT/Broker");
                     if (!string.IsNullOrEmpty(broker)) txtBroker.Text = broker;
                     if (int.TryParse(Read("Setting/MQTT/Port"), out int port)) numPort.Value = port;
+                    if (int.TryParse(Read("Setting/UR_Robot/Port"), out int urPort)) numUrPort.Value = urPort;
                     AddLog($"讀取設定 {setting}");
                     return;
                 }
@@ -173,6 +188,10 @@ namespace MRSimulator
                     _sim.OnLog += AddLog;
                     _sim.OnConnectionChanged += c => AddLog(c ? "MQTT Connected" : "MQTT Disconnected");
                 }
+                _sim.RobotLength = _mrLength;
+                _sim.RobotWidth = _mrWidth;
+                _sim.BatteryPercent = (double)numBattery.Value;
+                if (!string.IsNullOrWhiteSpace(_map.MapId)) _sim.MapId = _map.MapId;
                 panel.MapImage = _map.Image;
                 AddLog($"地圖載入 {Path.GetFileName(txtMap.Text)} {_map.Width}x{_map.Height}, {_map.MetersPerPixel * 1000:F1} mm/px");
                 RandomPose();
@@ -260,6 +279,29 @@ namespace MRSimulator
 
             DrawRobot(g, _sim.Robot.OdomPose, Color.Orange);
             DrawRobot(g, t, Color.Lime);
+            DrawCursorInfo(g);
+        }
+
+        private void UpdateCursorInfo(Point screen)
+        {
+            if (!_map.IsLoaded) return;
+            var imagePoint = panel.ScreenToImage(screen);
+            _map.PixelToWorld(imagePoint.X, imagePoint.Y, out double wx, out double wy);
+            _cursorInfo = $"X={wx:F2} m, Y={wy:F2} m";
+            panel.Invalidate();
+        }
+
+        private void DrawCursorInfo(Graphics g)
+        {
+            if (string.IsNullOrEmpty(_cursorInfo)) return;
+            var state = g.Save();
+            g.ResetTransform();
+            var size = g.MeasureString(_cursorInfo, SystemFonts.DefaultFont);
+            float x = 8, y = panel.Height - size.Height - 8;
+            using (var bgBrush = new SolidBrush(Color.FromArgb(180, 0, 0, 0)))
+                g.FillRectangle(bgBrush, x - 4, y - 2, size.Width + 8, size.Height + 4);
+            g.DrawString(_cursorInfo, SystemFonts.DefaultFont, Brushes.White, x, y);
+            g.Restore(state);
         }
 
         private void DrawRobot(Graphics g, Pose2D pose, Color color)
@@ -288,6 +330,11 @@ namespace MRSimulator
             private PointF _offset = PointF.Empty;
             private Point _drag;
             private bool _dragging, _fitted;
+
+            public PointF ScreenToImage(Point screen)
+            {
+                return new PointF((screen.X - _offset.X) / Zoom, (screen.Y - _offset.Y) / Zoom);
+            }
 
             public MapPanel()
             {

@@ -29,13 +29,7 @@
             this.lblErrorCodeTitle = new System.Windows.Forms.Label();
             this.lblErrorCodeVal = new System.Windows.Forms.Label();
             this.gbRobotControl = new System.Windows.Forms.GroupBox();
-            this.label1 = new System.Windows.Forms.Label();
-            this.btnStart = new System.Windows.Forms.Button();
-            this.btnPause = new System.Windows.Forms.Button();
-            this.btnResume = new System.Windows.Forms.Button();
-            this.btnStop = new System.Windows.Forms.Button();
-            this.btnReset = new System.Windows.Forms.Button();
-            this.btnHome = new System.Windows.Forms.Button();
+            this.mrBuffer1 = new MobileRobot.MR_Buffer();
             this.gbMotorStatus = new System.Windows.Forms.GroupBox();
             this.lblLeftMotorTitle = new System.Windows.Forms.Label();
             this.lblLeftMotorVal = new System.Windows.Forms.Label();
@@ -192,68 +186,21 @@
             this.gbRobotControl.Controls.Add(this.BT_E84Test);
             this.gbRobotControl.Controls.Add(this.BT_InstantTest);
             this.gbRobotControl.Controls.Add(this.BT_OrderTest);
-            this.gbRobotControl.Controls.Add(this.label1);
-            this.gbRobotControl.Controls.Add(this.btnStart);
-            this.gbRobotControl.Controls.Add(this.btnPause);
-            this.gbRobotControl.Controls.Add(this.btnResume);
-            this.gbRobotControl.Controls.Add(this.btnStop);
-            this.gbRobotControl.Controls.Add(this.btnReset);
-            this.gbRobotControl.Controls.Add(this.btnHome);
+            this.gbRobotControl.Controls.Add(this.mrBuffer1);
             this.gbRobotControl.Location = new System.Drawing.Point(580, 20);
             this.gbRobotControl.Name = "gbRobotControl";
             this.gbRobotControl.Size = new System.Drawing.Size(520, 380);
             this.gbRobotControl.TabIndex = 1;
             this.gbRobotControl.TabStop = false;
-            this.gbRobotControl.Text = "Robot Control";
+            this.gbRobotControl.Text = "MR Buffer";
             // 
-            // label1
+            // mrBuffer1
             // 
-            this.label1.Location = new System.Drawing.Point(30, 45);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(150, 30);
-            this.label1.TabIndex = 10;
-            // 
-            // btnStart
-            // 
-            this.btnStart.Location = new System.Drawing.Point(34, 277);
-            this.btnStart.Name = "btnStart";
-            this.btnStart.Size = new System.Drawing.Size(75, 23);
-            this.btnStart.TabIndex = 0;
-            // 
-            // btnPause
-            // 
-            this.btnPause.Location = new System.Drawing.Point(34, 329);
-            this.btnPause.Name = "btnPause";
-            this.btnPause.Size = new System.Drawing.Size(75, 23);
-            this.btnPause.TabIndex = 1;
-            // 
-            // btnResume
-            // 
-            this.btnResume.Location = new System.Drawing.Point(115, 277);
-            this.btnResume.Name = "btnResume";
-            this.btnResume.Size = new System.Drawing.Size(75, 23);
-            this.btnResume.TabIndex = 2;
-            // 
-            // btnStop
-            // 
-            this.btnStop.Location = new System.Drawing.Point(115, 330);
-            this.btnStop.Name = "btnStop";
-            this.btnStop.Size = new System.Drawing.Size(75, 23);
-            this.btnStop.TabIndex = 3;
-            // 
-            // btnReset
-            // 
-            this.btnReset.Location = new System.Drawing.Point(220, 277);
-            this.btnReset.Name = "btnReset";
-            this.btnReset.Size = new System.Drawing.Size(75, 23);
-            this.btnReset.TabIndex = 4;
-            // 
-            // btnHome
-            // 
-            this.btnHome.Location = new System.Drawing.Point(220, 337);
-            this.btnHome.Name = "btnHome";
-            this.btnHome.Size = new System.Drawing.Size(75, 23);
-            this.btnHome.TabIndex = 5;
+            this.mrBuffer1.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
+            this.mrBuffer1.Location = new System.Drawing.Point(14, 102);
+            this.mrBuffer1.Name = "mrBuffer1";
+            this.mrBuffer1.Size = new System.Drawing.Size(492, 272);
+            this.mrBuffer1.TabIndex = 17;
             // 
             // gbMotorStatus
             // 
@@ -699,12 +646,7 @@
         private System.Windows.Forms.Label lblErrorCodeVal;
 
         private System.Windows.Forms.GroupBox gbRobotControl;
-        private System.Windows.Forms.Button btnStart;
-        private System.Windows.Forms.Button btnPause;
-        private System.Windows.Forms.Button btnResume;
-        private System.Windows.Forms.Button btnStop;
-        private System.Windows.Forms.Button btnReset;
-        private System.Windows.Forms.Button btnHome;
+        public MobileRobot.MR_Buffer mrBuffer1;
 
         private System.Windows.Forms.GroupBox gbMotorStatus;
         private System.Windows.Forms.Label lblLeftMotorTitle;
@@ -744,7 +686,6 @@
         private System.Windows.Forms.Label lblMapIdVal;
         private System.Windows.Forms.Label lblCurrentPointTitle;
         private System.Windows.Forms.Label lblCurrentPointVal;
-        private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label lblOperation;
         public System.Windows.Forms.Button BT_MqttReconnect;
         private System.Windows.Forms.Panel PelMqttOperation;

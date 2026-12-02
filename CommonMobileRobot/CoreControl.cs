@@ -96,7 +96,7 @@ namespace AML
                     SourceInfo = FoupInfoTable.Rows[0]["sourceinfo"].ToString();
                     TargetInfo = FoupInfoTable.Rows[0]["targetinfo"].ToString();
                     string strCartOffset = FoupInfoTable.Rows[0]["cart_offset"].ToString();
-                    CartOffset = (strCartOffset == string.Empty) ? null : strCartOffset.Split(',').Select(c => Convert.ToDouble(double.Parse(c))).ToArray();
+                    CartOffset = (strCartOffset == string.Empty) ? null : strCartOffset.Split(',').Select(item => Convert.ToDouble(double.Parse(item))).ToArray();
                 }
                 catch
                 {
@@ -106,6 +106,7 @@ namespace AML
             }
         }
         public AML_LogTab Log;
+        public AML_LogPage MrmpLog = new AML_LogPage();
         private AGVMapControl MR_PathFinder;
         private MRControl Mobile_Robot;
         private WT_MsgBox MsgBox = new WT_MsgBox();
@@ -144,6 +145,9 @@ namespace AML
             Mobile_Robot.Initial();
 
             LogPath = XML.Read("Setting/Form1/Logfolder", "C:\\AML");
+            int LogCounterLimit = Convert.ToUInt16(XML.Read("Setting/Form1/LogCountLimit", "200"));
+            int LogFolderLimit = Convert.ToUInt16(XML.Read("Setting/Form1/LogFolderLimit", "30"));
+            MrmpLog.Initial("MRMP", false, true, LogPath, LogCounterLimit, LogFolderLimit);
 
 
             //===== 事件註冊 =====
@@ -160,6 +164,7 @@ namespace AML
                 MR_PathFinder.UpdateMRPose(mx, my, -theta * 180.0 / Math.PI);
             };
             Mobile_Robot.OnOrderCompleted += HandleOrderCompleted;
+            Mobile_Robot.E84SelectFollowMove = MrmpInt("E84Enable", 1) == 1;
 
 
             BG_AutoRun.DoWork += new DoWorkEventHandler(BG_AutoRun_DoWork);
@@ -212,7 +217,7 @@ namespace AML
         // ====== MRMP 本機模擬 (不經 Broker) ======
         private int _simSeq;
 
-        /// <summary>mode: 1=ACQUIRE_DEPOSIT (A取→B放)，2=TRANSFER_SWAP (A→B、B→C)</summary>
+        /// <summary>mode: 1=ACQUIRE_DEPOSIT (A取→B放)，2=同站 swap (A取0001 → B取0002放0001 → A放0002)</summary>
         public string SimulateMission(int mode)
         {
             if (MrmpService == null) return "MrmpService 尚未初始化";
@@ -224,14 +229,14 @@ namespace AML
                     + "{\"type\":\"station\",\"station_id\":\"UUIDB\",\"action_list\":[{\"action_id\":\"STATION_DEPOSIT\",\"parameters\":{\"carrier_id\":\"CARRIER-0001\"}}]}]}";
             else
                 json = "{\"command_type\":\"MissionByPlan\",\"mission_id\":\"" + mid + "\",\"mission_plan\":["
-                    + "{\"type\":\"action\",\"value\":\"TRANSFER_SWAP\",\"parameters\":{\"transfer_info\":["
-                    + "{\"carrier_id\":\"CARRIER-0001\",\"source\":\"UUIDA\",\"dest\":\"UUIDB\"},"
-                    + "{\"carrier_id\":\"CARRIER-0002\",\"source\":\"UUIDB\",\"dest\":\"UUIDC\"}]}}]}";
+                    + "{\"type\":\"station\",\"station_id\":\"UUIDA\",\"action_list\":[{\"action_id\":\"STATION_ACQUIRE\",\"parameters\":{\"carrier_id\":\"CARRIER-0001\"}}]},"
+                    + "{\"type\":\"station\",\"station_id\":\"UUIDB\",\"action_list\":[{\"action_id\":\"STATION_ACQUIRE\",\"parameters\":{\"carrier_id\":\"CARRIER-0002\"}},{\"action_id\":\"STATION_DEPOSIT\",\"parameters\":{\"carrier_id\":\"CARRIER-0001\"}}]},"
+                    + "{\"type\":\"station\",\"station_id\":\"UUIDA\",\"action_list\":[{\"action_id\":\"STATION_DEPOSIT\",\"parameters\":{\"carrier_id\":\"CARRIER-0002\"}}]}]}";
 
             var msg = new MqttMessageInfo { Topic = "sim", Payload = json };
             msg.UserProperties["job_id"] = "JOB-SIM";
             var reply = MrmpService.Handle(msg, JObject.Parse(json));
-            if (!BG_AutoRun.IsBusy) BG_AutoRun.RunWorkerAsync();
+            //TriggerAutoRun();
             string result = $"[模擬 {mid}] code={reply.ReturnCode} {reply.Description}";
             Log.WriteSystemLog("MRMP", result);
             return result;
@@ -239,7 +244,7 @@ namespace AML
 
         // ====== MRMP 初始化 ======
         private System.Threading.Timer _mrmpTimer;
-        private int _locTick, _batTick;
+        private readonly object _mrmpTimerLock = new object();
 
         private void InitialMrmp()
         {
@@ -247,54 +252,74 @@ namespace AML
             {
                 Mrmp = new MrmpClient();
                 Mrmp.Initial();
-                Mrmp.Log += msg => Log.WriteSystemLog("MRMP", msg);
+                Mrmp.Log += msg => MrmpLog.Write("MRMP", msg);
+                Mrmp.Error += msg => Log.WriteSystemLog("MRMP", msg);
+                Mrmp.ConnectionChanged += connected => Log.WriteSystemLog("MRMP", connected ? "MRMP 已連線" : "MRMP 已斷線");
                 Mrmp.PoseProvider = () =>
                 {
-                    var p = Mobile_Robot.LastState?.agvPosition;
-                    return p == null ? new MrmpPose() : new MrmpPose { X = p.x, Y = p.y, Theta = p.theta, MapId = p.mapId };
+                    var position = Mobile_Robot.LastState?.agvPosition;
+                    return position == null ? new MrmpPose() : new MrmpPose { X = position.x, Y = position.y, Theta = position.theta, MapId = position.mapId };
                 };
                 MrmpService = new MrmpMissionService(Mrmp);
-                MrmpService.Log += msg => Log.WriteSystemLog("MRMP", msg);
+                MrmpService.Log += msg => MrmpLog.WriteSystemLog("MRMP", msg);
                 MrmpService.Register();
+                MrmpService.MissionAccepted += mission => TriggerAutoRun();
 
-                int n = MrmpDb.AbortUnfinishedMissions("Aborted by restart");
-                if (n > 0) Log.WriteSystemLog("MRMP", $"啟動時中止 {n} 筆未完成 Mission");
+                int abortedCount = MrmpDb.AbortUnfinishedMissions("Aborted by restart");
+                if (abortedCount > 0) Log.WriteSystemLog("MRMP", $"啟動時中止 {abortedCount} 筆未完成 Mission");
 
                 try
                 {
-                    string stPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "MrmpStations.json");
-                    int sc = MrmpDb.ImportStations(stPath);
-                    Log.WriteSystemLog("MRMP", sc < 0 ? "找不到 MrmpStations.json，略過站點匯入" : $"匯入站點 {sc} 筆");
+                    // 站點只來自 mr_station (Reference\mr_station.sql 或站點編輯畫面)，不自動匯入，避免帶入錯誤資訊
+                    if (MrmpDb.CountStations() == 0)
+                    {
+                        Log.WriteSystemLog("MRMP", "mr_station 站點表為空，請匯入 Reference\\mr_station.sql 或於站點編輯畫面建立站點");
+                        SendAlarm(AlarmTable.CoreStationTableEmpty);
+                    }
                 }
-                catch (Exception ex) { Log.WriteSystemLog("MRMP", "站點匯入失敗：" + ex.Message); }
+                catch (Exception ex) { Log.WriteSystemLog("MRMP", "檢查站點表失敗：" + ex.Message); }
 
                 if (!Mrmp.Enabled) return;
                 Task.Run(async () =>
                 {
-                    try { await Mrmp.StartAsync(); }
+                    try
+                    {
+                        if (!await Mrmp.StartAsync()) Log.WriteSystemLog("MRMP", "MRMP 啟動或連線失敗，請查看 MRMP 記錄");
+                    }
                     catch (Exception ex) { Log.WriteSystemLog("MRMP", "連線失敗：" + ex.Message); }
                 });
 
-                int locSec = Math.Max(1, MrmpInt("LocReportSec", 10));
-                int batSec = Math.Max(1, MrmpInt("BatteryReportSec", 60));
-                _mrmpTimer = new System.Threading.Timer(_ =>
+                int locSec = MrmpReportInterval("LocReportSec", 10);
+                int stoppedLocSec = MrmpReportInterval("LocStoppedReportSec", locSec);
+                int batSec = MrmpReportInterval("BatteryReportSec", 60);
+                var schedule = new MrmpReportSchedule(locSec, stoppedLocSec, batSec);
+                _mrmpTimer = new System.Threading.Timer(async _ =>
                 {
                     try
                     {
-                        if (!Mrmp.IsConnected) return;
-                        string mid = CurrentMissionId;
-                        if (++_locTick >= locSec) { _locTick = 0; Mrmp.ReportLocationAsync(mid); }
-                        if (++_batTick >= batSec)
+                        bool locationDue, batteryDue;
+                        lock (_mrmpTimerLock)
                         {
-                            _batTick = 0;
-                            var b = Mobile_Robot.LastState?.batteryState;
-                            if (b != null) Mrmp.ReportBatteryAsync(mid, (int)Math.Round(b.batteryCharge), b.charging ? "CHARGING" : "NOT_CHARGING");
+                            bool connected = Mrmp.IsConnected;
+                            bool movingOrUnknown = !Mobile_Robot.IsConnected || Mobile_Robot.LastState == null || Mobile_Robot.IsMoving;
+                            schedule.Advance(connected, movingOrUnknown, out locationDue, out batteryDue);
+                            if (!connected) return;
                         }
+
+                        string mid = CurrentMissionId;
+                        var reports = new List<Task>();
+                        if (locationDue) reports.Add(Mrmp.ReportLocationAsync(mid));
+                        if (batteryDue)
+                        {
+                            var batteryState = Mobile_Robot.LastState?.batteryState;
+                            if (batteryState != null) reports.Add(Mrmp.ReportBatteryAsync(mid, (int)Math.Round(batteryState.batteryCharge), batteryState.charging ? "CHARGING" : "NOT_CHARGING"));
+                        }
+                        await Task.WhenAll(reports);
                     }
-                    catch { }
+                    catch (Exception ex) { Log.WriteSystemLog("MRMP", "週期上報失敗：" + ex.Message); }
                 }, null, 1000, 1000);
 
-                if (!BG_AutoRun.IsBusy) BG_AutoRun.RunWorkerAsync();
+                //TriggerAutoRun();
             }
             catch (Exception ex)
             {
@@ -309,233 +334,552 @@ namespace AML
         public volatile string CurrentMissionId = string.Empty;
         public volatile string CurrentStepText = string.Empty;
 
-        private static int MrmpInt(string key, int def)
+        private static int MrmpInt(string key, int defaultValue)
         {
-            int v;
-            return int.TryParse(XML.Read("Setting/MRMP/" + key, def.ToString()), out v) ? v : def;
+            int parsedValue;
+            return int.TryParse(XML.Read("Setting/MRMP/" + key, defaultValue.ToString()), out parsedValue) ? parsedValue : defaultValue;
         }
 
-        private void BG_AutoRun_DoWork(object sender, DoWorkEventArgs e)
+        private int MrmpReportInterval(string key, int defaultValue)
         {
-            RefreshSystem();
-            RefreshData();
-            BreakFlag = false;
-            e.Result = false;
-            int pollMs = Math.Max(200, MrmpInt("MissionPollMs", 1000));
-            Log.WriteSystemLog("Mission", "Mission 執行迴圈啟動");
+            string value = XML.Read("Setting/MRMP/" + key, defaultValue.ToString());
+            int seconds;
+            if (int.TryParse(value, out seconds) && seconds >= 1) return seconds;
+            Log.WriteSystemLog("MRMP", $"{key} 設定值 '{value}' 無效，使用 {defaultValue} 秒");
+            return defaultValue;
+        }
 
-            try
+        /// <summary>本地模擬模式 (Setting/MRMP/Simulate=1)：略過地圖、MR 狀態、移動、E84、UR</summary>
+        private static bool Simulate { get { return MrmpInt("Simulate", 0) == 1; } }
+
+        private readonly object _autoRunLock = new object();
+
+        /// <summary>Event Trigger：BG_AutoRun 忙碌中則不觸發 (迴圈會自行依優先度抓取 SQL mr_mission 待執行任務)</summary>
+        public void TriggerAutoRun()
+        {
+            lock (_autoRunLock)
             {
-                while (!BreakFlag)
+                if (BG_AutoRun.IsBusy) return;
+                if (BG_CycleRun.IsBusy || LaneTestBusy)
                 {
-                    MrMission m = null;
-                    try { m = MrmpDb.GetNextMission(MissionState.Pending); }
-                    catch (Exception ex) { LogOnce("讀取 Mission 失敗：" + ex.Message); Thread.Sleep(3000); continue; }
-
-                    if (m == null) { Thread.Sleep(pollMs); continue; }
-                    if (!MR_PathFinder.IsMapLoaded) { LogOnce("地圖尚未載入，Mission 等待中"); Thread.Sleep(1000); continue; }
-                    if (Mobile_Robot.LastState?.agvPosition == null) { LogOnce("尚未收到 MR state，Mission 等待中"); Thread.Sleep(1000); continue; }
-                    _lastWaitMsg = null;
-
-                    RunMission(m);
+                    Log.WriteSystemLog("Mission", "流程執行中，Mission 暫不啟動");
+                    return;
                 }
-                e.Result = true;
-            }
-            catch (Exception ex)
-            {
-                SendAlarm(AlarmTable.CoreMissionFail);
-                Log.WriteSystemLog("Mission", "Mission 迴圈例外：" + ex);
-            }
-            finally
-            {
-                CurrentMissionId = string.Empty;
-                CurrentStepText = string.Empty;
-                Log.WriteSystemLog("Mission", "Mission 執行迴圈結束");
+                try { BG_AutoRun.RunWorkerAsync(); }
+                catch (InvalidOperationException) { }
             }
         }
 
-        private void RunMission(MrMission m)
+        public bool TriggerCycleRun()
         {
-            CurrentMissionId = m.MissionId;
-            Log.WriteSystemLog("Mission", $"開始 Mission {m.MissionId}，共 {m.Steps.Count} 步");
+            lock (_autoRunLock)
+            {
+                if (Busy || LaneTestBusy) return false;
+                BreakFlag = false;
+                BG_CycleRun.RunWorkerAsync();
+                return true;
+            }
+        }
+
+
+
+        /// <summary>前往充電站並等待充電到恢復門檻</summary>
+        private void GoChargeAndWait()
+        {
+            Log.WriteSystemLog("Charge", $"電量 {Mobile_Robot.BatteryPercent:F1}% 低於 {Mobile_Robot.LowBatteryPercent}%，前往 {Mobile_Robot.ChargeStation}");
+            var ms = MrmpDb.GetStation(Mobile_Robot.ChargeStation);
+            if (ms == null || !ms.IsChargeStation || !ms.Enable) ms = MrmpDb.GetFirstStationByType(MrStationType.ChargeStation);
+            if (ms == null)
+            {
+                LogOnce("找不到充電站 " + Mobile_Robot.ChargeStation);
+                SendAlarm(AlarmTable.MRChargeFail);
+                SleepBreakable(10000);
+                return;
+            }
+            if (!MoveToStation(ms, out string reason))
+            {
+                Mobile_Robot.Log.Write("Charge", "前往充電站失敗：" + reason);
+                Log.WriteSystemLog("Charge", "前往充電站失敗：" + DescribeFailure(reason));
+                SendAlarm(AlarmTable.MRChargeFail);
+                SleepBreakable(10000);
+                return;
+            }
+            int waitSec = MrmpInt("ChargeTimeoutSec", 7200);
+            var start = DateTime.Now;
+            while (!BreakFlag && !Mobile_Robot.IsChargedEnough)
+            {
+                if ((DateTime.Now - start).TotalSeconds > waitSec)
+                {
+                    Log.WriteSystemLog("Charge", "充電逾時");
+                    SendAlarm(AlarmTable.MRChargeFail);
+                    return;
+                }
+                SleepBreakable(2000);
+            }
+            Log.WriteSystemLog("Charge", $"充電完成 {Mobile_Robot.BatteryPercent:F1}%");
+        }
+
+        private void RunMission(MrMission mission)
+        {
+            CurrentMissionId = mission.MissionId;
+            Log.WriteSystemLog("Mission", $"開始任務 {mission.MissionId}，共 {mission.Steps.Count} 個步驟");
             var onboard = new Dictionary<string, int>();   // carrier_id -> robot buffer slot
             string lastStation = null;
             MrStep lastStep = null;
             string failReason = null;
 
-            MissionStatus(m.MissionId, MissionState.Started, m.CurrentTarget);
-            MissionStatus(m.MissionId, MissionState.Executing, m.CurrentTarget);
+            MissionStatus(mission.MissionId, MissionState.Started, mission.Steps.Count > 0 ? mission.Steps[0].StationId : null);
+            MissionStatus(mission.MissionId, MissionState.Executing, mission.Steps.Count > 0 ? mission.Steps[0].StationId : null);
 
-            foreach (var s in m.Steps)
+            foreach (var step in mission.Steps)
             {
                 if (BreakFlag) { failReason = "Break"; break; }
-                CurrentStepText = $"#{s.Seq} {s.Action} {s.CarrierId} @ {s.StationId}";
-                if (s.State == StepState.Done || s.State == StepState.Skipped) { lastStation = s.StationId; lastStep = s; continue; }
+                CurrentStepText = $"#{step.Seq} {step.Action} {step.CarrierId} @ {step.StationId}";
+                if (step.State == StepState.Done || step.State == StepState.Skipped) { lastStation = step.StationId; lastStep = step; continue; }
 
-                var st = MrmpDb.GetStation(s.StationId);
-                if (st == null) { failReason = "StationNotFound:" + s.StationId; MrmpDb.SetStepState(s.Id, StepState.Failed, failReason); break; }
+                var st = MrmpDb.GetStation(step.StationId);
+                if (st == null) { failReason = "StationNotFound:" + step.StationId; MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Failed, failReason); break; }
 
                 JToken prm = null;
-                try { prm = string.IsNullOrEmpty(s.ActionParamJson) ? null : JToken.Parse(s.ActionParamJson); } catch { }
+                try { prm = string.IsNullOrEmpty(step.ActionParamJson) ? null : JToken.Parse(step.ActionParamJson); } catch { } // JAY What 1126
 
                 // 1. 移動
-                if (s.StationId != lastStation)
+                if (step.StationId != lastStation)
                 {
                     if (lastStation != null && lastStep != null)
-                        MissionEvent(m, MrmpEvent.RobotDeparted, lastStation, null, "Robot departed", lastStep, null);
+                        MissionEvent(mission, MrmpEvent.RobotDeparted, lastStation, null, "Robot departed", lastStep, null);
 
-                    MrmpDb.SetStepState(s.Id, StepState.Moving);
-                    MissionStatus(m.MissionId, MissionState.Executing, s.StationId);
-                    MrmpDb.SetMissionState(m.MissionId, MissionState.Executing, s.StationId);
-                    if (!MoveToStation(st, out failReason)) { MrmpDb.SetStepState(s.Id, StepState.Failed, failReason); break; }
-                    lastStation = s.StationId;
-                    MissionEvent(m, MrmpEvent.RobotArrived, s.StationId, null, "Robot arrived", s, prm);
+                    MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Moving);
+                    MissionStatus(mission.MissionId, MissionState.Executing, step.StationId);
+                    MrmpDb.SetMissionState(mission.MissionId, MissionState.Executing);
+                    if (!MoveToStation(st, out failReason)) { MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Failed, failReason); break; }
+                    lastStation = step.StationId;
+                    MissionEvent(mission, MrmpEvent.RobotArrived, step.StationId, null, "Robot arrived", step, prm);
                 }
-                MrmpDb.SetStepState(s.Id, StepState.Arrived);
+                MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Arrived);
 
                 // 2. E84 + UR 取放
-                bool acquire = s.Action == StepAction.Acquire;
+                bool acquire = step.Action == StepAction.Acquire;
                 int slot;
+                int stationSlot = ParamInt(prm, "station_slot", 1);
                 if (acquire)
                 {
-                    slot = FreeBufferSlot(onboard);
-                    if (slot <= 0) { failReason = "BufferFull"; MrmpDb.SetStepState(s.Id, StepState.Failed, failReason); break; }
+                    int wantSlot = ParamInt(prm, "buffer_slot", 0);
+                    if (wantSlot > 0 && (onboard.ContainsValue(wantSlot) || IsBufferLoaded(wantSlot))) { failReason = "BufferSlotOccupied:" + wantSlot; MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Failed, failReason); break; }
+                    slot = wantSlot > 0 ? wantSlot : FreeBufferSlot(onboard);
+                    if (slot <= 0) { failReason = "BufferFull"; MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Failed, failReason); break; }
                 }
                 else
                 {
-                    if (!onboard.TryGetValue(s.CarrierId, out slot)) { failReason = "CarrierNotOnboard:" + s.CarrierId; MrmpDb.SetStepState(s.Id, StepState.Failed, failReason); break; }
-                    MissionEvent(m, MrmpEvent.CarrierUninstalled, MrmpEvent.RobotBuffer, s.CarrierId, "Carrier uninstalled from robot buffer", s, prm);
+                    if (!onboard.TryGetValue(step.CarrierId, out slot)) { failReason = "CarrierNotOnboard:" + step.CarrierId; MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Failed, failReason); break; }
+                    step.BufferSlot = slot;
+                    MissionEvent(mission, MrmpEvent.CarrierUninstalled, MrmpEvent.RobotBuffer, step.CarrierId, "Carrier uninstalled from robot buffer", step, prm);
                 }
 
-                if (!HandleTransfer(s, st, slot, acquire, out failReason)) { MrmpDb.SetStepState(s.Id, StepState.Failed, failReason); break; }
+                if (!HandleTransfer(step, st, slot, stationSlot, prm, acquire, out failReason)) { MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Failed, failReason); break; }
 
                 if (acquire)
                 {
-                    onboard[s.CarrierId] = slot;
-                    MissionEvent(m, MrmpEvent.CarrierAcquired, s.StationId, s.CarrierId, "Carrier acquired", s, prm);
-                    MissionEvent(m, MrmpEvent.CarrierInstalled, MrmpEvent.RobotBuffer, s.CarrierId, "Carrier installed to robot buffer", s, prm);
+                    onboard[step.CarrierId] = slot;
+                    step.BufferSlot = slot;
+                    try { MrmpDb.SetStepBufferSlot(step.MissionId, step.Seq, slot); } catch (Exception ex) { MrmpLog.WriteSystemLog("MRMP", $"Step {step.MissionId}#{step.Seq} 寫入 buffer_slot 失敗：{ex.Message}"); }
+                    MissionEvent(mission, MrmpEvent.CarrierAcquired, step.StationId, step.CarrierId, "Carrier acquired", step, prm);
+                    MissionEvent(mission, MrmpEvent.CarrierInstalled, MrmpEvent.RobotBuffer, step.CarrierId, "Carrier installed to robot buffer", step, prm);
                 }
                 else
                 {
-                    onboard.Remove(s.CarrierId);
-                    MissionEvent(m, MrmpEvent.CarrierDeposited, s.StationId, s.CarrierId, "Carrier deposited", s, prm);
+                    onboard.Remove(step.CarrierId);
+                    MissionEvent(mission, MrmpEvent.CarrierDeposited, step.StationId, step.CarrierId, "Carrier deposited", step, prm);
                 }
-                MrmpDb.SetStepState(s.Id, StepState.Done);
-                lastStep = s;
+                MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Done);
+                lastStep = step;
             }
 
             if (failReason == null)
             {
                 if (lastStation != null && lastStep != null)
-                    MissionEvent(m, MrmpEvent.RobotDeparted, lastStation, null, "Robot departed", lastStep, null);
-                MrmpDb.SetMissionState(m.MissionId, MissionState.Completed);
-                MissionStatus(m.MissionId, MissionState.Completed, lastStation);
-                Log.WriteSystemLog("Mission", $"Mission {m.MissionId} 完成");
+                    MissionEvent(mission, MrmpEvent.RobotDeparted, lastStation, null, "Robot departed", lastStep, null);
+                MrmpDb.SetMissionState(mission.MissionId, MissionState.Completed);
+                MissionStatus(mission.MissionId, MissionState.Completed, lastStation);
+                Log.WriteSystemLog("Mission", $"任務 {mission.MissionId} 完成");
             }
             else if (failReason == "Break")
             {
-                MrmpDb.SetMissionState(m.MissionId, MissionState.Aborted, null, failReason);
-                MissionStatus(m.MissionId, MissionState.Aborted, lastStation);
-                Log.WriteSystemLog("Mission", $"Mission {m.MissionId} 中止");
+                MrmpDb.SetMissionState(mission.MissionId, MissionState.Aborted, failReason);
+                MissionStatus(mission.MissionId, MissionState.Aborted, lastStation);
+                Log.WriteSystemLog("Mission", $"任務 {mission.MissionId} 中止");
             }
             else
             {
-                MrmpDb.SetMissionState(m.MissionId, MissionState.Failed, null, failReason);
-                MissionStatus(m.MissionId, MissionState.Failed, lastStation);
+                MrmpDb.SetMissionState(mission.MissionId, MissionState.Failed, failReason);
+                MissionStatus(mission.MissionId, MissionState.Failed, lastStation);
                 SendAlarm(AlarmTable.CoreMissionFail);
-                Log.WriteSystemLog("Mission", $"Mission {m.MissionId} 失敗：{failReason}");
+                MrmpLog.Write("MRMP", $"Mission {mission.MissionId} 失敗原因：{failReason}");
+                Log.WriteSystemLog("Mission", $"任務 {mission.MissionId} 失敗：{DescribeFailure(failReason)}");
             }
             CurrentMissionId = string.Empty;
             CurrentStepText = string.Empty;
         }
 
+        private static string DescribeFailure(string reason)
+        {
+            if (string.IsNullOrEmpty(reason)) return "原因未提供，請查看詳細記錄";
+            int separator = reason.IndexOf(':');
+            string code = separator < 0 ? reason : reason.Substring(0, separator);
+            string detail = separator < 0 ? "" : reason.Substring(separator + 1);
+            string description;
+            switch (code)
+            {
+                case "Break": description = "使用者中斷"; break;
+                case "StationNotFound": description = "找不到任務站點"; break;
+                case "MapStationNotFound": description = "地圖找不到站點"; break;
+                case "MapNotLoaded": description = "地圖尚未載入"; break;
+                case "NoMrState": description = "尚未收到 MR 位置"; break;
+                case "BufferSlotOccupied": description = "車上儲位已被占用"; break;
+                case "BufferFull": description = "車上儲位已滿"; break;
+                case "CarrierNotOnboard": description = "車上找不到指定載具"; break;
+                case "PlanFail": description = "路徑規劃失敗"; break;
+                case "LanePathFail": description = "窄巷路徑規劃失敗"; break;
+                case "LaneNoGateway": description = "找不到窄巷出入口"; break;
+                case "DockTargetInLane": description = "充電站位於窄巷內，無法對接"; break;
+                case "MqttSendFail": description = "移動指令發送失敗"; break;
+                case "ArriveTimeout": description = "等待到站逾時"; break;
+                case "DockFail": description = "對接失敗"; break;
+                case "UndockFail": description = "離開對接站失敗"; break;
+                case "TranslateFail": description = "平移失敗"; break;
+                case "E84Fail": description = "E84 交握失敗"; break;
+                case "E84SetChannelFail": description = "E84 頻道設定失敗"; break;
+                case "E84TransferStartFail": description = "E84 開始取放失敗"; break;
+                case "E84TransferFinishFail": description = "E84 完成取放失敗"; break;
+                case "E84HandoverFail": description = "E84 交握結束失敗"; break;
+                case "UrNotReady": description = "UR 手臂尚未就緒"; break;
+                case "UrStageInvalid": description = "UR 手臂站位設定無效"; break;
+                case "UrSendFail": description = "UR 手臂指令發送失敗"; break;
+                case "UrEndTimeout": description = "等待 UR 手臂動作完成逾時"; break;
+                case "UrNoResult": description = "未收到 UR 手臂動作結果"; break;
+                default: return reason;
+            }
+            return string.IsNullOrEmpty(detail) ? description : description + "：" + detail;
+        }
+
+        private static int ParamInt(JToken prm, string name, int defaultValue)
+        {
+            int value;
+            JToken token = prm?[name];
+            return token != null && int.TryParse(token.ToString(), out value) ? value : defaultValue;
+        }
+
+        /// <summary>挑選 MR Buffer 空儲位：略過本任務已佔用及有料者，優先空儲位，其次未知</summary>
         private int FreeBufferSlot(Dictionary<string, int> onboard)
         {
-            int max = MrmpMissionService.DefaultMaxCarrier();
-            for (int i = 1; i <= max; i++)
-                if (!onboard.ContainsValue(i)) return i;
-            return 0;
+            int unknownSlot = 0;
+            for (int i = 1; i <= MR_Buffer.SlotCount; i++)
+            {
+                if (onboard.ContainsValue(i)) continue;
+                MR_Buffer.BufferState state = Mobile_Robot != null ? Mobile_Robot.Buffer.GetState(i) : MR_Buffer.BufferState.Unknown;
+                if (state == MR_Buffer.BufferState.Empty) return i;
+                if (state == MR_Buffer.BufferState.Unknown && unknownSlot == 0) unknownSlot = i;
+            }
+            if (unknownSlot > 0)
+                MrmpLog.Write("MRMP", $"MR Buffer 無確認為空的儲位，使用狀態未知的 MR{unknownSlot}");
+            return unknownSlot;
+        }
+
+        private bool IsBufferLoaded(int slot)
+        {
+            return Mobile_Robot != null && Mobile_Robot.Buffer.GetState(slot) == MR_Buffer.BufferState.Loaded;
         }
 
         private void MissionStatus(string missionId, MissionState state, string target)
         {
-            try { MrmpDb.SetMissionState(missionId, state, target); } catch { }
+            try { MrmpDb.SetMissionState(missionId, state); }
+            catch (Exception ex) { MrmpLog.WriteSystemLog("MRMP", $"Mission {missionId} 寫入 DB 狀態失敗：{ex.Message}"); }
             if (Mrmp == null) return;
-            RunWithTimeout(() => Mrmp.ReportMissionStatusAsync(missionId, state, target), SendTimeoutMs, "MRMP 狀態回報");
+            bool ok = RunWithTimeout(() => Mrmp.ReportMissionStatusAsync(missionId, state, target), SendTimeoutMs, "MRMP 狀態回報");
+            MrmpLog.Write("MRMP", $"狀態回報 mission={missionId} state={state} target={target}{(ok ? "" : " (送出失敗)")}");
+            if (!ok) Log.WriteSystemLog("MRMP", $"任務 {missionId} 狀態回報失敗");
         }
 
-        private void MissionEvent(MrMission m, string eventType, string locationId, string carrierId, string message, MrStep step, JToken prm)
+        private void MissionEvent(MrMission mission, string eventType, string locationId, string carrierId, string message, MrStep step, JToken prm)
         {
             if (Mrmp == null) return;
             string actionId = step != null ? step.MrmpActionId : null;
-            RunWithTimeout(() => Mrmp.ReportEventAsync(m.MissionId, eventType, locationId, carrierId, message, actionId, prm, locationId), SendTimeoutMs, "MRMP 事件回報");
+            bool ok = RunWithTimeout(() => Mrmp.ReportEventAsync(mission.MissionId, eventType, locationId, carrierId, message, actionId, prm, locationId, step?.BufferSlot), SendTimeoutMs, "MRMP 事件回報");
+            MrmpLog.Write("MRMP", $"事件回報 mission={mission.MissionId} event={eventType} loc={locationId} carrier={carrierId}{(ok ? "" : " (送出失敗)")}");
+            if (!ok) Log.WriteSystemLog("MRMP", $"任務 {mission.MissionId} 事件回報失敗：{eventType}");
         }
 
-        /// <summary>以 AGVMap A* 規劃並派送至站點，等待到站</summary>
-        private bool MoveToStation(MrStation st, out string reason)
+		/// <summary>單一 Order 依序以多個 translateKeepingYaw Action 經過 points，每個終點帶自己的 yaw (無則用 fallbackYaw)，等待完成</summary>
+		private bool TranslateAlongLane(IList<MapPoint> points, double? fallbackYaw, out string reason)
+		{
+			reason = null;
+			if (points == null || points.Count == 0) return true;
+			var targets = new List<MRControl.TranslateTarget>();
+			foreach (var p in points)
+			{
+				MR_PathFinder.MapToWorld(p.X, p.Y, out double wx, out double wy);
+				double? mapYaw = p.Yaw ?? fallbackYaw;
+				targets.Add(new MRControl.TranslateTarget { X = wx, Y = wy, HeadingDeg = mapYaw.HasValue ? mapYaw.Value * 180.0 / Math.PI : (double?)null });
+			}
+			var pose = Mobile_Robot.LastState?.agvPosition;
+			var shown = new List<AGVMapControl.WorldPointInfo>();
+			if (pose != null) shown.Add(new AGVMapControl.WorldPointInfo { Name = "MR", X = pose.x, Y = pose.y, HeadingDeg = pose.theta * 180.0 / Math.PI });
+			for (int i = 0; i < points.Count; i++)
+				shown.Add(new AGVMapControl.WorldPointInfo { Name = points[i].Name ?? points[i].ID, X = targets[i].X, Y = targets[i].Y, HeadingDeg = targets[i].HeadingDeg ?? (pose != null ? pose.theta * 180.0 / Math.PI : (double?)null) });
+			Mobile_Robot.Log.Write("Interaction", "translateKeepingYaw → " + string.Join(" → ", shown.Skip(pose != null ? 1 : 0).Select(FormatWorldPoint)) + (pose != null ? " (MR 起點 " + FormatWorldPoint(shown[0]) + ")" : ""));
+			MR_PathFinder.ShowTranslatePoints(shown);
+			_arrived.Reset();
+			if (!RunWithTimeout(() => Mobile_Robot.SendTranslatePathAsync(targets), SendTimeoutMs, "送出 Translate Order")) { reason = "MqttSendFail"; return false; }
+			if (!WaitArrival(TimeSpan.FromSeconds(MrmpInt("ArriveTimeoutSec", 600)))) { reason = CycleMoveFailReason(); return false; }
+			Mobile_Robot.CurrentInteractionStation = points[points.Count - 1].ID;
+			return true;
+		}
+
+		private static string FormatWorldPoint(AGVMapControl.WorldPointInfo p)
+		{
+			return $"{p.Name}(x={p.X:F2}, y={p.Y:F2}{(p.HeadingDeg.HasValue ? $", yaw={p.HeadingDeg.Value:F1}°" : "")})";
+		}
+
+		private string FormatMapPoint(MapPoint p)
+		{
+			MR_PathFinder.MapToWorld(p.X, p.Y, out double wx, out double wy);
+			return $"{p.Name ?? p.ID}(x={wx:F2}, y={wy:F2})";
+		}
+
+		/// <summary>判斷目前所在的窄巷節點 (含站點本身)：位置推定為準，狀態欄位與之不一致時記 log</summary>
+		private MapPoint ResolveCurrentLaneNode()
+		{
+			MapPoint byState = string.IsNullOrEmpty(Mobile_Robot.CurrentInteractionStation) ? null : MR_PathFinder.FindStationByName(Mobile_Robot.CurrentInteractionStation);
+			var pose = Mobile_Robot.LastState?.agvPosition;
+			if (pose == null) return byState;
+			double laneTolerance = Math.Max(0, MrmpInt("InteractionToleranceMm", 500)) / 1000.0;
+			double gatewayTolerance = Math.Max(0, MrmpInt("InteractionGatewayToleranceMm", 100)) / 1000.0;
+			MapPoint byPos = MR_PathFinder.FindLaneNodeByPosition(pose.x, pose.y, laneTolerance, gatewayTolerance);
+			if (byState != null && (byPos == null || byPos.ID != byState.ID))
+				Log.WriteSystemLog("Interaction", $"記錄節點 {byState.Name ?? byState.ID} 與位置推定 {(byPos == null ? "無" : (byPos.Name ?? byPos.ID))} 不一致，以位置推定為準");
+			return byPos;
+		}
+
+		private double MapDistM(MapPoint a, double bx, double by)
+		{
+			double dx = a.X - bx, dy = a.Y - by;
+			return Math.Sqrt(dx * dx + dy * dy) * MR_PathFinder.MetersPerPixel;
+		}
+
+		/// <summary>以 AGVMap A* 規劃並派送至站點，等待到站；目標或起點在窄巷圖內時改以 translate 路徑通過窄巷</summary>
+		private bool MoveToStation(MrStation st, out string reason)
+		{
+			reason = null;
+			string prefix = Simulate ? "模擬：" : "";
+			Log.WriteSystemLog("Mobile_Robot", $"{prefix}MR 前往站點 {st.StationId}");
+			if (Simulate)
+			{
+				SleepBreakable(1000);
+				if (BreakFlag) { reason = "Break"; return false; }
+			}
+			else
+			{
+				var pt = FindMapPoint(st);
+				if (pt == null) { reason = "MapStationNotFound:" + st.StationId; return false; }
+				if (!MoveToMapPoint(pt, out reason, st.IsChargeStation)) return false;
+			}
+			Log.WriteSystemLog("Mobile_Robot", $"{prefix}MR 已到達站點 {st.StationId}");
+			return true;
+		}
+
+		/// <summary>mr_station 對應的地圖點位 (map_name 未設定時用 station_id)</summary>
+		private MapPoint FindMapPoint(MrStation st)
+		{
+			return MR_PathFinder.FindStationByName(string.IsNullOrEmpty(st.MapName) ? st.StationId : st.MapName);
+		}
+
+		/// <summary>移動到地圖點位；目標或起點在窄巷圖內時改以 translate 路徑通過窄巷</summary>
+		private bool MoveToMapPoint(MapPoint pt, out string reason, bool dock = false)
+		{
+			reason = null;
+			_e84ChannelStation = null;
+			if (BreakFlag) { reason = "Break"; return false; }
+			if (Mobile_Robot.IsDocked && !RunWithTimeout(() => Mobile_Robot.UndockAsync(), UndockWaitMs, "Undock")) { reason = "UndockFail"; return false; }
+
+			var pose = Mobile_Robot.LastState?.agvPosition;
+			if (pose == null) { reason = "NoMrState"; return false; }
+			MR_PathFinder.WorldToMap(pose.x, pose.y, out double sx, out double sy);
+
+			bool targetInLane = MR_PathFinder.IsLaneNode(pt.ID);
+			if (dock && targetInLane) { reason = "DockTargetInLane:" + pt.ID; return false; }
+			var cur = ResolveCurrentLaneNode();
+			Mobile_Robot.CurrentInteractionStation = cur?.ID;
+
+			var navTarget = pt;
+			List<MapPoint> afterLane = null;
+			if (cur != null && targetInLane)
+			{
+				var lane = MR_PathFinder.FindLanePath(cur.ID, pt.ID, out double _);
+				if (lane == null) { reason = "LanePathFail:" + cur.ID + "->" + pt.ID; return false; }
+				return TranslateAlongLane(lane.Skip(1).ToList(), null, out reason);
+			}
+			if (cur != null)
+			{
+				MapPoint exitGate = null; List<MapPoint> exitPath = null; double best = double.MaxValue;
+				foreach (var g in MR_PathFinder.GetLaneGateways())
+				{
+					var lp = MR_PathFinder.FindLanePath(cur.ID, g.ID, out double len);
+					if (lp == null) continue;
+					double cost = len + MapDistM(g, pt.X, pt.Y);
+					if (cost < best) { best = cost; exitGate = g; exitPath = lp; }
+				}
+				if (exitGate == null) { reason = "LaneNoGateway:" + cur.ID; return false; }
+				Mobile_Robot.Log.Write("Interaction", $"離開窄巷：{FormatMapPoint(cur)} → gateway {FormatMapPoint(exitGate)}");
+				if (exitPath.Count > 1 && !TranslateAlongLane(exitPath.Skip(1).ToList(), null, out reason)) return false;
+				if (exitGate.ID == pt.ID) return true;
+				MR_PathFinder.WorldToMap(Mobile_Robot.LastState?.agvPosition?.x ?? pose.x, Mobile_Robot.LastState?.agvPosition?.y ?? pose.y, out sx, out sy);
+			}
+			else if (targetInLane)
+			{
+				MapPoint entryGate = null; List<MapPoint> entryPath = null; double best = double.MaxValue;
+				foreach (var g in MR_PathFinder.GetLaneGateways())
+				{
+					var lp = MR_PathFinder.FindLanePath(g.ID, pt.ID, out double len);
+					if (lp == null) continue;
+					double cost = MapDistM(g, sx, sy) + len;
+					if (cost < best) { best = cost; entryGate = g; entryPath = lp; }
+				}
+				if (entryGate == null) { reason = "LaneNoGateway:" + pt.ID; return false; }
+				Mobile_Robot.Log.Write("Interaction", $"進入窄巷：先導航到 gateway {FormatMapPoint(entryGate)}，再 translate 到 {FormatMapPoint(pt)}");
+				navTarget = entryGate;
+				afterLane = entryPath.Skip(1).ToList();
+			}
+
+			var start = new RoutePoint { X = sx, Y = sy, IsCurrentPosition = true };
+			var target = new RoutePoint { X = navTarget.X, Y = navTarget.Y, StationId = navTarget.ID.ToString(), Theta = navTarget.Yaw };
+			var route = MR_PathFinder.PlanFreeRoute(new List<RoutePoint> { start, target }, diagnoseOnFail: false);
+			if (route == null || !route.Success) { reason = "PlanFail:" + (pt.Name ?? pt.ID); return false; }
+			route.FinalMove = dock || afterLane != null
+				? VdaFinalMoveType.None
+				: VdaFinalMoveType.TranslateKeepingYaw;
+			route.EndName = navTarget.Name ?? navTarget.ID.ToString();
+			route.StartName = route.StartName ?? "MR";
+
+			_arrived.Reset();
+			MR_PathFinder.ShowDispatchedRoute(route);
+			if (!RunWithTimeout(() => Mobile_Robot.DispatchRouteAsync(route), SendTimeoutMs, "送出 Order")) { reason = "MqttSendFail"; return false; }
+			if (!WaitArrival(TimeSpan.FromSeconds(MrmpInt("ArriveTimeoutSec", 600))))
+			{
+				reason = CycleMoveFailReason();
+				return false;
+			}
+			Mobile_Robot.CurrentInteractionStation = null;
+			if (afterLane != null && afterLane.Count > 0 && !TranslateAlongLane(afterLane, null, out reason)) return false;
+			return true;
+		}
+
+
+        /// <summary>E84 交握
+        private bool HandleTransfer(MrStep step, MrStation st, int bufferSlot, int stationSlot, JToken prm, bool acquire, out string reason)
         {
             reason = null;
-            var pt = MR_PathFinder.FindStationByName(string.IsNullOrEmpty(st.MapName) ? st.StationId : st.MapName);
-            if (pt == null) { reason = "MapStationNotFound:" + st.StationId; return false; }
-
-            if (Mobile_Robot.IsDocked && !RunWithTimeout(() => Mobile_Robot.UndockAsync(), UndockWaitMs, "Undock")) { reason = "UndockFail"; return false; }
-
-            var pose = Mobile_Robot.LastState?.agvPosition;
-            if (pose == null) { reason = "NoMrState"; return false; }
-            MR_PathFinder.WorldToMap(pose.x, pose.y, out double sx, out double sy);
-            var start = new RoutePoint { X = sx, Y = sy, IsCurrentPosition = true };
-            var target = new RoutePoint { X = pt.X, Y = pt.Y, StationId = pt.ID.ToString() };
-            var route = MR_PathFinder.PlanFreeRoute(new List<RoutePoint> { start, target }, diagnoseOnFail: false);
-            if (route == null || !route.Success) { reason = "PlanFail:" + st.StationId; return false; }
-            route.FinalMove = VdaFinalMoveType.TranslateKeepingYaw;
-            route.EndName = pt.Name ?? pt.ID.ToString();
-            route.StartName = route.StartName ?? "MR";
-
-            _arrived.Reset();
-            MR_PathFinder.ShowDispatchedRoute(route);
-            if (!RunWithTimeout(() => Mobile_Robot.DispatchRouteAsync(route), SendTimeoutMs, "送出 Order")) { reason = "MqttSendFail"; return false; }
-            if (!WaitArrival(TimeSpan.FromSeconds(MrmpInt("ArriveTimeoutSec", 600))))
+            string recipe = (string)prm?["recipe"], jobInfo = (string)prm?["job_info"];
+            if (recipe != null || jobInfo != null)
+                MrmpLog.Write("MRMP", $"Step {step.Seq} recipe={recipe} job_info={jobInfo}");
+            if (Simulate)
             {
-                reason = BreakFlag ? "Break"
-                       : Mobile_Robot.DockState == VdaDockState.Failed ? "DockFail:" + Mobile_Robot.DockFailReason
-                       : Mobile_Robot.TranslateFailed ? "TranslateFail:" + Mobile_Robot.TranslateFailReason
-                       : "ArriveTimeout";
-                return false;
+                MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.E84);
+                SleepBreakable(500);
+                MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Handling);
+                Log.WriteSystemLog("Simulate", $"Simulate {(acquire ? "pick" : "place")} {step.CarrierId} @ {st.StationId} slot {stationSlot} MR slot {bufferSlot}");
+                SleepBreakable(500);
+                return !BreakFlag;
             }
-            return true;
-        }
-
-        /// <summary>E84 交握 → UR 取放 → E84 完成</summary>
-        private bool HandleTransfer(MrStep s, MrStation st, int bufferSlot, bool acquire, out string reason)
-        {
-            reason = null;
-            bool e84 = MrmpInt("E84Enable", 1) == 1 && st.E84Index >= 0;
+            bool e84 = MrmpInt("E84Enable", 1) == 1 && st.UseE84;
             bool ur = MrmpInt("UrEnable", 1) == 1;
 
+            int e84Units = e84 ? Mobile_Robot.E84StationUnitCount : 0;
             if (e84)
             {
-                MrmpDb.SetStepState(s.Id, StepState.E84);
-                bool ready = RunWithTimeout(() => acquire ? Mobile_Robot.E84UnloadStartAsync(st.E84StationNo) : Mobile_Robot.E84LoadStartAsync(st.E84StationNo),
-                    MrmpInt("E84TimeoutSec", 120) * 1000, "E84 交握");
-                if (!ready) { reason = "E84Fail"; return false; }
-                if (!RunWithTimeout(() => Mobile_Robot.E84TransferStartAsync(), SendTimeoutMs, "E84 TransferStart")) { reason = "E84TransferStartFail"; return false; }
+                MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.E84);
+                if (e84Units == 0) { reason = "E84Fail"; return false; }
+                if (!E84PrepareStation(st, out reason)) return false;
+                // Mission 每個 Step 為獨立一輪交握 (不帶 CONT)；STN 依 station_slot 以二進位輸出 (slot 3 = STN_1 + STN_2)
+                if (!E84Begin(e84Units, acquire, stationSlot, false, out reason)) return false;
             }
 
-            MrmpDb.SetStepState(s.Id, StepState.Handling);
+            MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Handling);
             if (ur)
             {
                 if (!(Mobile_Robot.UR?.IsReady ?? false)) { reason = "UrNotReady"; return false; }
                 string urReason;
-                // Transfer: target "Tool" = Tool→MR buffer (取), "MR" = MR buffer→Tool (放)
-                bool ok = UrRunAndWait(UR_Robot.URCommand.Transfer, acquire ? "Tool" : "MR", bufferSlot, MrmpInt("UrTimeoutSec", 120) * 1000, out urReason);
-                if (!ok) { reason = urReason ?? "UrFail"; return false; }
+                if (!UrTransferAndWait(st, stationSlot, bufferSlot, acquire, out urReason)) { reason = urReason ?? "UrFail"; return false; }
             }
 
-            if (e84)
-            {
-                if (!RunWithTimeout(() => Mobile_Robot.E84TransferFinishAsync(), SendTimeoutMs, "E84 TransferFinish")) { reason = "E84TransferFinishFail"; return false; }
-            }
+            if (e84 && !E84End(e84Units, out reason)) return false;
             return true;
+        }
+
+        /// <summary>已完成 E84 RS232 ID/CH 設定的站點；移動時清除，到站後第一次取放重設</summary>
+        private string _e84ChannelStation;
+        /// <summary>SELECT ON 一次設定兩顆 E84 (含 BC 重試與整組重設) 的等待上限</summary>
+        private const int E84ChannelTimeoutMs = 30000;
+
+        /// <summary>依 mr_station 的 e84_N_id / e84_N_ch 切換兩顆 E84 (未設定則沿用 Setting)；共用 SELECT，故同一次 SELECT ON 內整組設定</summary>
+        private bool E84PrepareStation(MrStation st, out string reason)
+        {
+            reason = null;
+            if (_e84ChannelStation == st.StationId) return true;
+            var ids = new string[2];
+            var chs = new int?[2];
+            for (int u = 0; u < 2; u++)
+            {
+                string id = st.GetE84Id(u);
+                int? ch = st.GetE84Ch(u);
+                if (string.IsNullOrWhiteSpace(id) || !ch.HasValue) continue;
+                ids[u] = id.Trim();
+                chs[u] = ch;
+            }
+            E84Log($"站點 {st.StationId} 切換 ID/CH：E84_1={ids[0]}/{chs[0]}，E84_2={ids[1]}/{chs[1]}");
+            if (!RunWithTimeout(() => Mobile_Robot.E84SetStationChannelsAsync(ids, chs), E84ChannelTimeoutMs, "E84 切換 ID/CH"))
+            { reason = "E84SetChannelFail"; E84Log($"站點 {st.StationId} 切換 ID/CH 失敗", true); return false; }
+            _e84ChannelStation = st.StationId;
+            return true;
+        }
+
+        /// <summary>流程細節寫入 E84 log，異常另行通知操作人員。</summary>
+        private void E84Log(string message, bool isError = false)
+        {
+            if (isError) Log.WriteSystemLog("E84", message);
+            Mobile_Robot.E84Cantops?.WriteFlowLog(message);
+        }
+
+        /// <summary>E84 交握到 READY 後 TransferStart (CONT → BUSY)。cont=true 表示本輪後還有連續取放</summary>
+        private bool E84Begin(int units, bool acquire, int stationSlot, bool cont, out string reason)
+        {
+            reason = null;
+            E84Log($"交握開始：{(acquire ? "Unload(取)" : "Load(放)")} slot {stationSlot}，CONT={(cont ? "ON" : "OFF")}");
+            bool ready = RunWithTimeout(() => RunAllE84(units, u => Mobile_Robot.E84StationStartAsync(u, acquire, stationSlot, cont)),
+                MrmpInt("E84TimeoutSec", 120) * 1000, "E84 交握");
+            if (!ready) { reason = "E84Fail"; E84Log("交握失敗 (未到 READY)", true); return false; }
+            if (!RunWithTimeout(() => RunAllE84(units, u => Mobile_Robot.E84TransferStartAsync(u)), SendTimeoutMs, "E84 TransferStart")) { reason = "E84TransferStartFail"; E84Log("交握開始取放失敗", true); return false; }
+            E84Log("READY 完成，已 BUSY ON，可開始 UR 動作");
+            return true;
+        }
+
+        /// <summary>E84 TransferFinish (BUSY OFF → COMPT ON) 後等待交握結束回到 Idle，下一輪才能開始</summary>
+        private bool E84End(int units, out string reason)
+        {
+            reason = null;
+            E84Log("UR 動作完成，送出 TransferFinish");
+            if (!RunWithTimeout(() => RunAllE84(units, u => Mobile_Robot.E84TransferFinishAsync(u)), SendTimeoutMs, "E84 TransferFinish")) { reason = "E84TransferFinishFail"; E84Log("交握完成取放失敗", true); return false; }
+            if (!RunWithTimeout(() => RunAllE84(units, u => Mobile_Robot.E84WaitHandoverAsync(u, SendTimeoutMs)), SendTimeoutMs + 2000, "E84 交握結束")) { reason = "E84HandoverFail"; E84Log("等待交握結束失敗", true); return false; }
+            E84Log("交握結束 (COMPT/VALID/CS OFF，回到 Idle)");
+            return true;
+        }
+
+        /// <summary>同時對前 count 顆 E84 執行同一動作，全部成功才回傳 true</summary>
+        private static async Task<bool> RunAllE84(int count, Func<int, Task<bool>> action)
+        {
+            var tasks = new List<Task<bool>>();
+            for (int unit = 0; unit < count; unit++) tasks.Add(action(unit));
+            bool[] results = await Task.WhenAll(tasks);
+            return results.All(ok => ok);
         }
 
         /// <summary>寫入失敗紀錄、發 Alarm，回傳停止原因</summary>
@@ -552,9 +896,9 @@ namespace AML
         /// <summary>到站後 MR 實際位置與終點的距離 (m)</summary>
         private double CalcPosError(MapRouteData route)
         {
-            var p = Mobile_Robot.LastState?.agvPosition;
-            if (p == null || route.PathCoordinates.Count == 0) return double.NaN;
-            MR_PathFinder.WorldToMap(p.x, p.y, out double mx, out double my);
+            var position = Mobile_Robot.LastState?.agvPosition;
+            if (position == null || route.PathCoordinates.Count == 0) return double.NaN;
+            MR_PathFinder.WorldToMap(position.x, position.y, out double mx, out double my);
             var end = route.PathCoordinates[route.PathCoordinates.Count - 1];
             double dx = mx - end.X, dy = my - end.Y;
             return Math.Sqrt(dx * dx + dy * dy) * MR_PathFinder.MetersPerPixel;
@@ -563,13 +907,58 @@ namespace AML
         /// <summary>到站後 MR 朝向與終點指定朝向的差 (deg)；未指定終點朝向回傳 NaN</summary>
         private double CalcYawError(MapRouteData route)
         {
-            var p = Mobile_Robot.LastState?.agvPosition;
-            if (p == null || !route.EndTheta.HasValue) return double.NaN;
+            var position = Mobile_Robot.LastState?.agvPosition;
+            if (position == null || !route.EndTheta.HasValue) return double.NaN;
             double target = -route.EndTheta.Value;
-            double d = p.theta - target;
-            while (d > Math.PI) d -= 2 * Math.PI;
-            while (d < -Math.PI) d += 2 * Math.PI;
-            return Math.Abs(d) * 180.0 / Math.PI;
+            double yawDiff = position.theta - target;
+            while (yawDiff > Math.PI) yawDiff -= 2 * Math.PI;
+            while (yawDiff < -Math.PI) yawDiff += 2 * Math.PI;
+            return Math.Abs(yawDiff) * 180.0 / Math.PI;
+        }
+        //=====Cycle Background=====
+        private void BG_AutoRun_DoWork(object sender, DoWorkEventArgs e)
+        {
+            RefreshSystem();
+            RefreshData();
+            BreakFlag = false;
+            e.Result = false;
+            int pollMs = Math.Max(200, MrmpInt("MissionPollMs", 1000));
+            Log.WriteSystemLog("Mission", "Mission 執行迴圈啟動");
+
+            try
+            {
+                while (!BreakFlag)
+                {
+                    MrMission mission = null;
+                    try { mission = MrmpDb.GetNextMission(MissionState.Pending); }
+                    catch (Exception ex) { LogOnce("讀取 Mission 失敗：" + ex.Message); return; }
+
+                    if (mission == null) { Log.WriteSystemLog("完成派貨任務"); return; }
+                    if (!Simulate)
+                    {
+                        if (!MR_PathFinder.IsMapLoaded) { LogOnce("地圖尚未載入，Mission 等待中"); Thread.Sleep(1000); continue; }
+                        if (Mobile_Robot.LastState?.agvPosition == null) { LogOnce("尚未收到 MR state，Mission 等待中"); Thread.Sleep(1000); continue; }
+                        if (Mobile_Robot.IsLowBattery) { GoChargeAndWait(); continue; }
+                        string notReady = Mobile_Robot.CheckReadyForDispatch();
+                        if (notReady != null) { LogOnce("MR 未就緒：" + notReady); SleepBreakable(pollMs); continue; }
+                    }
+                    _lastWaitMsg = null;
+
+                    RunMission(mission);
+                }
+                e.Result = true;
+            }
+            catch (Exception ex)
+            {
+                SendAlarm(AlarmTable.CoreMissionLoopException);
+                Log.WriteSystemLog("Mission", "Mission 迴圈例外：" + ex);
+            }
+            finally
+            {
+                CurrentMissionId = string.Empty;
+                CurrentStepText = string.Empty;
+                Log.WriteSystemLog("Mission", "Mission 執行迴圈結束");
+            }
         }
         private void BG_AutoRun_Completed(object sender, RunWorkerCompletedEventArgs e)
         {
@@ -577,109 +966,140 @@ namespace AML
             RefreshSystem();
         }
 
-        private void BG_CycleRun_DoWork(object sender, DoWorkEventArgs e)
-        {
-            BreakFlag = false;
-            e.Result = false;
-            var cfg = LoadCycleConfig();
-            var arriveTimeout = TimeSpan.FromSeconds(cfg.ArriveTimeoutSec);
-            int urTimeoutMs = cfg.UrTimeoutSec * 1000;
-            int stepNo = e.Argument is int n && n >= 1 && n <= 5 ? n : 0;
-            string step = "Init";
-            Log.WriteSystemLog("CycleTest", stepNo == 0
-                ? "CycleRun 測試開始：WP_6 → 窄巷 Get/Put → 退回 WP_6 → 隨機站點"
-                : $"CycleRun 單步測試開始：Step {stepNo}");
+        /// <summary>
+        /// Cycle 依序經過的站點 (mr_station.station_id)，依資料表 type 決定動作：
+        /// WORK_STATION = 先放後取 slot 1~CycleSlotCount (E84 + UR，ur_stage 取自資料表)；CHARGE_STATION = Dock 充電。
+        /// 可自由增減，允許沒有充電站或多個充電站。
+        /// </summary>
+        private static readonly string[] CycleStationIds = { "LWDA77", "LOHBM1", "dock_3" };
+        private const int CycleSlotCount = 3;
 
+        private sealed class CycleStation
+        {
+            public MrStation Station;
+            public MapPoint Point;
+        }
+
+        /// <summary>Cycle 開始前先驗證所有站點，避免跑到一半才發現設定錯誤</summary>
+        private List<CycleStation> LoadCycleStations(bool e84Enable)
+        {
+            if (CycleStationIds.Length == 0) throw new Exception("Cycle 未設定站點");
+            var list = new List<CycleStation>();
+            foreach (string id in CycleStationIds)
+            {
+                var st = MrmpDb.GetStation(id);
+                if (st == null) throw new Exception("mr_station 找不到站點 " + id);
+                if (!st.Enable) throw new Exception("站點已停用：" + id);
+                if (!st.IsWorkStation && !st.IsChargeStation) throw new Exception($"站點 {id} type 無效：{st.Type}");
+                var pt = FindMapPoint(st);
+                if (pt == null) throw new Exception($"地圖缺少站點 {id} (map_name={st.MapName})");
+                if (st.IsChargeStation)
+                {
+                    if (!string.Equals(MrStationType.FromMapType(pt.StationTypeName), MrStationType.ChargeStation))
+                        throw new Exception($"站點 {id} 為充電站，但地圖點位不是充電站");
+                }
+                else
+                {
+                    if (!TryGetUrStage(st, out _)) throw new Exception($"站點 {id} ur_stage 無效：{st.UrStage}");
+                    if (Mobile_Robot.UR == null) throw new Exception("UR 未初始化");
+                    if (e84Enable && st.UseE84 && Mobile_Robot.E84StationUnitCount == 0) throw new Exception($"站點 {id} 需要 E84，但 E84 未初始化");
+                }
+                list.Add(new CycleStation { Station = st, Point = pt });
+            }
+            Log.WriteSystemLog("Cycle", "Cycle 站點：" + string.Join(" → ", list.Select(c => $"{c.Station.StationId}({(c.Station.IsChargeStation ? "充電" : c.Station.UrStage + (e84Enable && c.Station.UseE84 ? "+E84" : ""))})")));
+            return list;
+        }
+
+        /// <summary>工作站先放後取 slot 1~CycleSlotCount；每個 slot 一輪 E84 交握 (STN = slot)，CONT 保持到該站最後一輪 BUSY 前才解除</summary>
+        private void CycleTransferStation(MrStation st, bool e84Enable)
+        {
+            bool e84 = e84Enable && st.UseE84;
+            int units = e84 ? Mobile_Robot.E84StationUnitCount : 0;
+            string reason;
+            if (e84 && !E84PrepareStation(st, out reason)) throw new Exception("E84 切換 ID/CH 失敗：" + reason);
+            int total = CycleSlotCount * 2, round = 0;
             try
             {
-                // 0. 前置檢查
-                if (!MR_PathFinder.IsMapLoaded) throw new Exception("地圖尚未載入");
-                //if (Mobile_Robot.LastState?.agvPosition == null) throw new Exception("尚未收到 MR state");
-                //if (cfg.UrEnable && !(Mobile_Robot.UR?.IsReady ?? false)) throw new Exception("UR 未就緒 (未連線 / 非 Remote / Busy)");
-                if ((stepNo == 0 || stepNo == 1 || stepNo == 5) && Mobile_Robot.IsDocked)
+                for (int direction = 0; direction < 2; direction++)
                 {
-                    step = "Undock";
-                    if (!RunWithTimeout(() => Mobile_Robot.UndockAsync(), UndockWaitMs, "Undock")) throw new Exception("Undock 失敗");
+                    bool pick = direction == 1; // 先放後取
+                    for (int slot = 1; slot <= CycleSlotCount; slot++)
+                    {
+                        round++;
+                        if (BreakFlag) throw new OperationCanceledException();
+                        //if (!(Mobile_Robot.UR?.IsReady ?? false)) throw new Exception("UR 未就緒");
+                        bool cont = round < total;
+                        Log.WriteSystemLog("Cycle", $"站點 {st.StationId} {(pick ? "取料" : "放料")}，儲位 {slot}");
+                        Mobile_Robot.Log.Write("Cycle", $"{st.StationId} {(pick ? "Pick" : "Place")} slot {slot}" + (e84 ? (cont ? " (E84 CONT)" : " (E84 最後一輪)") : ""));
+                        if (e84 && !E84Begin(units, pick, slot, cont, out reason)) throw new Exception("E84 交握失敗：" + reason);
+                        if (!UrTransferAndWait(st, slot, slot, pick, out reason)) throw new Exception("Transfer 失敗：" + reason);
+                        if (e84 && !E84End(units, out reason)) throw new Exception("E84 交握結束失敗：" + reason);
+                    }
                 }
+            }
+            finally
+            {
+                if (e84)
+                {
+                    E84Log($"{st.StationId} 連續取放結束，解除 CONT");
+                    Mobile_Robot.E84ReleaseCont();
+                }
+            }
+        }
 
-                if (stepNo == 0 || stepNo == 1) { step = "EnterAisle"; CycleStep_EnterAisle(arriveTimeout); }
-                if (stepNo == 0 || stepNo == 2) { step = "UrGet"; CycleStep_UrRun(UR_Robot.URCommand.Get, true, cfg, urTimeoutMs, stepNo == 2); }
-                if (stepNo == 0 || stepNo == 3) { step = "UrPut"; CycleStep_UrRun(UR_Robot.URCommand.Put, false, cfg, urTimeoutMs, stepNo == 3); }
-                if (stepNo == 0 || stepNo == 4) { step = "ExitAisle"; CycleStep_ExitAisle(arriveTimeout); }
-                if (stepNo == 0 || stepNo == 5) { step = "RandomStation"; CycleStep_RandomStation(cfg, arriveTimeout); }
-
-                Log.WriteSystemLog("CycleTest", stepNo == 0 ? "CycleRun 測試完成" : $"CycleRun 單步 Step {stepNo} 完成");
+        private void BG_CycleRun_DoWork(object sender, DoWorkEventArgs e)
+        {
+            e.Result = false;
+            string step = "Init";
+            try
+            {
+                int normalChargeSec = ReadCycleChargeSeconds("NormalChargeSec", 10);
+                int lowChargeSec = ReadCycleChargeSeconds("LowChargeSec", 300);
+                if (!MR_PathFinder.IsMapLoaded) throw new Exception("地圖尚未載入");
+                bool e84Enable = MrmpInt("E84Enable", 1) == 1;
+                var stations = LoadCycleStations(e84Enable);
+                CycleTime = 0;
+                while (!BreakFlag)
+                {
+                    Log.WriteSystemLog("Cycle", $"開始 Cycle {CycleTime + 1}");
+                    foreach (var c in stations)
+                    {
+                        step = c.Station.StationId;
+                        CheckCycleReady();
+                        Log.WriteSystemLog("Mobile_Robot", $"MR 前往站點 {step}");
+                        if (!MoveToMapPoint(c.Point, out string moveReason, c.Station.IsChargeStation))
+                        {
+                            Mobile_Robot.Log.Write("Cycle", $"前往 {step} 失敗：{moveReason}");
+                            throw new Exception($"前往 {step} 失敗：" + DescribeFailure(moveReason));
+                        }
+                        Log.WriteSystemLog("Mobile_Robot", $"MR 已到達站點 {step}");
+                        // 以所在站點的 e84_enable 決定離站時 SELECT 是否要 ON (充電站為 0)
+                        Mobile_Robot.E84SelectStationEnabled = e84Enable && c.Station.UseE84;
+                        if (c.Station.IsChargeStation)
+                            WaitCycleCharge(normalChargeSec, lowChargeSec);
+                        else
+                            CycleTransferStation(c.Station, e84Enable);
+                    }
+                    CycleTime++;
+                    Log.WriteSystemLog("Cycle", $"Cycle {CycleTime} 完成");
+                }
                 e.Result = true;
             }
             catch (Exception ex)
             {
-                string msg = BreakFlag ? "使用者中斷" : ex.Message;
-                Log.WriteSystemLog("CycleTest", $"CycleRun 測試失敗 ({step})：{msg}");
+                Log.WriteSystemLog("Cycle", $"CycleRun 結束 ({step})：{(BreakFlag ? "使用者中斷" : ex.Message)}");
                 if (!BreakFlag) SendAlarm(AlarmTable.CoreCycleRunFail);
             }
         }
-
-        // 1. 原點 → WP_6，translateKeepingYaw 進窄巷
-        private void CycleStep_EnterAisle(TimeSpan arriveTimeout)
-        {
-            Log.WriteSystemLog("CycleTest", "1. 前往 WP_6 並進入窄巷");
-            _arrived.Reset();
-            if (!RunWithTimeout(() => Mobile_Robot.SendEnterAisleOrderAsync(), SendTimeoutMs, "送出進巷 Order")) throw new Exception("Order 送出失敗");
-            if (!WaitArrival(arriveTimeout)) throw new Exception(CycleMoveFailReason());
-        }
-
-        // 2. Robot Get / 3. Robot Put (force = true 時忽略 UrEnable)
-        private void CycleStep_UrRun(UR_Robot.URCommand cmd, bool toMr, CycleConfig cfg, int urTimeoutMs, bool force)
-        {
-            if (!force && !cfg.UrEnable) return;
-            Log.WriteSystemLog("CycleTest", cmd == UR_Robot.URCommand.Get ? "2. Robot Get (Tool->MR)" : "3. Robot Put (MR->Tool)");
-            if (!UrRunAndWait(UR_Robot.URCommand.Transfer, toMr ? "Tool" : "MR", cfg.UrSlot, urTimeoutMs, out string r)) throw new Exception(r ?? "UrFail");
-        }
-
-        // 4. 窄巷退回 WP_6
-        private void CycleStep_ExitAisle(TimeSpan arriveTimeout)
-        {
-            Log.WriteSystemLog("CycleTest", "4. 退出窄巷回 WP_6");
-            _arrived.Reset();
-            if (!RunWithTimeout(() => Mobile_Robot.SendExitAisleOrderAsync(), SendTimeoutMs, "送出出巷 Order")) throw new Exception("Order 送出失敗");
-            if (!WaitArrival(arriveTimeout)) throw new Exception(CycleMoveFailReason());
-        }
-
-        // 5. WP_6 → 隨機站點
-        private void CycleStep_RandomStation(CycleConfig cfg, TimeSpan arriveTimeout)
-        {
-            int rackIndex = 0;
-            var route = PlanCycleRoute(false, ref rackIndex, cfg.MinDistanceM, null, out MapPoint _, out double dist, out string planReason);
-            if (route == null) throw new Exception("路徑規劃失敗：" + planReason);
-            Log.WriteSystemLog("CycleTest", $"5. 前往隨機站點 {route.EndName}，距離 {dist:F2} m");
-            _arrived.Reset();
-            MR_PathFinder.ShowDispatchedRoute(route);
-            if (!RunWithTimeout(() => Mobile_Robot.DispatchRouteAsync(route), SendTimeoutMs, "送出 Order")) throw new Exception("Order 送出失敗");
-            if (!WaitArrival(arriveTimeout)) throw new Exception(CycleMoveFailReason());
-        }
-
-        public bool RunCycleStep(int step)
-        {
-            if (step < 1 || step > 5) return false;
-            if (Busy)
-            {
-                Log.WriteSystemLog("CycleTest", $"Step {step} 觸發失敗：流程執行中");
-                return false;
-            }
-            BG_CycleRun.RunWorkerAsync(step);
-            return true;
-        }
-
-        private string CycleMoveFailReason()
-        {
-            if (BreakFlag) return "Break";
-            if (Mobile_Robot.TranslateFailed) return "TranslateFail:" + Mobile_Robot.TranslateFailReason;
-            if (Mobile_Robot.DockState == VdaDockState.Failed) return "DockFail:" + Mobile_Robot.DockFailReason;
-            return "ArriveTimeout";
-        }
         private void BG_CycleRun_Completed(object sender, RunWorkerCompletedEventArgs e)
         {
-            if (!(e.Result is bool ok && ok))
+            if (e.Error != null)
+            {
+                BreakFlag = true;
+                Log.WriteSystemLog("Cycle", "CycleRun 背景工作例外：" + e.Error);
+                SendAlarm(AlarmTable.CoreCycleRunFail);
+            }
+            else if (!(e.Result is bool ok && ok))
                 BreakFlag = true;
             Log.WriteSystemLog("System", "CycleRun Control close");
             RefreshSystem();
@@ -694,7 +1114,6 @@ namespace AML
             Log.WriteSystemLog("System", "CycleRun Control close, Cycle 結束");
             RefreshSystem();
         }
-
 
         private void BG_ManualMonitor_DoWork(object sender, DoWorkEventArgs e)
         {
@@ -724,6 +1143,60 @@ namespace AML
         {
             Log.WriteSystemLog("System", "LoadPort 2 開始執行開關蓋完畢");
             RefreshSystem();
+        }
+        //=====Cycle Check=====
+        private static int ReadCycleChargeSeconds(string name, int defaultValue)
+        {
+            string value = XML.Read("Setting", "Setting/Cycle/" + name, defaultValue.ToString());
+            if (!int.TryParse(value, out int seconds) || seconds <= 0 || seconds > int.MaxValue / 1000)
+                throw new Exception("充電時間設定無效：" + name + "=" + value);
+            return seconds;
+        }
+
+        private void CheckCycleReady()
+        {
+            if (BreakFlag) throw new OperationCanceledException();
+            string reason = Mobile_Robot.CheckReadyForDispatch();
+            if (reason != null) throw new Exception("MR 未就緒：" + reason);
+        }
+
+        private void WaitCycleCharge(int normalSeconds, int lowSeconds)
+        {
+            var start = Stopwatch.StartNew();
+            while (!Mobile_Robot.IsCharging)
+            {
+                if (BreakFlag) throw new OperationCanceledException();
+                if (!Mobile_Robot.IsConnected) throw new Exception("等待充電時 MQTT 斷線");
+                if (start.Elapsed >= TimeSpan.FromSeconds(60)) throw new Exception("充電站未回報充電中");
+                SleepBreakable(100);
+            }
+            double battery = Mobile_Robot.BatteryPercent;
+            if (double.IsNaN(battery) || double.IsInfinity(battery) || battery < 0 || battery > 100)
+                throw new Exception("充電電量無效：" + battery);
+            int seconds = CycleChargeSeconds(battery, normalSeconds, lowSeconds);
+            Log.WriteSystemLog("Cycle", $"電量 {battery:F1}%，充電 {seconds} 秒");
+            start.Restart();
+            while (start.Elapsed < TimeSpan.FromSeconds(seconds))
+            {
+                if (BreakFlag) throw new OperationCanceledException();
+                if (!Mobile_Robot.IsConnected || !Mobile_Robot.IsCharging) throw new Exception("充電中斷或 MQTT 斷線");
+                SleepBreakable(100);
+            }
+            if (BreakFlag) throw new OperationCanceledException();
+        }
+
+        private static int CycleChargeSeconds(double battery, int normalSeconds, int lowSeconds)
+        {
+            return battery < 30 ? lowSeconds : normalSeconds;
+        }
+
+        private string CycleMoveFailReason()
+        {
+            if (BreakFlag) return "Break";
+            if (Mobile_Robot.OrderFailureReason != null) return "OrderFail:" + Mobile_Robot.OrderFailureReason;
+            if (Mobile_Robot.TranslateFailed) return "TranslateFail:" + Mobile_Robot.TranslateFailReason;
+            if (Mobile_Robot.DockState == VdaDockState.Failed) return "DockFail:" + Mobile_Robot.DockFailReason;
+            return "ArriveTimeout";
         }
         //=====Foup Flow Event=====
 
@@ -764,17 +1237,6 @@ namespace AML
                 this.Invoke(new MethodInvoker(delegate () { RefreshFoupList(); }));
                 return;
             }
-            try
-            {
-                DGV_FoupList.DataSource = MySQL.Read2DArray_Data("*", "pool_foupinfo", "1");
-                DGV_FoupList.ReadOnly = true;
-                DGV_FoupList.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            }
-            catch (Exception ex)
-            {
-                Log.WriteSystemLog("Core", $"RefreshFoupList failed: {ex.Message}");
-            }
-
             CoreAction?.Invoke(CoreActionItem.LotInfoChange);
         }
         public void RefreshCameraList()
@@ -805,10 +1267,6 @@ namespace AML
         private void BT_RefreshCJList_Click(object sender, EventArgs e)
         {
             RefreshCJList();
-        }
-        private void BT_RefreshFoupList_Click(object sender, EventArgs e)
-        {
-            RefreshFoupList();
         }
         private void BT_RefreshCameraList_Click(object sender, EventArgs e)
         {
@@ -986,41 +1444,74 @@ namespace AML
         private bool UrRunAndWait(UR_Robot.URCommand cmd, string target, int slot, int timeoutMs, out string reason)
         {
             reason = null;
-            bool ok = false;
-            string failReason = null;
             UR_Robot ur = Mobile_Robot.UR;
-            using (var done = new ManualResetEvent(false))
+            bool sent = false;
+            if (ur.InvokeRequired)
+                ur.Invoke(new MethodInvoker(delegate () { sent = ur.SendCommand(cmd, target, slot); }));
+            else
+                sent = ur.SendCommand(cmd, target, slot);
+            if (!sent) { reason = "UrSendFail"; return false; }
+            return WaitUrCommand(cmd, timeoutMs, out reason);
+        }
+
+        /// <summary>mr_station.ur_stage 轉 UR 站點類型；無效或 MR (車上暫存不能當站點) 回傳 false</summary>
+        private static bool TryGetUrStage(MrStation st, out UR_Robot.RobotStageType stage)
+        {
+            string text = st?.UrStage?.Trim();
+            return Enum.TryParse(text, true, out stage)
+                && !int.TryParse(text, out _)
+                && Enum.IsDefined(typeof(UR_Robot.RobotStageType), stage)
+                && stage != UR_Robot.RobotStageType.MR;
+        }
+
+        /// <summary>UR Transfer：Source/Target 分開指定 (站點 slot 與 MR slot)，站點端使用 mr_station.ur_stage，送出後等待結束</summary>
+        private bool UrTransferAndWait(MrStation st, int stSlot, int mrSlot, bool pick, out string reason)
+        {
+            reason = null;
+            UR_Robot ur = Mobile_Robot.UR;
+            if (ur == null) { reason = "UrNotReady"; return false; }
+            UR_Robot.RobotStageType stage;
+            if (!TryGetUrStage(st, out stage)) { reason = "UrStageInvalid:" + (st?.UrStage ?? ""); return false; }
+            if (ur.IsHome != true)
             {
-                Action<UR_Robot.URCommand, bool, string> handler = (c, s, r) =>
+                if (BreakFlag) { reason = "Break"; return false; }
+                Log.WriteSystemLog(ModuleName, "UR 不在 Home (" + (ur.IsHome == null ? "Unknown" : "Not Home") + ")，先執行 Home");
+                if (!UrRunAndWait(UR_Robot.URCommand.Home, null, 0, Math.Max(1, ur.TimeOut) * 1000, out reason))
                 {
-                    if (c != cmd) return;
-                    ok = s;
-                    failReason = r;
-                    try { done.Set(); } catch (ObjectDisposedException) { }
-                };
-                ur.CommandCompleted += handler;
-                try
-                {
-                    bool sent = false;
-                    if (ur.InvokeRequired)
-                        ur.Invoke(new MethodInvoker(delegate () { sent = ur.SendCommand(cmd, target, slot); }));
-                    else
-                        sent = ur.SendCommand(cmd, target, slot);
-                    if (!sent) { reason = "UrSendFail"; return false; }
-                    var sw = Stopwatch.StartNew();
-                    while (!done.WaitOne(100))
-                    {
-                        if (BreakFlag) { reason = "Break"; return false; }
-                        if (sw.ElapsedMilliseconds > timeoutMs) { reason = "UrEndTimeout"; return false; }
-                    }
-                    reason = failReason;
-                    return ok;
+                    reason = "UrHomeFail:" + (reason ?? "");
+                    return false;
                 }
-                finally
-                {
-                    ur.CommandCompleted -= handler;
-                }
+                if (ur.IsHome != true) { reason = "UrNotHome"; return false; }
+                Log.WriteSystemLog(ModuleName, "UR Home 完成，開始 Transfer");
             }
+            bool sent = false;
+            MethodInvoker send = delegate ()
+            {
+                if (BreakFlag) return;
+                sent = pick
+                    ? ur.CmdTransfer(stage, stSlot, UR_Robot.RobotStageType.MR, mrSlot, string.Empty)
+                    : ur.CmdTransfer(UR_Robot.RobotStageType.MR, mrSlot, stage, stSlot, string.Empty);
+            };
+            if (ur.InvokeRequired) ur.Invoke(send); else send();
+            if (!sent) { reason = "UrSendFail"; return false; }
+            return WaitUrCommand(UR_Robot.URCommand.Transfer, Math.Max(1, ur.TimeOut) * 1000, out reason);
+        }
+
+        /// <summary>輪詢等待 UR 指令結束 (統一在 Core 等待，避免跨執行緒問題)</summary>
+        private bool WaitUrCommand(UR_Robot.URCommand cmd, int timeoutMs, out string reason)
+        {
+            reason = null;
+            UR_Robot ur = Mobile_Robot.UR;
+            var sw = Stopwatch.StartNew();
+            while (ur.IsCommandPending(cmd))
+            {
+                if (BreakFlag) { reason = "Break"; return false; }
+                if (sw.ElapsedMilliseconds > timeoutMs) { reason = "UrEndTimeout"; return false; }
+                Thread.Sleep(50);
+            }
+            bool ok;
+            if (!ur.TryGetCommandResult(cmd, out ok, out reason)) { reason = "UrNoResult"; return false; }
+            return ok;
         }
 
         private const int SendTimeoutMs = 10000;
@@ -1031,14 +1522,31 @@ namespace AML
             var task = Task.Run(func);
             try
             {
-                if (task.Wait(timeoutMs)) return task.Result;
-                Log.WriteSystemLog(ModuleName, $"{what} 逾時 ({timeoutMs} ms)");
+                var sw = Stopwatch.StartNew();
+                while (!task.Wait(50))
+                {
+                    if (BreakFlag) { Log.WriteSystemLog(ModuleName, $"{what} 被中斷"); return false; }
+                    if (sw.ElapsedMilliseconds > timeoutMs) { Log.WriteSystemLog(ModuleName, $"{what} 逾時 ({timeoutMs} ms)"); return false; }
+                }
+                return task.Result;
             }
             catch (AggregateException ex)
             {
                 Log.WriteSystemLog(ModuleName, $"{what} 例外: {ex.InnerException?.Message ?? ex.Message}");
             }
             return false;
+        }
+
+        /// <summary>可被 BreakFlag 中斷的 Sleep，回傳 false 代表已中斷</summary>
+        private bool SleepBreakable(int ms)
+        {
+            var sw = Stopwatch.StartNew();
+            while (sw.ElapsedMilliseconds < ms)
+            {
+                if (BreakFlag) return false;
+                Thread.Sleep(Math.Min(50, Math.Max(1, ms - (int)sw.ElapsedMilliseconds)));
+            }
+            return !BreakFlag;
         }
 
         private int UndockWaitMs => Mobile_Robot.UndockTimeoutMs + SendTimeoutMs;
@@ -1048,8 +1556,10 @@ namespace AML
             var sw = Stopwatch.StartNew();
             while (!BreakFlag && sw.Elapsed < timeout)
             {
-                if (_arrived.WaitOne(50)) return !BreakFlag;
-                if (Mobile_Robot.DockState == VdaDockState.Failed || Mobile_Robot.TranslateFailed) return false;
+                bool arrived = _arrived.WaitOne(50);
+                if (BreakFlag || Mobile_Robot.OrderFailureReason != null ||
+                    Mobile_Robot.DockState == VdaDockState.Failed || Mobile_Robot.TranslateFailed) return false;
+                if (arrived) return true;
             }
             return false;
         }
@@ -1076,14 +1586,14 @@ namespace AML
         {
             public int Total, Ok, Rack, Ur;
             public double MoveSum, MoveMax, UrSum, UrMax;
-            public void Add(CycleRecord r)
+            public void Add(CycleRecord record)
             {
                 Total++;
-                if (r.Result != "OK") return;
+                if (record.Result != "OK") return;
                 Ok++;
-                MoveSum += r.MoveSec; MoveMax = Math.Max(MoveMax, r.MoveSec);
-                if (r.TargetType == "Rack") Rack++;
-                if (r.UrAction != null) { Ur++; UrSum += r.UrSec; UrMax = Math.Max(UrMax, r.UrSec); }
+                MoveSum += record.MoveSec; MoveMax = Math.Max(MoveMax, record.MoveSec);
+                if (record.TargetType == "Rack") Rack++;
+                if (record.UrAction != null) { Ur++; UrSum += record.UrSec; UrMax = Math.Max(UrMax, record.UrSec); }
             }
             public string Summary()
             {
@@ -1094,28 +1604,28 @@ namespace AML
         }
 
         private readonly object _csvLock = new object();
-        private void WriteCycleCsv(CycleRecord r)
+        private void WriteCycleCsv(CycleRecord record)
         {
             try
             {
                 string dir = string.IsNullOrEmpty(LogPath) ? "C:\\AML" : LogPath;
                 System.IO.Directory.CreateDirectory(dir);
                 string file = System.IO.Path.Combine(dir, $"Cycle_{DateTime.Now:yyyyMMdd}.csv");
-                string Esc(string s) => s == null ? "" : "\"" + s.Replace("\"", "\"\"") + "\"";
+                string Esc(string text) => text == null ? "" : "\"" + text.Replace("\"", "\"\"") + "\"";
                 lock (_csvLock)
                 {
                     bool header = !System.IO.File.Exists(file);
-                    using (var w = new System.IO.StreamWriter(file, true, Encoding.UTF8))
+                    using (var writer = new System.IO.StreamWriter(file, true, Encoding.UTF8))
                     {
                         if (header)
-                            w.WriteLine("Time,Cycle,TargetType,Target,DistanceM,PlanSec,MoveSec,UndockSec,UrAction,UrSec,Result,Reason,PosErrM,FinalMove,YawErrDeg");
-                        w.WriteLine(string.Join(",",
-                            r.Time.ToString("yyyy-MM-dd HH:mm:ss"), r.Cycle, r.TargetType, Esc(r.Target),
-                            r.DistanceM.ToString("F2"), r.PlanSec.ToString("F2"), r.MoveSec.ToString("F1"), r.UndockSec.ToString("F1"),
-                            r.UrAction ?? "", r.UrSec.ToString("F1"), r.Result, Esc(r.Reason),
-                            double.IsNaN(r.PosErrM) ? "" : r.PosErrM.ToString("F3"),
-                            r.FinalMove ?? "",
-                            double.IsNaN(r.YawErrDeg) ? "" : r.YawErrDeg.ToString("F2")));
+                            writer.WriteLine("Time,Cycle,TargetType,Target,DistanceM,PlanSec,MoveSec,UndockSec,UrAction,UrSec,Result,Reason,PosErrM,FinalMove,YawErrDeg");
+                        writer.WriteLine(string.Join(",",
+                            record.Time.ToString("yyyy-MM-dd HH:mm:ss"), record.Cycle, record.TargetType, Esc(record.Target),
+                            record.DistanceM.ToString("F2"), record.PlanSec.ToString("F2"), record.MoveSec.ToString("F1"), record.UndockSec.ToString("F1"),
+                            record.UrAction ?? "", record.UrSec.ToString("F1"), record.Result, Esc(record.Reason),
+                            double.IsNaN(record.PosErrM) ? "" : record.PosErrM.ToString("F3"),
+                            record.FinalMove ?? "",
+                            double.IsNaN(record.YawErrDeg) ? "" : record.YawErrDeg.ToString("F2")));
                     }
                 }
             }
@@ -1139,16 +1649,16 @@ namespace AML
 
         private CycleConfig LoadCycleConfig()
         {
-            const string n = "Setting/Cycle/";
-            var c = new CycleConfig();
-            if (int.TryParse(XML.Read("Setting", n + "Count", "-1"), out int i)) c.Count = i;
-            if (double.TryParse(XML.Read("Setting", n + "MinDistanceM", "5"), out double d)) c.MinDistanceM = d;
-            if (int.TryParse(XML.Read("Setting", n + "ArriveTimeoutSec", "600"), out i)) c.ArriveTimeoutSec = i;
-            if (bool.TryParse(XML.Read("Setting", n + "UrEnable", "true"), out bool b)) c.UrEnable = b;
-            if (int.TryParse(XML.Read("Setting", n + "UrSlot", "1"), out i)) c.UrSlot = i;
-            if (int.TryParse(XML.Read("Setting", n + "UrTimeoutSec", "120"), out i)) c.UrTimeoutSec = i;
-            if (int.TryParse(XML.Read("Setting", n + "RetryCount", "1"), out i)) c.RetryCount = Math.Max(0, i);
-            return c;
+            const string settingPath = "Setting/Cycle/";
+            var config = new CycleConfig();
+            if (int.TryParse(XML.Read("Setting", settingPath + "Count", "-1"), out int intValue)) config.Count = intValue;
+            if (double.TryParse(XML.Read("Setting", settingPath + "MinDistanceM", "5"), out double doubleValue)) config.MinDistanceM = doubleValue;
+            if (int.TryParse(XML.Read("Setting", settingPath + "ArriveTimeoutSec", "600"), out intValue)) config.ArriveTimeoutSec = intValue;
+            if (bool.TryParse(XML.Read("Setting", settingPath + "UrEnable", "true"), out bool boolValue)) config.UrEnable = boolValue;
+            if (int.TryParse(XML.Read("Setting", settingPath + "UrSlot", "1"), out intValue)) config.UrSlot = intValue;
+            if (int.TryParse(XML.Read("Setting", settingPath + "UrTimeoutSec", "120"), out intValue)) config.UrTimeoutSec = intValue;
+            if (int.TryParse(XML.Read("Setting", settingPath + "RetryCount", "1"), out intValue)) config.RetryCount = Math.Max(0, intValue);
+            return config;
         }
 
         /// <summary>
@@ -1171,7 +1681,7 @@ namespace AML
 
             var racks = toRack ? MR_PathFinder.GetStationsByType(StationTypes.Rack) : null;
             if (toRack && racks.Count == 0) { reason = "NoTarget"; return null; }
-            if (toRack && fixedRack == null && racks.All(r => _unreachableRacks.Contains(r.ID.ToString())))
+            if (toRack && fixedRack == null && racks.All(rackPoint => _unreachableRacks.Contains(rackPoint.ID.ToString())))
             {
                 Log.WriteSystemLog("Cycle", "所有 Rack 皆已標記不可達，清除標記重新嘗試");
                 _unreachableRacks.Clear();
@@ -1190,8 +1700,8 @@ namespace AML
                 }
                 else
                 {
-                    if (!MR_PathFinder.TryGetRandomFreePoint(_rnd, out PointF p)) continue;
-                    target = new RoutePoint { X = p.X, Y = p.Y };
+                    if (!MR_PathFinder.TryGetRandomFreePoint(_rnd, out PointF randomPoint)) continue;
+                    target = new RoutePoint { X = randomPoint.X, Y = randomPoint.Y };
                 }
 
                 double dx = target.X - sx, dy = target.Y - sy;
@@ -1234,7 +1744,7 @@ namespace AML
         private void HandleMissionStatusUpdated(MissionStatusReport report)
         {
             // 機器人回報狀態 (0: IDLE, 3: EXECUTING, 5: COMPLETED, 6: FAILED 等)
-            Log.WriteSystemLog($"[Core] 收到任務進度: ID={report.MissionId}, Code={report.MissionStatusCode}, Target={report.CurrentTarget}");
+            Mobile_Robot.Log.Write("Core", $"收到任務進度: ID={report.MissionId}, Code={report.MissionStatusCode}, Target={report.CurrentTarget}");
 
             if (report.MissionStatusCode == 5) // COMPLETED
             {
@@ -1250,6 +1760,40 @@ namespace AML
         {
             // 即時座標，可用於 UI 地圖繪製或避障運算
             // X: loc.RobotPosX, Y: loc.RobotPosY, Point: loc.CurrentPoint
+        }
+    }
+
+    internal sealed class MrmpReportSchedule
+    {
+        private readonly int _movingLocationSec;
+        private readonly int _stoppedLocationSec;
+        private readonly int _batterySec;
+        private int _locationTicks;
+        private int _batteryTicks;
+
+        public MrmpReportSchedule(int movingLocationSec, int stoppedLocationSec, int batterySec)
+        {
+            _movingLocationSec = movingLocationSec;
+            _stoppedLocationSec = stoppedLocationSec;
+            _batterySec = batterySec;
+        }
+
+        public void Advance(bool connected, bool movingOrUnknown, out bool locationDue, out bool batteryDue)
+        {
+            locationDue = false;
+            batteryDue = false;
+            if (!connected) return;
+
+            if (++_locationTicks >= (movingOrUnknown ? _movingLocationSec : _stoppedLocationSec))
+            {
+                _locationTicks = 0;
+                locationDue = true;
+            }
+            if (++_batteryTicks >= _batterySec)
+            {
+                _batteryTicks = 0;
+                batteryDue = true;
+            }
         }
     }
 }

@@ -22,3 +22,15 @@ C:\AML\code\CommonMobileRobot\MRSimulator\bin\Debug\Newtonsoft.Json.dll
 C:\AML\code\CommonMobileRobot\MRSimulator\bin\Debug\MQTTnet.xml
 C:\AML\code\CommonMobileRobot\MRSimulator\bin\Debug\Newtonsoft.Json.xml
 C:\AML\code\CommonMobileRobot\MRSimulator\obj\Debug\MRSimula.B2C14D30.Up2Date
+C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\bin\Debug\MRSimulator.exe.config
+C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\bin\Debug\MRSimulator.exe
+C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\bin\Debug\MRSimulator.pdb
+C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\bin\Debug\MQTTnet.dll
+C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\bin\Debug\Newtonsoft.Json.dll
+C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\bin\Debug\MQTTnet.xml
+C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\bin\Debug\Newtonsoft.Json.xml
+C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\obj\Debug\MRSimulator.csproj.AssemblyReference.cache
+C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\obj\Debug\MRSimulator.csproj.CoreCompileInputs.cache
+C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\obj\Debug\MRSimula.B2C14D30.Up2Date
+C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\obj\Debug\MRSimulator.exe
+C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\obj\Debug\MRSimulator.pdb

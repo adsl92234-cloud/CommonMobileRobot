@@ -114,4 +114,28 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="UR_Robot" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\UR_Robot\Robot.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
+  <data name="UR_RobotWithFeeder" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\UR_Robot\RobotWithFeeder.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
+  <data name="UR_Red_Light" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\UR_Robot\Red_Light.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
+  <data name="UR_Yellow_Light" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\UR_Robot\Yellow_Light.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
+  <data name="UR_Green_Light" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\UR_Robot\Green_Light.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
+  <data name="MR_Buffer" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\MR_Buffer\Buffer.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
+  <data name="MR_BufferWithFeeder" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\MR_Buffer\FeederWithBuffer.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
+  <data name="MR_BufferUnknown" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\MR_Buffer\BufferUnknown.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
 </root>

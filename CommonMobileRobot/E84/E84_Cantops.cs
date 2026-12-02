@@ -25,6 +25,8 @@ namespace AML.E84
         public event AlarmEvent Alarm;
         public event ClearAlarmEvent ClearAlarm;
 
+        public AML_LogPage Log { get { return e84Control_Cantops1.Log; } }
+
         public List<bool> HandoverFInish
         {
             get
@@ -166,33 +168,81 @@ namespace AML.E84
 
         public void Logger(string SubTitle, string Description, string Key = "E84")
         {
-            if (InvokeRequired)
+            AML_LogPage log = e84Control_Cantops1.Log;
+            if (log.InvokeRequired)
             {
-                this.Invoke(new MethodInvoker(delegate () { Logger(SubTitle, Description, Key); }));
+                log.BeginInvoke(new MethodInvoker(delegate () { Logger(SubTitle, Description, Key); }));
                 return;
             }
 
-            e84Control_Cantops1.Log.WriteSystemLog("[" + SubTitle + "]:" + Description);
+            log.Write("[" + SubTitle + "]:" + Description);
+        }
+
+        /// <summary>上層流程 (Mission/Cycle) 的 E84 動作也寫入 E84 log</summary>
+        public void WriteFlowLog(string description)
+        {
+            try { Logger("Flow", description, "E84"); }
+            catch { }
         }
 
 
         public void Reset(int index)
         {
-            e84Control_Cantops1.E84_Unit[index].ResetE84ActiveUnit();
+            if (index < 0 || index >= _HandoverFInish.Count)
+                return;
             _HandoverFInish[index] = false;
+            // Station 模式的 E84 #2 沒有交握狀態機 (DO8~15 為 E84 #1 的 STN/VALID2)
+            if (index >= HandshakeCount)
+                return;
+            e84Control_Cantops1.E84_Unit[index].ResetE84ActiveUnit();
             // Thread.Sleep(1000);
         }
 
-        public bool UnloadStart(int index, int station)
+        /// <summary>要跑標準交握的 E84 數量 (Station 模式只有 E84 #1，E84 #2 只做 RS232 設定)</summary>
+        public int HandshakeCount
         {
-            SetStation(index, station, 0);
-            return UnloadStart(index);
+            get { return e84Control_Cantops1.E84_Unit == null ? 0 : e84Control_Cantops1.HandshakeCount; }
         }
 
-        public bool LoadStart(int index, int station)
+        public bool SetChannel(int index)
+        {
+            if (SimulationMode)
+                return SimOk("SetChannel", index);
+            return e84Control_Cantops1.SetE84Channel(index);
+        }
+
+        /// <summary>依站點切換各 E84 的 ID/CH，共用 SELECT 所以一次 SELECT ON 內整組設定</summary>
+        public bool SetStationChannels(string[] ids, int?[] chs)
+        {
+            if (SimulationMode)
+                return SimOk("SetStationChannels ID:" + string.Join(",", ids ?? new string[0]) + " CH:" + string.Join(",", chs ?? new int?[0]), 0);
+            return e84Control_Cantops1.SetStationChannels(ids, chs);
+        }
+
+        public bool SetSelectAll(bool on)
+        {
+            if (SimulationMode)
+                return SimOk("SetSelectAll " + (on ? "ON" : "OFF"), 0);
+            return e84Control_Cantops1.SetE84SelectAll(on);
+        }
+
+        public bool SetChannelAll()
+        {
+            if (SimulationMode)
+                return SimOk("SetChannelAll", 0);
+            return e84Control_Cantops1.SetAllE84Channels();
+        }
+
+        public bool UnloadStart(int index, int station, bool cont = false)
+        {
+            SetStation(index, station, 0);
+            return Start(index, E84Unit_Cantops.E84ActiveEvt.UnloadStart, cont);
+        }
+
+        public bool LoadStart(int index, int station, bool cont = false)
         {
             SetStation(index, 0, station);
-            return LoadStart(index);
+            return Start(index, E84Unit_Cantops.E84ActiveEvt.LoadStart, cont);
         }
 
         public bool SwapStart(int index, int unloadStation, int loadStation)
@@ -212,42 +262,80 @@ namespace AML.E84
                 unit.LoadStationNo = loadStation;
         }
 
+        private bool SimOk(string action, int index)
+        {
+            Logger("E84", "[SIM] " + action + " Active signal OK, index:" + index, "System");
+            return true;
+        }
+
         public bool UnloadStart(int index)
         {
-            if (SimulationMode)
-                return true;
-
-            bool _result = false;
-            _result = e84Control_Cantops1.E84_Unit[index].E84TheadRun(E84Unit_Cantops.E84ActiveEvt.UnloadStart);
-
-            if (_result)
-                Logger("E84", "UnloadStart Done", "System");
-            else
-                Logger("E84", "UnloadStart Fail", "System");
-
-            return _result;
+            return Start(index, E84Unit_Cantops.E84ActiveEvt.UnloadStart, false);
         }
 
         public bool LoadStart(int index)
         {
-            if (SimulationMode)
-                return true;
+            return Start(index, E84Unit_Cantops.E84ActiveEvt.LoadStart, false);
+        }
 
-            bool _result = false;
-            _result = e84Control_Cantops1.E84_Unit[index].E84TheadRun(E84Unit_Cantops.E84ActiveEvt.LoadStart);
+        /// <param name="cont">本輪後還有連續取放 (CONT 保持 ON，最後一輪傳 false)</param>
+        private bool Start(int index, E84Unit_Cantops.E84ActiveEvt cmd, bool cont)
+        {
+            string name = cmd == E84Unit_Cantops.E84ActiveEvt.LoadStart ? "LoadStart" : "UnloadStart";
+            if (SimulationMode)
+                return SimOk(name + (cont ? " (CONT)" : ""), index);
+
+            bool _result = e84Control_Cantops1.E84_Unit[index].E84TheadRun(cmd, cont);
 
             if (_result)
-                Logger("E84", "LoadStart Done", "System");
+                Logger("E84", name + (cont ? " (CONT)" : "") + " Done", "System");
             else
-                Logger("E84", "LoadStart Fail", "System");
+                Logger("E84", name + " Fail", "System");
 
             return _result;
+        }
+
+        /// <summary>等待交握完整結束 (COMPT/VALID/CS OFF 回到 Idle)，下一輪才能開始</summary>
+        public bool WaitHandoverFinish(int index, int timeoutMs)
+        {
+            if (SimulationMode)
+                return SimOk("WaitHandoverFinish", index);
+
+            E84Unit_Cantops unit = e84Control_Cantops1.E84_Unit[index];
+            DateTime end = DateTime.Now.AddMilliseconds(timeoutMs);
+            while (DateTime.Now < end)
+            {
+                if (unit.IsError)
+                {
+                    Logger("E84", "WaitHandoverFinish Fail (Error state)", "System");
+                    return false;
+                }
+                // HandoverFInish 事件與 NextState 先變，需等狀態機實際回到 Idle 才能開始下一輪
+                if (unit.IsHandoverIdle)
+                {
+                    Logger("E84", "WaitHandoverFinish Done", "System");
+                    return true;
+                }
+                Thread.Sleep(50);
+            }
+            Logger("E84", "WaitHandoverFinish Timeout", "System");
+            return false;
+        }
+
+        /// <summary>連續取放結束/中斷時解除 CONT</summary>
+        public bool ReleaseCont(int index)
+        {
+            if (SimulationMode)
+                return SimOk("ReleaseCont", index);
+            if (index < 0 || index >= HandshakeCount)
+                return false;
+            return e84Control_Cantops1.E84_Unit[index].ReleaseCont();
         }
 
         public bool SwapStart(int index)
         {
             if (SimulationMode)
-                return true;
+                return SimOk("SwapStart", index);
 
             bool _result = false;
             _result = e84Control_Cantops1.E84_Unit[index].E84TheadRun(E84Unit_Cantops.E84ActiveEvt.SwapStart);
@@ -263,7 +351,7 @@ namespace AML.E84
         public bool TransferStart(int index)
         {
             if (SimulationMode)
-                return true;
+                return SimOk("TransferStart", index);
 
             bool _result = false;
 
@@ -280,7 +368,7 @@ namespace AML.E84
         public bool TransferCarrierCheck(int index)
         {
             if (SimulationMode)
-                return true;
+                return SimOk("TransferCarrierCheck", index);
 
             bool _result = false;
 
@@ -299,7 +387,7 @@ namespace AML.E84
         public bool TransferFinsih(int index)
         {
             if (SimulationMode)
-                return true;
+                return SimOk("TransferFinish", index);
 
             bool _result = false;
             _HandoverFInish[index] = false;

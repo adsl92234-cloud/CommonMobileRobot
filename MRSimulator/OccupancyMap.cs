@@ -4,6 +4,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime.InteropServices;
 using AGVMap;
+using Newtonsoft.Json.Linq;
 
 namespace MRSimulator
 {
@@ -14,6 +15,7 @@ namespace MRSimulator
     public class OccupancyMap
     {
         public MapDataManager Data { get; private set; }
+        public string MapId { get; private set; }
         public int Width { get; private set; }
         public int Height { get; private set; }
         public double MetersPerPixel { get; private set; }
@@ -29,9 +31,11 @@ namespace MRSimulator
         public void Load(string path, double mmPerPixel)
         {
             var data = new MapDataManager();
-            data.LoadFromJson(File.ReadAllText(path));
+            string json = File.ReadAllText(path);
+            data.LoadFromJson(json);
             if (data.BackgroundImage == null) throw new Exception("地圖檔沒有底圖影像，無法模擬 Lidar");
 
+            MapId = JObject.Parse(json)["map_id"]?.ToString();
             Data = data;
             MetersPerPixel = mmPerPixel / 1000.0;
             var bmp = new Bitmap(data.BackgroundImage);
@@ -91,6 +95,13 @@ namespace MRSimulator
             py = (my - _minY) * _sy;
         }
 
+        public void PixelToWorld(double px, double py, out double wx, out double wy)
+        {
+            double mx = px / _sx + _minX;
+            double my = py / _sy + _minY;
+            MapToWorld(mx, my, out wx, out wy);
+        }
+
         /// <summary>世界座標 (m) 是否為障礙；超出地圖視為障礙</summary>
         public bool IsObstacleWorld(double wx, double wy)
         {
@@ -98,6 +109,53 @@ namespace MRSimulator
             int ix = (int)Math.Floor(px), iy = (int)Math.Floor(py);
             if (ix < 0 || iy < 0 || ix >= Width || iy >= Height) return true;
             return _obstacle[ix, iy];
+        }
+
+        public bool IsRectanglePathFreeWorld(Pose2D start, Pose2D end, double lengthM, double widthM)
+        {
+            double dx = end.X - start.X, dy = end.Y - start.Y;
+            double distance = Math.Sqrt(dx * dx + dy * dy);
+            double dtheta = OmniRobotModel.NormalizeAngle(end.Theta - start.Theta);
+            double pixelSize = MetersPerPixel / Math.Max(_sx, _sy);
+            double sampleStep = pixelSize / 2.0;
+            double cornerRadius = Math.Sqrt(lengthM * lengthM + widthM * widthM) / 2.0;
+            int samples = Math.Max(1, Math.Max(
+                (int)Math.Ceiling(distance / sampleStep),
+                (int)Math.Ceiling(Math.Abs(dtheta) * cornerRadius / sampleStep)));
+            for (int i = 0; i <= samples; i++)
+            {
+                double t = (double)i / samples;
+                var pose = new Pose2D(start.X + dx * t, start.Y + dy * t, start.Theta + dtheta * t);
+                if (!IsRectangleFreeWorld(pose, lengthM, widthM)) return false;
+            }
+            return true;
+        }
+
+        private bool IsRectangleFreeWorld(Pose2D pose, double lengthM, double widthM)
+        {
+            WorldToPixel(pose.X, pose.Y, out double px, out double py);
+            double pixelSizeX = MetersPerPixel / _sx;
+            double pixelSizeY = MetersPerPixel / _sy;
+            double pixelMargin = Math.Sqrt(pixelSizeX * pixelSizeX + pixelSizeY * pixelSizeY) / 2.0;
+            double halfLength = lengthM / 2.0 + pixelMargin;
+            double halfWidth = widthM / 2.0 + pixelMargin;
+            double bound = Math.Sqrt(halfLength * halfLength + halfWidth * halfWidth);
+            int radiusX = (int)Math.Ceiling(bound / pixelSizeX);
+            int radiusY = (int)Math.Ceiling(bound / pixelSizeY);
+            double cos = Math.Cos(pose.Theta), sin = Math.Sin(pose.Theta);
+            for (int y = (int)Math.Floor(py) - radiusY; y <= (int)Math.Floor(py) + radiusY; y++)
+            {
+                for (int x = (int)Math.Floor(px) - radiusX; x <= (int)Math.Floor(px) + radiusX; x++)
+                {
+                    double dx = (x + 0.5 - px) * pixelSizeX;
+                    double dy = (py - (y + 0.5)) * pixelSizeY;
+                    double along = dx * cos + dy * sin;
+                    double across = -dx * sin + dy * cos;
+                    if (Math.Abs(along) > halfLength || Math.Abs(across) > halfWidth) continue;
+                    if (x < 0 || y < 0 || x >= Width || y >= Height || _obstacle[x, y]) return false;
+                }
+            }
+            return true;
         }
 
         /// <summary>隨機取得半徑 radiusM 內皆為已知空曠的世界座標</summary>

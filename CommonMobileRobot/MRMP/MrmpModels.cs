@@ -32,29 +32,72 @@ namespace AML
         public const string RobotBuffer = "robot_buffer";
     }
 
+    /// <summary>mr_station.type：只收 WORK_STATION / CHARGE_STATION (INTERACTION_POINT、PASSNODE 由地圖提供)</summary>
+    public static class MrStationType
+    {
+        public const string WorkStation = "WORK_STATION";
+        public const string ChargeStation = "CHARGE_STATION";
+        public static readonly string[] All = { WorkStation, ChargeStation };
+
+        /// <summary>地圖 station_info.type → mr_station.type，非 WORK/CHARGE 類型回傳 null</summary>
+        public static string FromMapType(string mapType)
+        {
+            string t = (mapType ?? "").Trim().ToUpperInvariant();
+            if (t == WorkStation) return WorkStation;
+            if (t == ChargeStation) return ChargeStation;
+            return null;
+        }
+
+        /// <summary>舊值 (Station / Charger) 轉為標準值，無法辨識時回傳原值</summary>
+        public static string Normalize(string type)
+        {
+            string t = (type ?? "").Trim();
+            string fromMap = FromMapType(t);
+            if (fromMap != null) return fromMap;
+            if (t == "" || t.Equals("Station", StringComparison.OrdinalIgnoreCase) || t.Equals("Tool", StringComparison.OrdinalIgnoreCase)) return WorkStation;
+            if (t.Equals("Charger", StringComparison.OrdinalIgnoreCase) || t.Equals("Charge", StringComparison.OrdinalIgnoreCase)) return ChargeStation;
+            return t;
+        }
+    }
+
     /// <summary>mr_station：站點對應表 (MRMP station_id → AGVMap / E84 / UR)</summary>
     public class MrStation
     {
-        public string StationId;
-        public string Name;
-        public string Type = "Station";     // Station / Tool
-        public string MapName;              // AGVMap 站點名稱
-        public int E84Index = -1;           // E84_Cantops index (-1 = 不使用 E84)
-        public int E84StationNo = 1;        // E84 SetStation 使用的站號
-        public string UrTarget = "Tool";    // UrRunAndWait target (Tool / MR)
-        public int UrSlot = 1;              // UR 站內 slot / 點位編號
+        public string StationId;                            // 地圖站點 ID (= MRMP station_id)
+        public string Name;                                 // 自訂名稱
+        public string Type = MrStationType.WorkStation;     // WORK_STATION / CHARGE_STATION
+        public string MapName;                              // 地圖站點名稱 (AGVMap 尋點用)
+        public string E84Id1;                               // E84 #1 的 E84RS232Config.ID (空白 = 沿用 Setting 目前值；CHARGE_STATION 不使用)
+        public int? E84Ch1;                                 // E84 #1 的 E84RS232Config.CH (同上)
+        public string E84Id2;                               // E84 #2 的 E84RS232Config.ID
+        public int? E84Ch2;                                 // E84 #2 的 E84RS232Config.CH
+        public bool E84Enable = true;                       // 站點是否需要 E84 交握 (兩顆同進同出)；CHARGE_STATION 固定 false
+        public string UrStage;                              // UR_Robot.RobotStageType (WORK_STATION 必填；CHARGE_STATION 不使用)
+        public bool Enable = true;                          // false = 停用，不接受任務 / 不作為充電站
+        public DateTime? UpdateTime;                        // DB 自動維護，寫入時忽略
+
+        /// <summary>WORK_STATION 且 e84_enable=1 才執行 E84 交握 (UR 取放不受影響)</summary>
+        public bool UseE84 { get { return IsWorkStation && E84Enable; } }
+
+        /// <summary>第 unit 顆 E84 (0 起算) 的 RS232 ID，空白代表沿用 Setting</summary>
+        public string GetE84Id(int unit) { return unit == 0 ? E84Id1 : E84Id2; }
+        public int? GetE84Ch(int unit) { return unit == 0 ? E84Ch1 : E84Ch2; }
+        public bool IsWorkStation { get { return Type == MrStationType.WorkStation; } }
+        public bool IsChargeStation { get { return Type == MrStationType.ChargeStation; } }
     }
 
     public class MrStep
     {
-        public long Id;
         public string MissionId;
         public int Seq;
         public string StationId;
         public StepAction Action;
         public string CarrierId;
-        public string MrmpActionId;         // 事件 details.action_id (STATION_ACQUIRE / STATION_DEPOSIT / TRANSFER_SWAP)
+        public string MrmpActionId;         // 事件 details.action_id (STATION_ACQUIRE / STATION_DEPOSIT)
         public string ActionParamJson;      // 事件 details.action_param (原始 parameters JSON)
+        public int? SourceToolPort;         // TRANSFER_SWAP：Acquire 時站點端 tool port
+        public int? TargetToolPort;         // TRANSFER_SWAP：Deposit 時站點端 tool port
+        public int? BufferSlot;             // MR 車上 Buffer/port (由 MR 決定並回寫)
         public StepState State = StepState.Wait;
         public string Error;
     }
@@ -65,7 +108,7 @@ namespace AML
         public string JobId;
         public string CommandType;
         public MissionState State = MissionState.Pending;
-        public string CurrentTarget = string.Empty;
+        public int Priority;
         public string PlanJson;
         public string Error;
         public DateTime CreateTime = DateTime.Now;

@@ -1,0 +1,27 @@
+{
+  "broker": "127.0.0.1",
+  "port": 1883,
+  "topic_root": "mrmp",
+  "robot_id": "06bd4748-c983-11ef-80f9-43210b617fb8",
+  "missions": [
+    {
+      "name": "transfer_swap",
+      "mission_id": "m-{ts}",
+      "timeout_sec": 600,
+      "expect_return_code": 0,
+      "expect_status": 5,
+      "mission_plan": [
+        {
+          "type": "action",
+          "value": "TRANSFER_SWAP",
+          "parameters": {
+            "transfer_info": [
+              { "material_id": "MATERIAL-0001", "source": "UUIDA", "dest": "UUIDB", "source_tool_port": 0, "target_tool_port": 1 },
+              { "material_id": "MATERIAL-0002", "source": "UUIDB", "dest": "UUIDA", "source_tool_port": 1, "target_tool_port": 0 }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

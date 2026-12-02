@@ -1,0 +1,36 @@
+System.IO.IOException: 由於另一個處理序正在使用檔案 'DashboardTest Log.txt'，所以無法存取該檔案。
+   於 System.IO.Directory.DeleteHelper(String fullPath, String userPath, Boolean recursive, Boolean throwOnTopLevelDirectoryNotFound, WIN32_FIND_DATA& data)
+   於 System.IO.Directory.Delete(String fullPath, String userPath, Boolean recursive, Boolean checkHost)
+   於 AML.AML_LogPage.CheckFolder()
+System.IO.IOException: 由於另一個處理序正在使用檔案 'DashboardTest Log.txt'，所以無法存取該檔案。
+   於 System.IO.Directory.DeleteHelper(String fullPath, String userPath, Boolean recursive, Boolean throwOnTopLevelDirectoryNotFound, WIN32_FIND_DATA& data)
+   於 System.IO.Directory.Delete(String fullPath, String userPath, Boolean recursive, Boolean checkHost)
+   於 AML.AML_LogPage.CheckFolder()
+System.IO.IOException: 由於另一個處理序正在使用檔案 'DashboardTest Log.txt'，所以無法存取該檔案。
+   於 System.IO.Directory.DeleteHelper(String fullPath, String userPath, Boolean recursive, Boolean throwOnTopLevelDirectoryNotFound, WIN32_FIND_DATA& data)
+   於 System.IO.Directory.Delete(String fullPath, String userPath, Boolean recursive, Boolean checkHost)
+   於 AML.AML_LogPage.CheckFolder()
+System.IO.IOException: 由於另一個處理序正在使用檔案 'DashboardTest Log.txt'，所以無法存取該檔案。
+   於 System.IO.Directory.DeleteHelper(String fullPath, String userPath, Boolean recursive, Boolean throwOnTopLevelDirectoryNotFound, WIN32_FIND_DATA& data)
+   於 System.IO.Directory.Delete(String fullPath, String userPath, Boolean recursive, Boolean checkHost)
+   於 AML.AML_LogPage.CheckFolder()
+System.IO.IOException: 由於另一個處理序正在使用檔案 'DashboardTest Log.txt'，所以無法存取該檔案。
+   於 System.IO.Directory.DeleteHelper(String fullPath, String userPath, Boolean recursive, Boolean throwOnTopLevelDirectoryNotFound, WIN32_FIND_DATA& data)
+   於 System.IO.Directory.Delete(String fullPath, String userPath, Boolean recursive, Boolean checkHost)
+   於 AML.AML_LogPage.CheckFolder()
+System.IO.IOException: 由於另一個處理序正在使用檔案 'DashboardTest Log.txt'，所以無法存取該檔案。
+   於 System.IO.Directory.DeleteHelper(String fullPath, String userPath, Boolean recursive, Boolean throwOnTopLevelDirectoryNotFound, WIN32_FIND_DATA& data)
+   於 System.IO.Directory.Delete(String fullPath, String userPath, Boolean recursive, Boolean checkHost)
+   於 AML.AML_LogPage.CheckFolder()
+System.IO.IOException: 由於另一個處理序正在使用檔案 'DashboardTest Log.txt'，所以無法存取該檔案。
+   於 System.IO.Directory.DeleteHelper(String fullPath, String userPath, Boolean recursive, Boolean throwOnTopLevelDirectoryNotFound, WIN32_FIND_DATA& data)
+   於 System.IO.Directory.Delete(String fullPath, String userPath, Boolean recursive, Boolean checkHost)
+   於 AML.AML_LogPage.CheckFolder()
+System.IO.IOException: 由於另一個處理序正在使用檔案 'DashboardTest Log.txt'，所以無法存取該檔案。
+   於 System.IO.Directory.DeleteHelper(String fullPath, String userPath, Boolean recursive, Boolean throwOnTopLevelDirectoryNotFound, WIN32_FIND_DATA& data)
+   於 System.IO.Directory.Delete(String fullPath, String userPath, Boolean recursive, Boolean checkHost)
+   於 AML.AML_LogPage.CheckFolder()
+System.IO.IOException: 由於另一個處理序正在使用檔案 'DashboardTest Log.txt'，所以無法存取該檔案。
+   於 System.IO.Directory.DeleteHelper(String fullPath, String userPath, Boolean recursive, Boolean throwOnTopLevelDirectoryNotFound, WIN32_FIND_DATA& data)
+   於 System.IO.Directory.Delete(String fullPath, String userPath, Boolean recursive, Boolean checkHost)
+   於 AML.AML_LogPage.CheckFolder()

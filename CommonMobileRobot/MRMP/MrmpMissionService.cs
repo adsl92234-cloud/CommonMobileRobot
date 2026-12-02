@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -9,7 +9,7 @@ namespace AML
 {
     /// <summary>
     /// MRMP MissionByPlan 處理：驗證、展開成 mr_step、寫入 SQL、回覆 Host。
-    /// 支援 type:"station" (STATION_ACQUIRE / STATION_DEPOSIT) 與 type:"action" (TRANSFER_SWAP)。
+    /// 支援 type:"station" (STATION_ACQUIRE / STATION_DEPOSIT)；同站 swap 以 action_list 順序表達。
     /// </summary>
     public class MrmpMissionService
     {
@@ -25,8 +25,8 @@ namespace AML
 
         public static int DefaultMaxCarrier()
         {
-            int v;
-            return int.TryParse(XML.Read("Setting/MRMP/MaxCarrier", "2"), out v) && v > 0 ? v : 2;
+            int parsedValue;
+            return int.TryParse(XML.Read("Setting/MRMP/MaxCarrier", "2"), out parsedValue) && parsedValue > 0 ? parsedValue : 2;
         }
 
         public event Action<string> Log;
@@ -35,8 +35,8 @@ namespace AML
         public MrmpMissionService(MrmpClient client)
         {
             _client = client;
-            int v;
-            if (int.TryParse(XML.Read("Setting/MRMP/MaxCarrier", "2"), out v) && v > 0) MaxCarrier = v;
+            int parsedValue;
+            if (int.TryParse(XML.Read("Setting/MRMP/MaxCarrier", "2"), out parsedValue) && parsedValue > 0) MaxCarrier = parsedValue;
         }
 
         /// <summary>註冊至 MrmpClient (remote_command/mission)</summary>
@@ -72,26 +72,30 @@ namespace AML
 
                 if (!ValidateStations(steps, out error, out code)) return MrmpReply.Fail(missionId, cmd, code, error);
                 if (!ValidateCapacity(steps, MaxCarrier, out error)) return MrmpReply.Fail(missionId, cmd, RcCapacity, error);
+                if (!ValidateSlots(steps, out error)) return MrmpReply.Fail(missionId, cmd, RcBadRequest, error);
+
+                int priority;
+                if (!TryGetPriority(body, msg, out priority)) return MrmpReply.Fail(missionId, cmd, RcBadRequest, "priority must be an integer.");
 
                 string jobId = msg.UserProperties != null && msg.UserProperties.ContainsKey("job_id") ? msg.UserProperties["job_id"] : string.Empty;
-                var m = new MrMission
+                var mission = new MrMission
                 {
                     MissionId = missionId,
                     JobId = jobId,
                     CommandType = cmd,
                     State = MissionState.Pending,
-                    CurrentTarget = steps[0].StationId,
+                    Priority = priority,
                     PlanJson = plan.ToString(Formatting.None),
                     Steps = steps
                 };
-                MrmpDb.InsertMission(m);
+                MrmpDb.InsertMission(mission);
                 WriteLog("Mission 受理 " + missionId + "，共 " + steps.Count + " 步");
-                MissionAccepted?.Invoke(m);
+                MissionAccepted?.Invoke(mission);
 
                 Task.Run(async () =>
                 {
                     await Task.Delay(300);
-                    await _client.ReportMissionStatusAsync(m.MissionId, MissionState.Pending, m.CurrentTarget);
+                    await _client.ReportMissionStatusAsync(mission.MissionId, MissionState.Pending, steps[0].StationId);
                 });
 
                 return MrmpReply.Ok(missionId, cmd, "Mission accepted and queued for execution.");
@@ -120,12 +124,11 @@ namespace AML
                         if (string.IsNullOrEmpty(stationId) || actions == null || actions.Count == 0)
                         { error = "station step requires station_id and action_list."; return null; }
 
-                        foreach (var a in actions)
+                        foreach (var actionItem in actions)
                         {
-                            string actionId = (string)a["action_id"];
-                            var prm = a["parameters"] as JObject ?? new JObject();
-                            string carrier = (string)prm["carrier_id"];
-                            if (string.IsNullOrEmpty(carrier)) { error = "carrier_id is required for " + actionId; return null; }
+                            string actionId = (string)actionItem["action_id"];
+                            var prm = actionItem["parameters"] as JObject ?? new JObject();
+                            string carrier = (string)prm["material_id"] ?? (string)prm["carrier_id"];                            if (string.IsNullOrEmpty(carrier)) { error = "material_id is required for " + actionId; return null; }
                             StepAction act;
                             if (actionId == MrmpAction.StationAcquire) act = StepAction.Acquire;
                             else if (actionId == MrmpAction.StationDeposit) act = StepAction.Deposit;
@@ -133,12 +136,9 @@ namespace AML
                             steps.Add(NewStep(missionId, stationId, act, carrier, actionId, prm));
                         }
                     }
-                    else if (type == "action")
+                    else if (type == "action" && (string)item["value"] == MrmpAction.TransferSwap)
                     {
-                        string value = (string)item["value"];
-                        if (value != MrmpAction.TransferSwap) { error = "Unsupported action: " + value; return null; }
-                        var prm = item["parameters"] as JObject;
-                        if (!ExpandSwap(prm, missionId, steps, out error)) return null;
+                        if (!ExpandTransferSwap(item, missionId, steps, out error)) return null;
                     }
                     else
                     {
@@ -159,45 +159,58 @@ namespace AML
         }
 
         /// <summary>
-        /// TRANSFER_SWAP 展開：站點依首次出現順序排列；同站先取(ACQUIRE)再放(DEPOSIT)。
-        /// 例：A→B(0001)、B→C(0002) => A取0001 / B取0002、放0001 / C放0002
+        /// TRANSFER_SWAP 展開。transfer_info 1 筆：A 取 t1、B 放 t1。2 筆 (t2.source == t1.dest)：A 取 t1、B 取 t2、B 放 t1、A 放 t2。
         /// </summary>
-        private static bool ExpandSwap(JObject prm, string missionId, List<MrStep> steps, out string error)
+        private static bool ExpandTransferSwap(JToken item, string missionId, List<MrStep> steps, out string error)
         {
             error = null;
-            var info = prm == null ? null : prm["transfer_info"] as JArray;
-            if (info == null || info.Count == 0) { error = "transfer_info is required."; return false; }
+            var prm = item["parameters"] as JObject;
+            var info = prm?["transfer_info"] as JArray;
+            if (info == null || info.Count < 1 || info.Count > 2) { error = "TRANSFER_SWAP requires 1~2 transfer_info."; return false; }
 
-            var order = new List<string>();
-            var acquires = new Dictionary<string, List<string>>();
-            var deposits = new Dictionary<string, List<string>>();
-            Action<string> touch = s =>
+            var tasks = new List<JObject>();
+            foreach (var token in info)
             {
-                if (!order.Contains(s)) { order.Add(s); acquires[s] = new List<string>(); deposits[s] = new List<string>(); }
-            };
-
-            var list = new List<Tuple<string, string, string>>();
-            foreach (var t in info)
-            {
-                string carrier = (string)t["carrier_id"], src = (string)t["source"], dst = (string)t["dest"];
-                if (string.IsNullOrEmpty(carrier) || string.IsNullOrEmpty(src) || string.IsNullOrEmpty(dst))
-                { error = "transfer_info requires carrier_id, source, dest."; return false; }
-                if (src == dst) { error = "source and dest are identical for " + carrier; return false; }
-                touch(src); touch(dst);
-                acquires[src].Add(carrier);
-                deposits[dst].Add(carrier);
-                list.Add(Tuple.Create(carrier, src, dst));
+                var task = token as JObject;
+                if (task == null) { error = "Invalid transfer_info."; return false; }
+                string material = (string)task["material_id"] ?? (string)task["carrier_id"];
+                if (string.IsNullOrEmpty(material) || string.IsNullOrEmpty((string)task["source"]) || string.IsNullOrEmpty((string)task["dest"]))
+                { error = "transfer_info requires material_id, source and dest."; return false; }
+                tasks.Add(task);
             }
-            foreach (var t in list)
-                if (order.IndexOf(t.Item2) > order.IndexOf(t.Item3))
-                { error = "Cannot order stops: " + t.Item1 + " is deposited before it is acquired."; return false; }
-
-            foreach (var s in order)
+            var t1 = tasks[0];
+            if (tasks.Count == 2 && (string)tasks[1]["source"] == (string)t1["source"] && (string)tasks[1]["dest"] == (string)t1["dest"])
             {
-                foreach (var c in acquires[s]) steps.Add(NewStep(missionId, s, StepAction.Acquire, c, MrmpAction.TransferSwap, prm));
-                foreach (var c in deposits[s]) steps.Add(NewStep(missionId, s, StepAction.Deposit, c, MrmpAction.TransferSwap, prm));
+                // 同源同目的：A 取 t1、A 取 t2、B 放 t1、B 放 t2
+                steps.Add(NewSwapStep(missionId, t1, StepAction.Acquire, prm));
+                steps.Add(NewSwapStep(missionId, tasks[1], StepAction.Acquire, prm));
+                steps.Add(NewSwapStep(missionId, t1, StepAction.Deposit, prm));
+                steps.Add(NewSwapStep(missionId, tasks[1], StepAction.Deposit, prm));
+                return true;
             }
+            if (tasks.Count == 2 && (string)tasks[1]["source"] != (string)t1["dest"])
+            { error = "transfer_info[1].source must equal transfer_info[0].dest, or both transfers share the same source and dest."; return false; }
+            steps.Add(NewSwapStep(missionId, t1, StepAction.Acquire, prm));
+            if (tasks.Count == 2) steps.Add(NewSwapStep(missionId, tasks[1], StepAction.Acquire, prm));
+            steps.Add(NewSwapStep(missionId, t1, StepAction.Deposit, prm));
+            if (tasks.Count == 2) steps.Add(NewSwapStep(missionId, tasks[1], StepAction.Deposit, prm));
             return true;
+        }
+
+        private static MrStep NewSwapStep(string missionId, JObject task, StepAction act, JObject prm)
+        {
+            bool acquire = act == StepAction.Acquire;
+            string material = (string)task["material_id"] ?? (string)task["carrier_id"];
+            var step = NewStep(missionId, (string)task[acquire ? "source" : "dest"], act, material, MrmpAction.TransferSwap, prm);
+            step.SourceToolPort = ToolPort(task["source_tool_port"]);
+            step.TargetToolPort = ToolPort(task["target_tool_port"]);
+            return step;
+        }
+
+        private static int? ToolPort(JToken token)
+        {
+            int value;
+            return token != null && token.Type != JTokenType.Null && int.TryParse(token.ToString(), out value) ? value : (int?)null;
         }
 
         private static MrStep NewStep(string missionId, string stationId, StepAction act, string carrier, string mrmpAction, JObject prm)
@@ -217,12 +230,25 @@ namespace AML
         public static bool ValidateStations(List<MrStep> steps, out string error, out int code)
         {
             error = null; code = RcOk;
-            foreach (var id in steps.Select(s => s.StationId).Distinct())
+            foreach (var id in steps.Select(step => step.StationId).Distinct())
             {
-                if (MrmpDb.GetStation(id) == null)
+                var station = MrmpDb.GetStation(id);
+                if (station == null)
                 {
                     error = "Unknown station_id: " + id;
                     code = RcStationNotFound;
+                    return false;
+                }
+                if (!station.Enable)
+                {
+                    error = "station_id " + id + " is disabled.";
+                    code = RcBadRequest;
+                    return false;
+                }
+                if (!station.IsWorkStation)
+                {
+                    error = "station_id " + id + " is " + station.Type + ", only " + MrStationType.WorkStation + " supports acquire/deposit.";
+                    code = RcBadRequest;
                     return false;
                 }
             }
@@ -234,20 +260,57 @@ namespace AML
         {
             error = null;
             var held = new HashSet<string>();
-            foreach (var s in steps)
+            foreach (var step in steps)
             {
-                if (s.Action == StepAction.Acquire)
+                if (step.Action == StepAction.Acquire)
                 {
-                    if (!held.Add(s.CarrierId)) { error = "Carrier already on robot: " + s.CarrierId; return false; }
-                    if (held.Count > maxCarrier) { error = "Robot buffer capacity exceeded (" + maxCarrier + ") at step " + s.Seq; return false; }
+                    if (!held.Add(step.CarrierId)) { error = "Carrier already on robot: " + step.CarrierId; return false; }
+                    if (held.Count > maxCarrier) { error = "Robot buffer capacity exceeded (" + maxCarrier + ") at step " + step.Seq; return false; }
                 }
                 else
                 {
-                    if (!held.Remove(s.CarrierId)) { error = "Carrier not on robot at deposit: " + s.CarrierId; return false; }
+                    if (!held.Remove(step.CarrierId)) { error = "Carrier not on robot at deposit: " + step.CarrierId; return false; }
                 }
             }
             if (held.Count > 0) { error = "Carrier still on robot at end: " + string.Join(",", held); return false; }
             return true;
+        }
+
+        public const int StationSlotMax = 50;
+
+        /// <summary>priority：先讀 body，其次 User Properties，皆無為 0</summary>
+        private static bool TryGetPriority(JObject body, MqttMessageInfo msg, out int priority)
+        {
+            priority = 0;
+            JToken token = body["priority"];
+            if (token != null && token.Type != JTokenType.Null)
+                return token.Type == JTokenType.Integer && int.TryParse(token.ToString(), out priority);
+            if (msg.UserProperties != null && msg.UserProperties.ContainsKey("priority"))
+                return int.TryParse(msg.UserProperties["priority"], out priority);
+            return true;
+        }
+
+        /// <summary>station_slot (1~StationSlotMax)、buffer_slot (1~MR 實體 Buffer 數) 若有指定須在範圍內</summary>
+        public static bool ValidateSlots(List<MrStep> steps, out string error)
+        {
+            error = null;
+            int maxBuffer = MobileRobot.MR_Buffer.SlotCount;
+            foreach (var step in steps)
+            {
+                JObject prm;
+                try { prm = JObject.Parse(string.IsNullOrEmpty(step.ActionParamJson) ? "{}" : step.ActionParamJson); }
+                catch { continue; }
+                if (!CheckSlot(prm["station_slot"], StationSlotMax)) { error = "station_slot out of range (1~" + StationSlotMax + ") at step " + step.Seq; return false; }
+                if (!CheckSlot(prm["buffer_slot"], maxBuffer)) { error = "buffer_slot out of range (1~" + maxBuffer + ") at step " + step.Seq; return false; }
+            }
+            return true;
+        }
+
+        private static bool CheckSlot(JToken token, int max)
+        {
+            if (token == null || token.Type == JTokenType.Null) return true;
+            int value;
+            return int.TryParse(token.ToString(), out value) && value >= 1 && value <= max;
         }
 
         private void WriteLog(string msg)

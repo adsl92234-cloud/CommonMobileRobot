@@ -29,7 +29,7 @@ namespace AML
         private int AICount = 6;
         private int AOCount = 2;
         private int DIStartAddress = 1;
-        private int DOStartAddress = 17;
+        private int DOStartAddress = 33;
         private int AIStartAddress = 1;
         private int AOStartAddress = 11;
         private int AdamPort = 502;
@@ -72,8 +72,8 @@ namespace AML
                     AOCount = 0;
                     break;
                 case AdammSeries.Adam6350:
-                    DOCount = 16;
-                    DICount = 16;
+                    DOCount = 18;
+                    DICount = 18;
                     AICount = 0;
                     AOCount = 0;
                     break;

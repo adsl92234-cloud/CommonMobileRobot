@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
@@ -103,8 +103,8 @@ namespace MRSimulator
         {
             Log?.Invoke("UR <- " + msg);
             var p = msg.Split(',');
-            if (p.Length < 2 || p[0].Trim() != "Cmd") return;
-            string action = p[1].Trim();
+            if (p.Length < 2 || !p[0].Trim().Equals("Cmd", StringComparison.OrdinalIgnoreCase)) return;
+            string action = NormalizeAction(p[1].Trim());
             string args = p.Length > 2 ? "," + string.Join(",", p, 2, p.Length - 2) : "";
             bool fail = FailRate > 0 && _rnd.NextDouble() < FailRate;
 
@@ -119,11 +119,8 @@ namespace MRSimulator
                 case "Home":
                     Task.Run(() => Motion(action, args, fail, null, "20000"));
                     break;
-                case "Get":
-                    Task.Run(() => Motion(action, args, fail, "20003", "20004"));
-                    break;
-                case "Put":
-                    Task.Run(() => Motion(action, args, fail, "20005", "20006"));
+                case "Transfer":
+                    Task.Run(() => Motion(action, args, fail, "20020", "20021"));
                     break;
                 case "GoBarcode":
                     Task.Run(() => Motion(action, args, fail, "20001", "20002"));
@@ -142,6 +139,15 @@ namespace MRSimulator
             }
         }
 
+        private static readonly string[] KnownActions = { "Remote", "Local", "Home", "Transfer", "GoBarcode", "Clamp", "Unclamp" };
+
+        private static string NormalizeAction(string action)
+        {
+            foreach (var a in KnownActions)
+                if (a.Equals(action, StringComparison.OrdinalIgnoreCase)) return a;
+            return action;
+        }
+
         private void Motion(string action, string args, bool fail, string startEvt, string endEvt)
         {
             if (fail)
@@ -150,12 +156,17 @@ namespace MRSimulator
                 Log?.Invoke($"UR 模擬 {action} 失敗 (FailRate)");
                 return;
             }
-            Send($"Ack,{action}{args},0");
+            Send(action == "Transfer" ? $"Ack,{action},0" : $"Ack,{action}{args},0");
             SetState("Busy: " + action + args);
-            if (startEvt != null) Send($"Evt,{startEvt},{action}{args}");
+            if (startEvt != null) Send(action == "Transfer"
+                ? $"Evt,{startEvt},{action},Start,None,0{args}"
+                : $"Evt,{startEvt},{action}{args}");
             Thread.Sleep(Math.Max(0, MotionDelayMs));
-            Send(action == "Get" || action == "GoBarcode"
+            // 實機 Transfer 回到原點後，先送 HomeEnd 再送 RobotEnd
+            if (action == "Transfer") Send("Evt,20000,Home");
+            Send(action == "GoBarcode"
                 ? $"Evt,{endEvt},{action}{args},SIM{_rnd.Next(1000, 9999)},"
+                : action == "Transfer" ? $"Evt,{endEvt},{action},End,None,0{args}"
                 : $"Evt,{endEvt},{action}{args}");
             if (Connected) SetState(_idleState);
         }

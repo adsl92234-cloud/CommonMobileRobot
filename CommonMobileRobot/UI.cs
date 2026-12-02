@@ -28,7 +28,7 @@ namespace AML
 
 
         //===== 變數 =====
-        private string AML_Version = "V1.0.20261120.22"; // 版本號
+        private string AML_Version = "V1.0.20261202.16"; // 版本號
 
         public UI()
         {
@@ -40,20 +40,19 @@ namespace AML
         // ============================
         private void MobileRobotUI_Load(object sender, EventArgs e)
         {
-            //MsgBox.Owner = this; 
-            //if (Check_ExeOpen())
-            //{
-            //    MessageBox.Show("AML UI已開啟，請確認右下角Icon");
-            //    Application.Exit();
-            //    return;
-            //}
+            MsgBox.Owner = this;
+            if (Check_ExeOpen())
+            {
+                MessageBox.Show("AML UI已開啟，請確認右下角Icon");
+                Application.Exit();
+                return;
+            }
             Initial_config();
 
             HidePanelTab();
             SystemPanel.SelectTab("tabMain");
             Optab.SelectTab("PageMon");
             BtChange("Monitor");
-            LoadDemoData();
 
             Core.Alarm += AlarmControl;
             mrControl1.Alarm += AlarmControl;
@@ -64,23 +63,16 @@ namespace AML
             int LogFolderLimit = Convert.ToUInt16(XML.Read("Setting/Form1/LogFolderLimit", "30"));
             Log.Initial(false, true, LogFolder, LogCountLimit, LogFolderLimit);
             Log.OutputSystemLog += new AML_LogTab.SystemLogEvent(WriteTopLog);
-            OperationLog.Initial("Operation", false, true, LogFolder, LogCountLimit, LogFolderLimit);
-            //mrControl1.Log.Initial("MRControl", false, true, LogFolder, LogCountLimit, LogFolderLimit);
-            //agvMapControl1.Log.Initial("AVGMap", false, true, LogFolder, LogCountLimit, LogFolderLimit);
-            Log.Add(OperationLog);
+            //OperationLog.Initial("Operation", false, true, LogFolder, LogCountLimit, LogFolderLimit);
+            InitialMonitorPage();
+            Core.Initial(Log, agvMapControl1, mrControl1);
             Log.Add(mrControl1.Log);
             Log.Add(agvMapControl1.Log);
+            Log.Add(Core.MrmpLog);
             Log.Add(mrControl1.urRobot1.Log);
-            // ✅ 啟用 Core 初始化（加上保護）
-            try
-            {
-                Core.Initial(Log, agvMapControl1, mrControl1);
-                Log.WriteSystemLog("System", "CoreControl initialized.");
-            }
-            catch (Exception ex)
-            {
-                WriteLog("ERROR", $"CoreControl init failed (non-fatal): {ex.Message}");
-            }
+            Log.Add(mrControl1.E84Cantops.Log);
+            InitialOperationPage();
+
             ALM_Page.VisibleChanged += new EventHandler(ALM_Page_VisibleChanged);
             ALM_Page.ClearAlarmBtn.Click += new EventHandler(ALM_Page_Clear_Click);
 
@@ -89,7 +81,7 @@ namespace AML
             VersionLabel.Text = AML_Version;
 
             Log.WriteSystemLog("System", "=================================================");
-            Log.WriteSystemLog("System", "Mobile Robot UI Loaded.(" + VersionLabel.Text + ")");
+            Log.WriteSystemLog("System", "操作介面已啟動（" + VersionLabel.Text + "）");
             AutoLogIn(sender, e);
         }
 
@@ -102,17 +94,67 @@ namespace AML
             else
                 return false;
         }
-        private void InitMrmpSimMenu()
+        private void BuildCyclePage()
         {
-            var menu = new ContextMenuStrip();
-            menu.Items.Add("模擬 ACQUIRE_DEPOSIT (A取→B放)", null, (s, e) => MessageBox.Show(Core.SimulateMission(1)));
-            menu.Items.Add("模擬 TRANSFER_SWAP (A→B, B→C)", null, (s, e) => MessageBox.Show(Core.SimulateMission(2)));
-            lblControlMode.ContextMenuStrip = menu;
+            var page = new TabPage("Cycle") { Name = "PageCycle", BackColor = PageOp.BackColor };
+            var title = new Label
+            {
+                Text = "∞ Cycle",
+                Font = new Font("微軟正黑體", 16F, FontStyle.Bold),
+                Location = new Point(30, 25),
+                AutoSize = true
+            };
+            Button Make(string text, int y, Color color, EventHandler onClick)
+            {
+                var button = new Button
+                {
+                    Text = text,
+                    Font = new Font("微軟正黑體", 13F, FontStyle.Bold),
+                    ForeColor = Color.White,
+                    BackColor = color,
+                    FlatStyle = FlatStyle.Flat,
+                    Location = new Point(30, y),
+                    Size = new Size(420, 70)
+                };
+                button.Click += onClick;
+                return button;
+            }
+            page.Controls.Add(title);
+            page.Controls.Add(Make("開始連續 Cycle", 80, Color.FromArgb(0, 120, 215), (s, e) =>
+            {
+                if (!Core.TriggerCycleRun()) MessageBox.Show("其他流程正在執行，無法啟動 Cycle。", "Cycle", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }));
+            page.Controls.Add(Make("停止 Cycle", 170, Color.FromArgb(200, 80, 60), (s, e) =>
+            {
+                if (Core.BG_CycleRun.IsBusy) Core.Interrupt();
+            }));
+            page.Controls.Add(Make("模擬 ACQUIRE_DEPOSIT (A取→B放)", 260, Color.FromArgb(0, 120, 215), (s, e) => RunCycleSim(1, "ACQUIRE_DEPOSIT")));
+            page.Controls.Add(Make("模擬 同站 SWAP (B 先取後放)", 350, Color.FromArgb(0, 150, 136), (s, e) => RunCycleSim(2, "STATION_SWAP")));
+            page.Controls.Add(Make("← 返回 Operation", 440, Color.Gray, (s, e) => Optab.SelectTab("PageOp")));
+            Optab.TabPages.Add(page);
+        }
+
+        private void RunCycleSim(int type, string name)
+        {
+            WriteLog("Operation", "Cycle simulate: " + name);
+            MessageBox.Show(Core.SimulateMission(type));
+        }
+
+        private void BuildStationSetting()
+        {
+            var stationEdit = new StationEditControl
+            {
+                OperationLogger = msg => WriteLog("Operation", msg),
+                MapPointProvider = () => agvMapControl1.IsMapLoaded ? agvMapControl1.GetNamedPoints() : null
+            };
+            SettingSplit.Panel1.Controls.Add(stationEdit);
+            SettingSplit.SplitterDistance = 400;
         }
 
         private void Initial_config()
         {
-            InitMrmpSimMenu();
+            BuildCyclePage();
+            BuildStationSetting();
             string dbHost = XML.Read("Setting/Form1/DB_IP", "127.0.0.1");
             string dbUser = XML.Read("Setting/Form1/DB_User", "root");
             string dbPass = XML.Read("Setting/Form1/DB_Password", "admin");
@@ -306,6 +348,51 @@ namespace AML
         {
             ShowTime.Text = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
             UpdateMrmpStatus();
+            RefreshDispatchList();
+            RefreshMonitorPage();
+            RefreshOperationPage();
+        }
+
+        // ============================
+        // Dispatch List (mr_mission) 顯示
+        // ============================
+        private volatile bool _dispatchRefreshing;
+
+        private void RefreshDispatchList()
+        {
+            if (_dispatchRefreshing) return;
+            _dispatchRefreshing = true;
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                try
+                {
+                    var dt = MrmpDb.GetDispatchList();
+                    if (dt == null || IsDisposed) return;
+                    BeginInvoke(new MethodInvoker(() => FillDispatchList(dt)));
+                }
+                catch { }
+                finally { _dispatchRefreshing = false; }
+            });
+        }
+
+        private void FillDispatchList(DataTable dt)
+        {
+            while (dgvDispatchList.Rows.Count > dt.Rows.Count)
+                dgvDispatchList.Rows.RemoveAt(dgvDispatchList.Rows.Count - 1);
+            for (int i = 0; i < dt.Rows.Count; i++)
+            {
+                var row = dt.Rows[i];
+                string state = row["state"].ToString();
+                string target = row["current_target"].ToString();
+                string status = state == "Executing" && target.Length > 0 ? state + " → " + target : state;
+                var cells = new object[]
+                {
+                    row["mission_id"].ToString(), row["from_station"].ToString(), row["to_station"].ToString(),
+                    "Normal", status
+                };
+                if (i >= dgvDispatchList.Rows.Count) dgvDispatchList.Rows.Add(cells);
+                else for (int c = 0; c < cells.Length; c++) dgvDispatchList.Rows[i].Cells[c].Value = cells[c];
+            }
         }
 
         // ============================
@@ -422,9 +509,10 @@ namespace AML
             DialogResult result = MsgBox.ShowYesNo("是否確定關閉主程式");
             if (result == DialogResult.Yes)
             {
+                Log.WriteSystemLog("System", "=================================================");
+                Log.WriteSystemLog("System", "操作介面正在關閉（" + VersionLabel.Text + "）");
                 Log.WriteOperationLog("Close program");
                 //LGLogOutBtn_Click(sender, e);
-                Log.WriteSystemLog("System", "AML UI Program Close!");
                 Timer1.Stop();
 
                 // 1. 先斷線：此時表單仍存活
@@ -433,8 +521,8 @@ namespace AML
 
                 // 2. 切斷背景執行緒回呼 UI 的路徑，遲到的事件只寫檔、不進 UI
                 Log.OutputSystemLog -= WriteTopLog;
-                Core.Alarm -= AlarmControl;
                 mrControl1.Alarm -= AlarmControl;
+                Core.Alarm -= AlarmControl;
 
                 Application.Exit();
             }
@@ -558,42 +646,24 @@ namespace AML
         {
             if (Core.BG_AutoRun.IsBusy)
             {
-                Log.WriteSystemLog("Operation", "AutoRun stop requested.");
+                Log.WriteSystemLog("Operation", "已要求停止自動運轉");
                 Core.Interrupt();
                 return;
             }
-            Log.WriteSystemLog("Operation", "AutoRun (random route) started.");
-            //Core.BG_AutoRun.RunWorkerAsync("test");
-            Core.BG_CycleRun.RunWorkerAsync("test");
-            Optab.SelectTab("PageDispatchDetail");
-        }
-
-        private void btnStep1EnterAisle_Click(object sender, EventArgs e) { RunCycleStep(1, "原點→WP_6 進窄巷"); }
-        private void btnStep2UrGet_Click(object sender, EventArgs e) { RunCycleStep(2, "Robot Get"); }
-        private void btnStep3UrPut_Click(object sender, EventArgs e) { RunCycleStep(3, "Robot Put"); }
-        private void btnStep4ExitAisle_Click(object sender, EventArgs e) { RunCycleStep(4, "窄巷退回 WP_6"); }
-        private void btnStep5Random_Click(object sender, EventArgs e) { RunCycleStep(5, "WP_6→隨機站點"); }
-
-        private void RunCycleStep(int step, string name)
-        {
-            Log.WriteSystemLog("Operation", $"CycleRun Step {step} ({name}) requested.");
-            if (!Core.RunCycleStep(step))
-            {
-                MessageBox.Show("流程執行中，請待完成或先 Interrupt。", "CycleRun", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-            Optab.SelectTab("PageDispatchDetail");
+            Log.WriteSystemLog("Operation", "已要求啟動自動運轉");
+            Core.TriggerAutoRun();
+            //Core.BG_CycleRun.RunWorkerAsync("test");
         }
 
         private void btnInterrupt_Click(object sender, EventArgs e)
         {
-            Log.WriteSystemLog("Operation", "Interrupt requested (BreakFlag = true).");
+            Log.WriteSystemLog("Operation", "使用者要求中斷流程");
             Core.Interrupt();
         }
 
         private void btnCharging_Click(object sender, EventArgs e)
         {
-            Log.WriteSystemLog("Operation", "Charging command sent - Go to charging station.");
+            Log.WriteOperationLog("點選充電按鈕（尚未發送充電指令）");
             MessageBox.Show("Robot is heading to charging station.", "Charging",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -601,7 +671,7 @@ namespace AML
         private void btnDispatch_Click(object sender, EventArgs e)
         {
             Optab.SelectTab("PageDispatchDetail");
-            Log.WriteSystemLog("Operation", "Dispatch management opened.");
+            Log.WriteOperationLog("開啟派車管理畫面");
         }
 
         // ============================
@@ -629,6 +699,7 @@ namespace AML
 
                 if (result != DialogResult.Yes) return;
             }
+            Optab.SelectTab("PageCycle");
             WriteLog("Operation", "Cycle management opened.");
         }
 
@@ -637,9 +708,6 @@ namespace AML
             if (MessageBox.Show("⚠ Are you sure to EMERGENCY STOP the robot?",
                 "E-STOP", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
             {
-                lblStatusValue.Text = "E-STOP";
-                lblStatusValue.ForeColor = Color.Red;
-                lblSpeedValue.Text = "0.0 m/s";
                 WriteLog("ALARM", "🛑 Emergency Stop activated!");
             }
         }
@@ -700,26 +768,6 @@ namespace AML
             {
                 SystemLogOnTop.Clear();
             }
-        }
-
-        // ============================
-        // 載入示範資料
-        // ============================
-        private void LoadDemoData()
-        {
-            // Dispatch List 示範
-            dgvDispatchList.Rows.Add("TASK-001", "Station A", "Station B", "High", "In Progress");
-            dgvDispatchList.Rows.Add("TASK-002", "Station B", "Station C", "Medium", "Pending");
-            dgvDispatchList.Rows.Add("TASK-003", "Station C", "Charging", "Low", "Queued");
-
-            // Planned Route 示範
-            lstPlannedRoute.Items.Add("1. Current Position → Corridor A");
-            lstPlannedRoute.Items.Add("2. Corridor A → Intersection 3");
-            lstPlannedRoute.Items.Add("3. Intersection 3 → Corridor B");
-            lstPlannedRoute.Items.Add("4. Corridor B → Station B (Destination)");
-            lstPlannedRoute.Items.Add("───────────────────────────");
-            lstPlannedRoute.Items.Add($"Estimated Distance: 45.2 m");
-            lstPlannedRoute.Items.Add($"Estimated Time: 2 min 15 sec");
         }
 
         private void splitContainer1_Panel1_Paint(object sender, PaintEventArgs e)

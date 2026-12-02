@@ -36,6 +36,10 @@ namespace AGVMap
         public double Y { get; set; }
         public int StationType { get; set; }
         public string StationTypeName { get; set; } // station_info 原始 type (例如 Dock_Rack)
+        public string InteractionPoint { get; set; } // station_info.interaction_point，抵達此點前必須先經過的點位 ID (可為 null)
+        public double? Yaw { get; set; } // station_info.yaw (弧度，地圖座標系，與路徑 theta 同慣例)，無則 null
+        public List<string> InteractionPeers { get; set; } = new List<string>(); // station_info.interaction_point_peers：窄巷內可 translate 互通的鄰居點位 ID
+        public bool? Gateway { get; set; } // station_info.gateway：自由導航 (A*) 可直接抵達的窄巷節點
         public bool Enable { get; set; } = true;
         public bool IsVirtualPoint { get; set; }
         public bool IsAutoDoor { get; set; }

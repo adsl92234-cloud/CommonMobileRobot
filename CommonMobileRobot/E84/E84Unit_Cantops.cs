@@ -52,10 +52,11 @@ namespace AML.E84
         private int Go2DI = -1;
         private bool go2 = false;
         private bool stationOutputOn = false;
+        private bool valid2On = false;
         public bool HasStation { get { return StationDO != null && Valid2DO >= 0 && Go2DI >= 0; } }
-        /// <summary>取料(Unload)輪的儲位 1~7</summary>
+        /// <summary>取料(Unload)輪的儲位 (以 STN_1~7 二進位輸出，1~127)</summary>
         public int UnloadStationNo = 0;
-        /// <summary>放料(Load)輪的儲位 1~7</summary>
+        /// <summary>放料(Load)輪的儲位 (以 STN_1~7 二進位輸出，1~127)</summary>
         public int LoadStationNo = 0;
         public bool Go2 { get { return go2; } }
         public enum E84HandoffType { Load, Unload }
@@ -67,6 +68,9 @@ namespace AML.E84
         private static object stateLock = new object();
         private bool SwapFlag = false;
         private bool StateChanging = false;
+        /// <summary>本輪交握後還有下一輪連續取放：CONT 由本輪 BUSY 前 ON 起保持，直到最後一輪 BUSY 前才 OFF</summary>
+        private volatile bool ContinueNext = false;
+        private bool ExpectCont { get { return SwapFlag || ContinueNext; } }
 
         //開關門交握
         public bool DoorMovingFlag = false;
@@ -767,17 +771,23 @@ namespace AML.E84
                 if (stationOutputOn)
                     return;
                 int stn = (E84Handoff == E84HandoffType.Load) ? LoadStationNo : UnloadStationNo;
-                if (stn < 1 || stn > StationDO.Length)
+                int stnMax = (1 << StationDO.Length) - 1;
+                if (stn < 1 || stn > stnMax)
                 {
-                    SenE84Error(4318414, "Station number invalid: " + stn);
+                    SenE84Error(4318414, "Station number invalid: " + stn + " (1~" + stnMax + ")");
                     NextState.state = E84State.Error;
                     return;
                 }
                 stationOutputOn = true;
+                // STN_1~STN_n 為 slot 的二進位表示 (STN_1 = bit0)，例如 slot 3 = STN_1 + STN_2
+                var onList = new List<string>();
                 for (int i = 0; i < StationDO.Length; i++)
-                    SetRawDO(StationDO[i], i == stn - 1);
-                SetRawDO(Valid2DO, true);
-                WriteLog(2, "Station output STN_" + stn + " and VALID2 ON");
+                {
+                    bool bit = ((stn >> i) & 1) == 1;
+                    SetRawDO(StationDO[i], bit);
+                    if (bit) onList.Add("STN_" + (i + 1));
+                }
+                WriteLog(2, "Station output slot " + stn + " (" + string.Join("+", onList) + ") ON");
             }
             else
             {
@@ -786,9 +796,17 @@ namespace AML.E84
                 stationOutputOn = false;
                 for (int i = 0; i < StationDO.Length; i++)
                     SetRawDO(StationDO[i], false);
-                SetRawDO(Valid2DO, false);
-                WriteLog(2, "Station output STN and VALID2 OFF");
+                WriteLog(2, "Station output STN OFF");
             }
+        }
+
+        private void SetValid2(bool on)
+        {
+            if (!HasStation || valid2On == on)
+                return;
+            valid2On = on;
+            SetRawDO(Valid2DO, on);
+            WriteLog(2, "Station output VALID2 " + (on ? "ON" : "OFF"));
         }
 
         public void Initialize(int index, int[] DI_Index, int[] DO_Index)
@@ -910,7 +928,9 @@ namespace AML.E84
                         else
                             SetE84DO(e84output.Cs0, true);  //取放卡交握
 
-                        SetE84DO(e84output.Valid, true);
+                        // 有 E84 #2 儲位輸出時，VALID 與 VALID2 於 STN 輸出後才 ON (CS_ON 狀態處理)
+                        if (!HasStation)
+                            SetE84DO(e84output.Valid, true);
                     }
                     return true;
                 case E84State.Cs0_On:
@@ -1234,7 +1254,8 @@ namespace AML.E84
                             return false;
                         }
                     }
-                    if (((SwapFlag) ^ (Cont))) // 如果為SWAP cont要On  --> Probe Card MR 不用Cont On
+                    // SWAP 或連續取放時 CONT 要 ON；CONT 與 BUSY 同時寫出，DO 回讀可能分批更新，保留緩衝時間
+                    if ((ExpectCont ^ Cont) && (DateTime.Now - CurrentState.state_start_time).TotalMilliseconds > 500)
                     {
                         SenE84Error(4318409, "Sequence error during E84 Handshake,Cont should On in swap squence.");
                         return false;
@@ -1291,7 +1312,7 @@ namespace AML.E84
                         SenE84Error(4318409, "Sequence error during E84 Handshake, Compt abnormal ON");
                         return false;
                     }
-                    else if (((SwapFlag) ^ (Cont))) // 如果為SWAP cont要On
+                    else if (ExpectCont ^ Cont) // 如果為SWAP cont要On
                     {
                         SenE84Error(4318409, "Sequence error during E84 Handshake,Cont should On in swap squence.");
                         return false;
@@ -1330,7 +1351,7 @@ namespace AML.E84
                             SenE84Error(4318409, "Sequence error during E84 Handshake,Busy abnormal ON.");
                         return false;
                     }
-                    else if (((SwapFlag) ^ (Cont))) // 如果為SWAP cont要On
+                    else if (ExpectCont ^ Cont) // 如果為SWAP cont要On
                     {
                         SenE84Error(4318409, "Sequence error during E84 Handshake,Cont should On in swap squence.");
                         return false;
@@ -1387,7 +1408,7 @@ namespace AML.E84
                             SenE84Error(4318409, "Sequence error during E84 Handshake,Tr_req abnormal ON.");
                         return false;
                     }
-                    else if (((SwapFlag) ^ (Cont))) // 如果為SWAP cont要On
+                    else if (ExpectCont ^ Cont) // 如果為SWAP cont要On
                     {
                         SenE84Error(4318409, "Sequence error during E84 Handshake,Cont should On in swap squence.");
                         return false;
@@ -1424,7 +1445,7 @@ namespace AML.E84
                             SenE84Error(4318409, "Sequence error during E84 Handshake,Compt abnormal ON.");
                         return false;
                     }
-                    else if (((SwapFlag) ^ (Cont))) // 如果為SWAP cont要On
+                    else if (ExpectCont ^ Cont) // 如果為SWAP cont要On
                     {
                         SenE84Error(4318409, "Sequence error during E84 Handshake,Cont should On in swap squence.");
                         return false;
@@ -1450,9 +1471,18 @@ namespace AML.E84
                 //case E84State.Cs_On:
                 //    break;
                 case E84State.Cs0_On:
-                    SetStationOutputs(true);
-                    break;
                 case E84State.Cs1_On:
+                    // E84 #2 儲位輸出時序：CS_0/CS_1 ON → STN ON → 下一週期 VALID + VALID2 ON
+                    if (HasStation)
+                    {
+                        if (!stationOutputOn)
+                            SetStationOutputs(true);
+                        else if (!valid2On)
+                        {
+                            SetValid2(true);
+                            SetE84DO(e84output.Valid, true);
+                        }
+                    }
                     break;
                 case E84State.L_ReqOn:
                 case E84State.U_reqOn:
@@ -1465,7 +1495,7 @@ namespace AML.E84
                     //SetE84DO(e84output.Busy, true);
                     break;
                 case E84State.Tr_Start:
-                    SetE84DO(e84output.Cont, SwapFlag);
+                    SetE84DO(e84output.Cont, ExpectCont);
                     break;
                 case E84State.Carrier_Done:
                     //TEST
@@ -1479,19 +1509,22 @@ namespace AML.E84
                 case E84State.Tr_Finish:
                     break;
                 case E84State.Wait_Complete:
+                    // 時序：COMPT OFF → VALID + VALID2 OFF → CS + STN OFF (CONT 由下一輪/最後一輪決定)
                     StateChanging = true;
-                    SetE84DO(e84output.Valid, false);
                     SetE84DO(e84output.Compt, false);
-                    SetStationOutputs(false);
+                    SetE84DO(e84output.Valid, false);
+                    SetValid2(false);
 
                     if (Cs1)
                         SetE84DO(e84output.Cs1, false);
                     else if (Cs0)
                         SetE84DO(e84output.Cs0, false);
+                    SetStationOutputs(false);
                     break;
                 case E84State.Error:
                 case E84State.Wait_SwapLoad:
                 case E84State.Idle:
+                    SetValid2(false);
                     SetStationOutputs(false);
                     break;
             }
@@ -1589,10 +1622,21 @@ namespace AML.E84
                 }
             }
         }
+        private readonly Dictionary<e84output, bool> lastDOCmd = new Dictionary<e84output, bool>();
         public void SetE84DO(e84output target, bool OnOff)
         {
             try
             {
+                // 指令端也寫 log (模擬/Adam 未回讀時仍能追蹤)，同一個值連續下達只記錄第一次
+                bool changed;
+                lock (lastDOCmd)
+                {
+                    bool last;
+                    changed = !lastDOCmd.TryGetValue(target, out last) || last != OnOff;
+                    lastDOCmd[target] = OnOff;
+                }
+                if (changed && WriteLog != null)
+                    WriteLog(1, "Command output " + target.ToString() + " -> " + (OnOff ? "ON" : "OFF"));
                 if (E84DOCtrl != null)
                     E84DOCtrl(DO_E84out_index[(int)target], OnOff);
             }
@@ -1606,6 +1650,10 @@ namespace AML.E84
         public void SetE84Enable(bool OnOff)
         {
             SetE84DO(e84output.Select, !OnOff);
+        }
+        public void SetE84Select(bool OnOff)
+        {
+            SetE84DO(e84output.Select, OnOff);
         }
         public bool HandShakeStart(E84ActiveEvt Cmd)
         {
@@ -1639,6 +1687,7 @@ namespace AML.E84
                     return false;
             }
             //SetE84DO(e84output.Select, false);
+            ContinueNext = false;
             NextState.state = E84State.Initiate;
             NextState.state_start_time = DateTime.Now;
             return true;
@@ -1650,6 +1699,7 @@ namespace AML.E84
             E84Handoff = E84HandoffType.Unload;
             //SetE84DO(e84output.Select, false);
             SwapFlag = true;
+            ContinueNext = false;
             NextState.state = E84State.Initiate;
             NextState.state_start_time = DateTime.Now;
             return true;
@@ -1659,19 +1709,19 @@ namespace AML.E84
             Thread.Sleep(500);
             if (CurrentState.state != E84State.ReadyOn)
             {
+                WriteLog(2, "TransferStart rejected, state=" + CurrentState.state);
                 SenE84Error(4318421, "MR request TransferStart Fail");
                 return false;
             }
 
             else
             {
-                SetE84DO(e84output.Busy, true);
                 if (E84Handoff == E84HandoffType.Load)
                     SwapFlag = false;
-                if (SwapFlag)
-                    SetE84DO(e84output.Cont, true);
-                else
-                    SetE84DO(e84output.Cont, false);
+                // CONT 先於 BUSY：SWAP 或後面還有連續取放時 ON，最後一輪於 BUSY 前 OFF
+                WriteLog(2, "TransferStart: " + E84Handoff + ", CONT " + (ExpectCont ? "ON (continuous)" : "OFF (last round)") + " before BUSY ON");
+                SetE84DO(e84output.Cont, ExpectCont);
+                SetE84DO(e84output.Busy, true);
                 return true;
             }
         }
@@ -1681,6 +1731,7 @@ namespace AML.E84
             {
                 if (CurrentState.state == E84State.Carrier_Done)
                 {
+                    WriteLog(2, "TransferFinish: BUSY OFF, TR_REQ OFF, COMPT ON");
                     StateChanging = true;
                     SetE84DO(e84output.Busy, false);
                     SetE84DO(e84output.Tr_req, false);
@@ -1699,6 +1750,7 @@ namespace AML.E84
 
             }
             SenE84Error(4318422, "MR request TransferFinsih Fail");
+            WriteLog(2, "TransferFinish fail, state=" + CurrentState.state);
             return false;
             ////if (CurrentState.state != E84State.Carrier_Done)
             ////    return false;
@@ -1723,10 +1775,36 @@ namespace AML.E84
                 return false;
             }
         }
+
+        /// <summary>交握已完整結束並回到 Idle (可開始下一輪)</summary>
+        public bool IsHandoverIdle
+        {
+            get { return CurrentState.state == E84State.Idle && NextState.state == E84State.Idle; }
+        }
+        public bool IsError
+        {
+            get { return CurrentState.state == E84State.Error || NextState.state == E84State.Error; }
+        }
+
+        /// <summary>連續取放中斷時解除 CONT；只在 Idle (兩輪之間) 關閉 DO，交握中不動，交由 Reset 復歸</summary>
+        public bool ReleaseCont()
+        {
+            ContinueNext = false;
+            if (!IsHandoverIdle)
+            {
+                WriteLog(2, "Release CONT skipped, handshake not idle, state=" + CurrentState.state);
+                return false;
+            }
+            SetE84DO(e84output.Cont, false);
+            WriteLog(2, "Continuous transfer end, CONT OFF");
+            return true;
+        }
         public void ResetE84ActiveUnit()
         {
             NextState.state = E84State.Error;
             DoorMovingFlag = false;
+            ContinueNext = false;
+            SetValid2(false);
             SetStationOutputs(false);
             for (int j = 0; j < 200; j++)
             {
@@ -1757,7 +1835,8 @@ namespace AML.E84
             WriteLog(2, "Host RESET E84, wait Error state force disable E84 and reset all signal !!!");
             return;
         }
-        public bool E84TheadRun(E84ActiveEvt Cmd)
+        /// <param name="continueNext">本輪後還有連續取放 (CONT 保持 ON)</param>
+        public bool E84TheadRun(E84ActiveEvt Cmd, bool continueNext = false)
         {
             switch (Cmd)
             {
@@ -1795,6 +1874,8 @@ namespace AML.E84
                     return false;
             }
             SetE84DO(e84output.Select, false);
+            ContinueNext = continueNext;
+            WriteLog(2, "Handshake start: " + Cmd + ", " + E84Handoff + ", station " + (E84Handoff == E84HandoffType.Load ? LoadStationNo : UnloadStationNo) + ", continue=" + continueNext);
             NextState.state = E84State.Initiate;  //這狀態會觸發 CS0 or CS1 ON 跟Valid On
             NextState.state_start_time = DateTime.Now;
             while (!_shutdown)

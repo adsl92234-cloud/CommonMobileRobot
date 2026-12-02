@@ -1,0 +1,1341 @@
+2026/11/29 19:21:34:309 [MR_PathFinder]:網格 405x201，障礙 3995、未知 2970、已知空曠 74440，UnknownCostFactor=3.0
+2026/11/29 19:21:34:376 [MR_PathFinder]:地圖載入成功
+2026/11/29 19:21:34:379 [MR_PathFinder]:啟用 MR Path Finding Functn，預設地圖為 : GT MAP Cycle 1125.txt
+2026/11/29 19:21:34:395 [Mobile_Robot]:Connecting to 127.0.0.1:28883...
+2026/11/29 19:21:34:419 [UR_Robot]:ListenIP: 127.0.0.1, Port: 33001, TimeOut: 60s
+2026/11/29 19:21:34:424 [UR_Robot]:Socket Server listening 127.0.0.1:33001
+2026/11/29 19:21:34:780 [Mobile_Robot]: MRControl 正在訂閱機器人 (AGV_001) 主題...
+2026/11/29 19:21:35:004 [Mobile_Robot]:[State] 初始: orderId=, lastNodeId=, driving=False, operatingMode=AUTOMATIC
+2026/11/29 19:21:34:942 [UR_Robot]:UR_Robot connect successful
+2026/11/29 19:21:35:125 [UR_Robot]:正在執行 Robot Remote
+2026/11/29 19:21:35:152 [UR_Robot]:Remote complete
+2026/11/29 19:21:35:249 [Cycle]:Cycle 站點：LWDA77(TOOL+E84) → LOHBM1(TOOL+E84) → dock_3(充電)
+2026/11/29 19:21:35:258 [Cycle]:開始 Cycle 1
+2026/11/29 19:21:35:278 [Interaction]:進入窄巷：先導航到 gateway 1，再 translate 到 LWDA77
+2026/11/29 19:21:35:298 [MR_PathFinder]:Free 路徑規劃失敗 (MR 目前位置 到 站點 1 不連通 (預檢))
+2026/11/29 19:21:35:316 [Cycle]:CycleRun 結束 (LWDA77)：前往 LWDA77 失敗：PlanFail:LWDA77
+2026/11/29 19:21:35:318 [System]:CycleRun Control close
+2026/11/29 19:22:08:672 [MR_PathFinder]:網格 405x201，障礙 3995、未知 2970、已知空曠 74440，UnknownCostFactor=3.0
+2026/11/29 19:22:08:735 [MR_PathFinder]:地圖載入成功
+2026/11/29 19:22:08:736 [MR_PathFinder]:啟用 MR Path Finding Functn，預設地圖為 : GT MAP Cycle 1125.txt
+2026/11/29 19:22:08:751 [Mobile_Robot]:Connecting to 127.0.0.1:28883...
+2026/11/29 19:22:08:778 [UR_Robot]:ListenIP: 127.0.0.1, Port: 33001, TimeOut: 60s
+2026/11/29 19:22:08:782 [UR_Robot]:Socket Server listening 127.0.0.1:33001
+2026/11/29 19:22:09:131 [Mobile_Robot]: MRControl 正在訂閱機器人 (AGV_001) 主題...
+2026/11/29 19:22:09:352 [Mobile_Robot]:[State] 初始: orderId=, lastNodeId=, driving=False, operatingMode=AUTOMATIC
+2026/11/29 19:22:09:294 [UR_Robot]:UR_Robot connect successful
+2026/11/29 19:22:09:481 [UR_Robot]:正在執行 Robot Remote
+2026/11/29 19:22:09:501 [UR_Robot]:Remote complete
+2026/11/29 19:22:09:599 [Cycle]:Cycle 站點：LWDA77(TOOL+E84) → LOHBM1(TOOL+E84) → dock_3(充電)
+2026/11/29 19:22:09:603 [Cycle]:開始 Cycle 1
+2026/11/29 19:22:09:623 [Interaction]:translateKeepingYaw → LWDA77
+2026/11/29 19:22:09:645 [Mobile_Robot]:送出 Order ORD_20261129192209636：終點 tmp_carter01_start，節點 1，X=6.920 m, Y=4.100 m
+2026/11/29 19:22:09:697 [Mobile_Robot]:[State] orderId:  → ORD_20261129192209636
+2026/11/29 19:22:09:698 [Mobile_Robot]:[State] lastNodeId:  → tmp_carter01_start
+2026/11/29 19:22:09:701 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192209633-1): - → RUNNING
+2026/11/29 19:22:09:705 [Mobile_Robot]:MR 已接收 Order ORD_20261129192209636
+2026/11/29 19:22:09:706 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192209636)，耗時 0.1 s，位置 X=6.920 m, Y=4.100 m, θ=0.0°
+2026/11/29 19:22:09:850 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192209633-1): RUNNING → FINISHED
+2026/11/29 19:22:09:855 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192209636, action nd-tky-20261129192209633-1)
+2026/11/29 19:22:09:858 [Mobile_Robot]:MR 已完成 Order ORD_20261129192209636
+2026/11/29 19:22:09:863 [E84]:站點 LWDA77 切換 ID/CH：E84_1=/，E84_2=/
+2026/11/29 19:22:09:869 [Cycle]:LWDA77 Place slot 1 (E84 CONT)
+2026/11/29 19:22:09:872 [E84]:交握開始：Load(放) slot 1，CONT=ON
+2026/11/29 19:22:09:882 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:22:09:886 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,1 to TOOL,1), MaterialID: 
+2026/11/29 19:22:10:031 [UR_Robot]:Transfer complete
+2026/11/29 19:22:10:034 [UR_Robot]:Evt 20007 Transfer,MR,1,Tool,1
+2026/11/29 19:22:10:069 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:22:10:076 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:22:10:078 [Cycle]:LWDA77 Place slot 2 (E84 CONT)
+2026/11/29 19:22:10:080 [E84]:交握開始：Load(放) slot 2，CONT=ON
+2026/11/29 19:22:10:083 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:22:10:085 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,2 to TOOL,2), MaterialID: 
+2026/11/29 19:22:10:212 [UR_Robot]:Transfer complete
+2026/11/29 19:22:10:215 [UR_Robot]:Evt 20007 Transfer,MR,2,Tool,2
+2026/11/29 19:22:10:270 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:22:10:274 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:22:10:276 [Cycle]:LWDA77 Place slot 3 (E84 CONT)
+2026/11/29 19:22:10:278 [E84]:交握開始：Load(放) slot 3，CONT=ON
+2026/11/29 19:22:10:280 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:22:10:283 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,3 to TOOL,3), MaterialID: 
+2026/11/29 19:22:10:413 [UR_Robot]:Transfer complete
+2026/11/29 19:22:10:416 [UR_Robot]:Evt 20007 Transfer,MR,3,Tool,3
+2026/11/29 19:22:10:474 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:22:10:480 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:22:10:482 [Cycle]:LWDA77 Pick slot 1 (E84 CONT)
+2026/11/29 19:22:10:485 [E84]:交握開始：Unload(取) slot 1，CONT=ON
+2026/11/29 19:22:10:488 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:22:10:495 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,1 to MR,1), MaterialID: 
+2026/11/29 19:22:10:634 [UR_Robot]:Transfer complete
+2026/11/29 19:22:10:638 [UR_Robot]:Evt 20007 Transfer,Tool,1,MR,1
+2026/11/29 19:22:10:676 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:22:10:684 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:22:10:688 [Cycle]:LWDA77 Pick slot 2 (E84 CONT)
+2026/11/29 19:22:10:690 [E84]:交握開始：Unload(取) slot 2，CONT=ON
+2026/11/29 19:22:10:695 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:22:10:698 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,2 to MR,2), MaterialID: 
+2026/11/29 19:22:10:840 [UR_Robot]:Transfer complete
+2026/11/29 19:22:10:842 [UR_Robot]:Evt 20007 Transfer,Tool,2,MR,2
+2026/11/29 19:22:10:878 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:22:10:883 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:22:10:885 [Cycle]:LWDA77 Pick slot 3 (E84 最後一輪)
+2026/11/29 19:22:10:887 [E84]:交握開始：Unload(取) slot 3，CONT=OFF
+2026/11/29 19:22:10:890 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:22:10:893 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,3 to MR,3), MaterialID: 
+2026/11/29 19:22:11:023 [UR_Robot]:Transfer complete
+2026/11/29 19:22:11:026 [UR_Robot]:Evt 20007 Transfer,Tool,3,MR,3
+2026/11/29 19:22:11:081 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:22:11:087 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:22:11:088 [E84]:LWDA77 連續取放結束，解除 CONT
+2026/11/29 19:22:11:091 [Interaction]:記錄節點 LWDA77 與位置推定 1 不一致，以位置推定為準
+2026/11/29 19:22:11:093 [Interaction]:translateKeepingYaw → 5 → 6 → 4 → LOHBM1
+2026/11/29 19:22:11:096 [Mobile_Robot]:送出 Order ORD_20261129192211095：終點 tmp_carter01_start，節點 1，X=6.920 m, Y=4.100 m
+2026/11/29 19:22:11:148 [Mobile_Robot]:[State] orderId: ORD_20261129192209636 → ORD_20261129192211095
+2026/11/29 19:22:11:152 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192211095-2): - → RUNNING
+2026/11/29 19:22:11:154 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192211095-3): - → RUNNING
+2026/11/29 19:22:11:156 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192211095-4): - → RUNNING
+2026/11/29 19:22:11:163 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192211095-5): - → RUNNING
+2026/11/29 19:22:11:175 [Mobile_Robot]:MR 已接收 Order ORD_20261129192211095
+2026/11/29 19:22:11:177 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192211095)，耗時 0.1 s，位置 X=6.920 m, Y=4.100 m, θ=0.0°
+2026/11/29 19:22:11:255 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192211095-2): RUNNING → FINISHED
+2026/11/29 19:22:11:260 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192211095-3): RUNNING → FINISHED
+2026/11/29 19:22:11:265 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192211095-4): RUNNING → FINISHED
+2026/11/29 19:22:11:266 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192211095-5): RUNNING → FINISHED
+2026/11/29 19:22:11:270 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192211095, action nd-tky-20261129192211095-5)
+2026/11/29 19:22:11:273 [Mobile_Robot]:MR 已完成 Order ORD_20261129192211095
+2026/11/29 19:22:11:275 [E84]:站點 LOHBM1 切換 ID/CH：E84_1=/，E84_2=/
+2026/11/29 19:22:11:278 [Cycle]:LOHBM1 Place slot 1 (E84 CONT)
+2026/11/29 19:22:11:280 [E84]:交握開始：Load(放) slot 1，CONT=ON
+2026/11/29 19:22:11:282 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:22:11:287 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,1 to TOOL,1), MaterialID: 
+2026/11/29 19:22:11:412 [UR_Robot]:Transfer complete
+2026/11/29 19:22:11:415 [UR_Robot]:Evt 20007 Transfer,MR,1,Tool,1
+2026/11/29 19:22:11:470 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:22:11:476 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:22:11:480 [Cycle]:LOHBM1 Place slot 2 (E84 CONT)
+2026/11/29 19:22:11:482 [E84]:交握開始：Load(放) slot 2，CONT=ON
+2026/11/29 19:22:11:485 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:22:11:492 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,2 to TOOL,2), MaterialID: 
+2026/11/29 19:22:11:644 [UR_Robot]:Transfer complete
+2026/11/29 19:22:11:647 [UR_Robot]:Evt 20007 Transfer,MR,2,Tool,2
+2026/11/29 19:22:11:703 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:22:11:707 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:22:11:710 [Cycle]:LOHBM1 Place slot 3 (E84 CONT)
+2026/11/29 19:22:11:712 [E84]:交握開始：Load(放) slot 3，CONT=ON
+2026/11/29 19:22:11:716 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:22:11:718 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,3 to TOOL,3), MaterialID: 
+2026/11/29 19:22:11:846 [UR_Robot]:Transfer complete
+2026/11/29 19:22:11:850 [UR_Robot]:Evt 20007 Transfer,MR,3,Tool,3
+2026/11/29 19:22:11:904 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:22:11:911 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:22:11:913 [Cycle]:LOHBM1 Pick slot 1 (E84 CONT)
+2026/11/29 19:22:11:914 [E84]:交握開始：Unload(取) slot 1，CONT=ON
+2026/11/29 19:22:11:916 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:22:11:919 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,1 to MR,1), MaterialID: 
+2026/11/29 19:22:12:065 [UR_Robot]:Transfer complete
+2026/11/29 19:22:12:068 [UR_Robot]:Evt 20007 Transfer,Tool,1,MR,1
+2026/11/29 19:22:12:122 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:22:12:128 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:22:12:131 [Cycle]:LOHBM1 Pick slot 2 (E84 CONT)
+2026/11/29 19:22:12:135 [E84]:交握開始：Unload(取) slot 2，CONT=ON
+2026/11/29 19:22:12:138 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:22:12:141 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,2 to MR,2), MaterialID: 
+2026/11/29 19:22:12:268 [UR_Robot]:Transfer complete
+2026/11/29 19:22:12:272 [UR_Robot]:Evt 20007 Transfer,Tool,2,MR,2
+2026/11/29 19:22:12:325 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:22:12:330 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:22:12:332 [Cycle]:LOHBM1 Pick slot 3 (E84 最後一輪)
+2026/11/29 19:22:12:334 [E84]:交握開始：Unload(取) slot 3，CONT=OFF
+2026/11/29 19:22:12:358 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:22:12:359 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,3 to MR,3), MaterialID: 
+2026/11/29 19:22:12:483 [UR_Robot]:Transfer complete
+2026/11/29 19:22:12:487 [UR_Robot]:Evt 20007 Transfer,Tool,3,MR,3
+2026/11/29 19:22:12:544 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:22:12:548 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:22:12:550 [E84]:LOHBM1 連續取放結束，解除 CONT
+2026/11/29 19:22:12:553 [Interaction]:記錄節點 LOHBM1 與位置推定 1 不一致，以位置推定為準
+2026/11/29 19:22:12:555 [Interaction]:離開窄巷：1 → gateway 1
+2026/11/29 19:22:12:676 [MR_PathFinder]:Free 路徑規劃成功: 點數 2
+2026/11/29 19:22:12:696 [Mobile_Robot]:送出 Order ORD_20261129192212693：MR 目前位置 → dock_3，節點 3，終點 X=4.260 m, Y=1.650 m
+2026/11/29 19:22:12:704 [Mobile_Robot]:[State] orderId: ORD_20261129192211095 → ORD_20261129192212693
+2026/11/29 19:22:12:720 [Mobile_Robot]:[State] lastNodeId: tmp_carter01_start → START
+2026/11/29 19:22:12:722 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:22:12:725 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192212695-6): - → WAITING
+2026/11/29 19:22:12:728 [Mobile_Robot]:MR 已接收 Order ORD_20261129192212693
+2026/11/29 19:22:12:729 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192212693)
+2026/11/29 19:22:15:554 [Mobile_Robot]:[State] lastNodeId: START → WP_1
+2026/11/29 19:22:19:451 [Mobile_Robot]:[State] lastNodeId: WP_1 → 1002
+2026/11/29 19:22:19:455 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192212695-6): WAITING → RUNNING
+2026/11/29 19:22:19:496 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:22:19:501 [Mobile_Robot]:MR 到達終點 1002 (Order ORD_20261129192212693)，耗時 6.8 s，位置 X=4.287 m, Y=1.672 m, θ=-141.7°
+2026/11/29 19:22:19:563 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192212695-6): RUNNING → FINISHED
+2026/11/29 19:22:19:566 [Mobile_Robot]:Dock 完成 (Order ORD_20261129192212693, action nd-dock-20261129192212695-6)
+2026/11/29 19:22:19:570 [Mobile_Robot]:MR 已完成 Order ORD_20261129192212693
+2026/11/29 19:22:19:573 [Cycle]:電量 30.0%，充電 10 秒
+2026/11/29 19:22:29:683 [Cycle]:Cycle 1 完成
+2026/11/29 19:22:29:689 [Cycle]:開始 Cycle 2
+2026/11/29 19:22:29:699 [Mobile_Robot]:送出 Undock (dock_type=CHARGE_STATION, action ia-undock-20261129192229696-7)
+2026/11/29 19:22:29:748 [Mobile_Robot]:[State] action undock_robot(ia-undock-20261129192229696-7): - → FINISHED
+2026/11/29 19:22:29:807 [Core]:Undock 被中斷
+2026/11/29 19:22:29:814 [Cycle]:CycleRun 結束 (LWDA77)：使用者中斷
+2026/11/29 19:22:29:818 [System]:CycleRun Control close
+2026/11/29 19:24:05:818 [MR_PathFinder]:網格 405x201，障礙 3995、未知 2970、已知空曠 74440，UnknownCostFactor=3.0
+2026/11/29 19:24:05:896 [MR_PathFinder]:地圖載入成功
+2026/11/29 19:24:05:898 [MR_PathFinder]:啟用 MR Path Finding Functn，預設地圖為 : GT MAP Cycle 1125.txt
+2026/11/29 19:24:05:915 [Mobile_Robot]:Connecting to 127.0.0.1:28883...
+2026/11/29 19:24:05:944 [UR_Robot]:ListenIP: 127.0.0.1, Port: 33001, TimeOut: 60s
+2026/11/29 19:24:05:947 [UR_Robot]:Socket Server listening 127.0.0.1:33001
+2026/11/29 19:24:06:288 [Mobile_Robot]: MRControl 正在訂閱機器人 (AGV_001) 主題...
+2026/11/29 19:24:06:521 [Mobile_Robot]:[State] 初始: orderId=, lastNodeId=, driving=False, operatingMode=AUTOMATIC
+2026/11/29 19:24:06:450 [UR_Robot]:UR_Robot connect successful
+2026/11/29 19:24:06:628 [UR_Robot]:正在執行 Robot Remote
+2026/11/29 19:24:06:665 [UR_Robot]:Remote complete
+2026/11/29 19:24:06:747 [Cycle]:Cycle 站點：LWDA77(TOOL+E84) → LOHBM1(TOOL+E84) → dock_3(充電)
+2026/11/29 19:24:06:750 [Cycle]:開始 Cycle 1
+2026/11/29 19:24:06:769 [Interaction]:translateKeepingYaw → LWDA77
+2026/11/29 19:24:06:788 [Mobile_Robot]:送出 Order ORD_20261129192406779：終點 tmp_carter01_start，節點 1，X=6.920 m, Y=4.100 m
+2026/11/29 19:24:06:813 [Mobile_Robot]:[State] orderId:  → ORD_20261129192406779
+2026/11/29 19:24:06:817 [Mobile_Robot]:[State] lastNodeId:  → tmp_carter01_start
+2026/11/29 19:24:06:818 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192406777-1): - → RUNNING
+2026/11/29 19:24:06:821 [Mobile_Robot]:MR 已接收 Order ORD_20261129192406779
+2026/11/29 19:24:06:825 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192406779)，耗時 0.0 s，位置 X=6.920 m, Y=4.100 m, θ=0.0°
+2026/11/29 19:24:06:856 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:24:06:860 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192406779)
+2026/11/29 19:24:12:003 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192406777-1): RUNNING → FINISHED
+2026/11/29 19:24:12:010 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192406779, action nd-tky-20261129192406777-1)
+2026/11/29 19:24:12:013 [Mobile_Robot]:MR 已完成 Order ORD_20261129192406779
+2026/11/29 19:24:12:017 [E84]:站點 LWDA77 切換 ID/CH：E84_1=/，E84_2=/
+2026/11/29 19:24:12:026 [Cycle]:LWDA77 Place slot 1 (E84 CONT)
+2026/11/29 19:24:12:029 [E84]:交握開始：Load(放) slot 1，CONT=ON
+2026/11/29 19:24:12:038 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:24:12:041 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,1 to TOOL,1), MaterialID: 
+2026/11/29 19:24:12:053 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:24:12:183 [UR_Robot]:Transfer complete
+2026/11/29 19:24:12:186 [UR_Robot]:Evt 20007 Transfer,MR,1,Tool,1
+2026/11/29 19:24:12:222 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:24:12:227 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:24:12:229 [Cycle]:LWDA77 Place slot 2 (E84 CONT)
+2026/11/29 19:24:12:231 [E84]:交握開始：Load(放) slot 2，CONT=ON
+2026/11/29 19:24:12:233 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:24:12:238 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,2 to TOOL,2), MaterialID: 
+2026/11/29 19:24:12:367 [UR_Robot]:Transfer complete
+2026/11/29 19:24:12:371 [UR_Robot]:Evt 20007 Transfer,MR,2,Tool,2
+2026/11/29 19:24:12:422 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:24:12:429 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:24:12:432 [Cycle]:LWDA77 Place slot 3 (E84 CONT)
+2026/11/29 19:24:12:455 [E84]:交握開始：Load(放) slot 3，CONT=ON
+2026/11/29 19:24:12:458 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:24:12:461 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,3 to TOOL,3), MaterialID: 
+2026/11/29 19:24:12:596 [UR_Robot]:Transfer complete
+2026/11/29 19:24:12:600 [UR_Robot]:Evt 20007 Transfer,MR,3,Tool,3
+2026/11/29 19:24:12:640 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:24:12:644 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:24:12:648 [Cycle]:LWDA77 Pick slot 1 (E84 CONT)
+2026/11/29 19:24:12:650 [E84]:交握開始：Unload(取) slot 1，CONT=ON
+2026/11/29 19:24:12:654 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:24:12:659 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,1 to MR,1), MaterialID: 
+2026/11/29 19:24:12:799 [UR_Robot]:Transfer complete
+2026/11/29 19:24:12:802 [UR_Robot]:Evt 20007 Transfer,Tool,1,MR,1
+2026/11/29 19:24:12:841 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:24:12:846 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:24:12:849 [Cycle]:LWDA77 Pick slot 2 (E84 CONT)
+2026/11/29 19:24:12:851 [E84]:交握開始：Unload(取) slot 2，CONT=ON
+2026/11/29 19:24:12:854 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:24:12:860 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,2 to MR,2), MaterialID: 
+2026/11/29 19:24:12:983 [UR_Robot]:Transfer complete
+2026/11/29 19:24:12:988 [UR_Robot]:Evt 20007 Transfer,Tool,2,MR,2
+2026/11/29 19:24:13:043 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:24:13:048 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:24:13:051 [Cycle]:LWDA77 Pick slot 3 (E84 最後一輪)
+2026/11/29 19:24:13:053 [E84]:交握開始：Unload(取) slot 3，CONT=OFF
+2026/11/29 19:24:13:057 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:24:13:078 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,3 to MR,3), MaterialID: 
+2026/11/29 19:24:13:202 [UR_Robot]:Transfer complete
+2026/11/29 19:24:13:206 [UR_Robot]:Evt 20007 Transfer,Tool,3,MR,3
+2026/11/29 19:24:13:260 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:24:13:268 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:24:13:270 [E84]:LWDA77 連續取放結束，解除 CONT
+2026/11/29 19:24:13:279 [Interaction]:translateKeepingYaw → 1 → 5 → 6 → 4 → LOHBM1
+2026/11/29 19:24:13:282 [Mobile_Robot]:送出 Order ORD_20261129192413282：終點 tmp_carter01_start，節點 1，X=3.220 m, Y=4.116 m
+2026/11/29 19:24:13:311 [Mobile_Robot]:[State] orderId: ORD_20261129192406779 → ORD_20261129192413282
+2026/11/29 19:24:13:313 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192413282-2): - → RUNNING
+2026/11/29 19:24:13:316 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192413282-3): - → WAITING
+2026/11/29 19:24:13:317 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192413282-4): - → WAITING
+2026/11/29 19:24:13:320 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192413282-5): - → WAITING
+2026/11/29 19:24:13:322 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192413282-6): - → WAITING
+2026/11/29 19:24:13:324 [Mobile_Robot]:MR 已接收 Order ORD_20261129192413282
+2026/11/29 19:24:13:326 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192413282)，耗時 0.0 s，位置 X=3.220 m, Y=4.116 m, θ=179.8°
+2026/11/29 19:24:13:356 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:24:13:360 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192413282)
+2026/11/29 19:24:17:911 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192413282-2): RUNNING → FINISHED
+2026/11/29 19:24:17:915 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192413282-3): WAITING → RUNNING
+2026/11/29 19:24:20:650 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192413282-3): RUNNING → FINISHED
+2026/11/29 19:24:20:655 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192413282-4): WAITING → RUNNING
+2026/11/29 19:24:24:649 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192413282-4): RUNNING → FINISHED
+2026/11/29 19:24:24:653 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192413282-5): WAITING → RUNNING
+2026/11/29 19:24:27:453 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192413282-5): RUNNING → FINISHED
+2026/11/29 19:24:27:458 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192413282-6): WAITING → RUNNING
+2026/11/29 19:24:31:154 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192413282-6): RUNNING → FINISHED
+2026/11/29 19:24:31:160 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192413282, action nd-tky-20261129192413282-6)
+2026/11/29 19:24:31:162 [Mobile_Robot]:MR 已完成 Order ORD_20261129192413282
+2026/11/29 19:24:31:165 [E84]:站點 LOHBM1 切換 ID/CH：E84_1=/，E84_2=/
+2026/11/29 19:24:31:167 [Cycle]:LOHBM1 Place slot 1 (E84 CONT)
+2026/11/29 19:24:31:168 [E84]:交握開始：Load(放) slot 1，CONT=ON
+2026/11/29 19:24:31:173 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:24:31:175 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,1 to TOOL,1), MaterialID: 
+2026/11/29 19:24:31:203 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:24:31:313 [UR_Robot]:Transfer complete
+2026/11/29 19:24:31:317 [UR_Robot]:Evt 20007 Transfer,MR,1,Tool,1
+2026/11/29 19:24:31:355 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:24:31:360 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:24:31:363 [Cycle]:LOHBM1 Place slot 2 (E84 CONT)
+2026/11/29 19:24:31:365 [E84]:交握開始：Load(放) slot 2，CONT=ON
+2026/11/29 19:24:31:368 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:24:31:374 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,2 to TOOL,2), MaterialID: 
+2026/11/29 19:24:31:500 [UR_Robot]:Transfer complete
+2026/11/29 19:24:31:504 [UR_Robot]:Evt 20007 Transfer,MR,2,Tool,2
+2026/11/29 19:24:31:557 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:24:31:563 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:24:31:565 [Cycle]:LOHBM1 Place slot 3 (E84 CONT)
+2026/11/29 19:24:31:568 [E84]:交握開始：Load(放) slot 3，CONT=ON
+2026/11/29 19:24:31:571 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:24:31:576 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,3 to TOOL,3), MaterialID: 
+2026/11/29 19:24:31:702 [UR_Robot]:Transfer complete
+2026/11/29 19:24:31:705 [UR_Robot]:Evt 20007 Transfer,MR,3,Tool,3
+2026/11/29 19:24:31:759 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:24:31:766 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:24:31:769 [Cycle]:LOHBM1 Pick slot 1 (E84 CONT)
+2026/11/29 19:24:31:771 [E84]:交握開始：Unload(取) slot 1，CONT=ON
+2026/11/29 19:24:31:774 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:24:31:780 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,1 to MR,1), MaterialID: 
+2026/11/29 19:24:31:905 [UR_Robot]:Transfer complete
+2026/11/29 19:24:31:908 [UR_Robot]:Evt 20007 Transfer,Tool,1,MR,1
+2026/11/29 19:24:31:964 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:24:31:968 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:24:31:972 [Cycle]:LOHBM1 Pick slot 2 (E84 CONT)
+2026/11/29 19:24:31:974 [E84]:交握開始：Unload(取) slot 2，CONT=ON
+2026/11/29 19:24:31:976 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:24:31:982 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,2 to MR,2), MaterialID: 
+2026/11/29 19:24:32:107 [UR_Robot]:Transfer complete
+2026/11/29 19:24:32:120 [UR_Robot]:Evt 20007 Transfer,Tool,2,MR,2
+2026/11/29 19:24:32:165 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:24:32:169 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:24:32:172 [Cycle]:LOHBM1 Pick slot 3 (E84 最後一輪)
+2026/11/29 19:24:32:174 [E84]:交握開始：Unload(取) slot 3，CONT=OFF
+2026/11/29 19:24:32:177 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:24:32:179 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,3 to MR,3), MaterialID: 
+2026/11/29 19:24:32:311 [UR_Robot]:Transfer complete
+2026/11/29 19:24:32:316 [UR_Robot]:Evt 20007 Transfer,Tool,3,MR,3
+2026/11/29 19:24:32:367 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:24:32:371 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:24:32:375 [E84]:LOHBM1 連續取放結束，解除 CONT
+2026/11/29 19:24:32:379 [Interaction]:離開窄巷：LOHBM1 → gateway 6
+2026/11/29 19:24:32:384 [Interaction]:translateKeepingYaw → 4 → 6
+2026/11/29 19:24:32:388 [Mobile_Robot]:送出 Order ORD_20261129192432388：終點 tmp_carter01_start，節點 1，X=9.500 m, Y=3.645 m
+2026/11/29 19:24:32:399 [Mobile_Robot]:[State] orderId: ORD_20261129192413282 → ORD_20261129192432388
+2026/11/29 19:24:32:402 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192432388-7): - → RUNNING
+2026/11/29 19:24:32:404 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192432388-8): - → WAITING
+2026/11/29 19:24:32:406 [Mobile_Robot]:MR 已接收 Order ORD_20261129192432388
+2026/11/29 19:24:32:409 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192432388)，耗時 0.0 s，位置 X=9.500 m, Y=3.645 m, θ=-89.4°
+2026/11/29 19:24:32:465 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:24:32:469 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192432388)
+2026/11/29 19:24:35:901 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192432388-7): RUNNING → FINISHED
+2026/11/29 19:24:35:907 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192432388-8): WAITING → RUNNING
+2026/11/29 19:24:38:752 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192432388-8): RUNNING → FINISHED
+2026/11/29 19:24:38:758 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192432388, action nd-tky-20261129192432388-8)
+2026/11/29 19:24:38:760 [Mobile_Robot]:MR 已完成 Order ORD_20261129192432388
+2026/11/29 19:24:38:802 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:24:38:856 [MR_PathFinder]:Free 路徑規劃成功: 點數 2
+2026/11/29 19:24:38:874 [Mobile_Robot]:送出 Order ORD_20261129192438872：MR 目前位置 → dock_3，節點 2，終點 X=4.260 m, Y=1.650 m
+2026/11/29 19:24:38:913 [Mobile_Robot]:[State] orderId: ORD_20261129192432388 → ORD_20261129192438872
+2026/11/29 19:24:38:917 [Mobile_Robot]:[State] lastNodeId: tmp_carter01_start → START
+2026/11/29 19:24:38:918 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:24:38:921 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192438872-9): - → WAITING
+2026/11/29 19:24:38:927 [Mobile_Robot]:MR 已接收 Order ORD_20261129192438872
+2026/11/29 19:24:38:929 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192438872)
+2026/11/29 19:24:43:603 [Mobile_Robot]:[State] lastNodeId: START → 1002
+2026/11/29 19:24:43:607 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192438872-9): WAITING → RUNNING
+2026/11/29 19:24:43:648 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:24:43:653 [Mobile_Robot]:MR 到達終點 1002 (Order ORD_20261129192438872)，耗時 4.8 s，位置 X=4.288 m, Y=1.637 m, θ=172.8°
+2026/11/29 19:24:43:713 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192438872-9): RUNNING → FINISHED
+2026/11/29 19:24:43:717 [Mobile_Robot]:Dock 完成 (Order ORD_20261129192438872, action nd-dock-20261129192438872-9)
+2026/11/29 19:24:43:719 [Mobile_Robot]:MR 已完成 Order ORD_20261129192438872
+2026/11/29 19:24:43:722 [Cycle]:電量 30.0%，充電 10 秒
+2026/11/29 19:24:53:753 [Cycle]:Cycle 1 完成
+2026/11/29 19:24:53:759 [Cycle]:開始 Cycle 2
+2026/11/29 19:24:53:770 [Mobile_Robot]:送出 Undock (dock_type=CHARGE_STATION, action ia-undock-20261129192453764-10)
+2026/11/29 19:24:53:800 [Mobile_Robot]:[State] action undock_robot(ia-undock-20261129192453764-10): - → FINISHED
+2026/11/29 19:24:53:987 [Mobile_Robot]:Undock 完成
+2026/11/29 19:24:53:995 [Interaction]:進入窄巷：先導航到 gateway 1，再 translate 到 LWDA77
+2026/11/29 19:24:54:082 [MR_PathFinder]:Free 路徑規劃成功: 點數 2
+2026/11/29 19:24:54:087 [Mobile_Robot]:送出 Order ORD_20261129192454087：MR 目前位置 → 1，節點 3，終點 X=6.920 m, Y=4.100 m
+2026/11/29 19:24:54:090 [Cycle]:CycleRun 結束 (LWDA77)：使用者中斷
+2026/11/29 19:24:54:092 [System]:CycleRun Control close
+2026/11/29 19:24:54:115 [Mobile_Robot]:[State] orderId: ORD_20261129192438872 → ORD_20261129192454087
+2026/11/29 19:24:54:118 [Mobile_Robot]:[State] lastNodeId: 1002 → START
+2026/11/29 19:24:54:119 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:24:54:122 [Mobile_Robot]:MR 已接收 Order ORD_20261129192454087
+2026/11/29 19:24:54:126 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192454087)
+2026/11/29 19:26:04:871 [MR_PathFinder]:網格 405x201，障礙 3995、未知 2970、已知空曠 74440，UnknownCostFactor=3.0
+2026/11/29 19:26:04:948 [MR_PathFinder]:地圖載入成功
+2026/11/29 19:26:04:950 [MR_PathFinder]:啟用 MR Path Finding Functn，預設地圖為 : GT MAP Cycle 1125.txt
+2026/11/29 19:26:04:968 [Mobile_Robot]:Connecting to 127.0.0.1:28883...
+2026/11/29 19:26:05:005 [UR_Robot]:ListenIP: 127.0.0.1, Port: 33001, TimeOut: 60s
+2026/11/29 19:26:05:011 [UR_Robot]:Socket Server listening 127.0.0.1:33001
+2026/11/29 19:26:05:360 [Mobile_Robot]: MRControl 正在訂閱機器人 (AGV_001) 主題...
+2026/11/29 19:26:05:533 [UR_Robot]:UR_Robot connect successful
+2026/11/29 19:26:05:542 [UR_Robot]:正在執行 Robot Remote
+2026/11/29 19:26:05:636 [Mobile_Robot]:[State] 初始: orderId=, lastNodeId=, driving=False, operatingMode=AUTOMATIC
+2026/11/29 19:26:05:760 [UR_Robot]:Remote complete
+2026/11/29 19:26:05:880 [Cycle]:Cycle 站點：LWDA77(TOOL+E84) → LOHBM1(TOOL+E84) → dock_3(充電)
+2026/11/29 19:26:05:882 [Cycle]:開始 Cycle 1
+2026/11/29 19:26:05:899 [Interaction]:translateKeepingYaw → LWDA77
+2026/11/29 19:26:05:919 [Mobile_Robot]:送出 Order ORD_20261129192605909：終點 tmp_carter01_start，節點 1，X=6.920 m, Y=4.100 m
+2026/11/29 19:26:05:944 [Mobile_Robot]:[State] orderId:  → ORD_20261129192605909
+2026/11/29 19:26:05:947 [Mobile_Robot]:[State] lastNodeId:  → tmp_carter01_start
+2026/11/29 19:26:05:948 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192605907-1): - → RUNNING
+2026/11/29 19:26:05:951 [Mobile_Robot]:MR 已接收 Order ORD_20261129192605909
+2026/11/29 19:26:05:953 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192605909)，耗時 0.0 s，位置 X=6.920 m, Y=4.100 m, θ=0.0°
+2026/11/29 19:26:05:989 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:26:05:993 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192605909)
+2026/11/29 19:26:11:144 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192605907-1): RUNNING → FINISHED
+2026/11/29 19:26:11:149 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192605909, action nd-tky-20261129192605907-1)
+2026/11/29 19:26:11:152 [Mobile_Robot]:MR 已完成 Order ORD_20261129192605909
+2026/11/29 19:26:11:156 [E84]:站點 LWDA77 切換 ID/CH：E84_1=/，E84_2=/
+2026/11/29 19:26:11:165 [Cycle]:LWDA77 Place slot 1 (E84 CONT)
+2026/11/29 19:26:11:168 [E84]:交握開始：Load(放) slot 1，CONT=ON
+2026/11/29 19:26:11:178 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:26:11:182 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,1 to TOOL,1), MaterialID: 
+2026/11/29 19:26:11:195 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:26:11:322 [UR_Robot]:Transfer complete
+2026/11/29 19:26:11:324 [UR_Robot]:Evt 20007 Transfer,MR,1,Tool,1
+2026/11/29 19:26:11:360 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:26:11:367 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:26:11:369 [Cycle]:LWDA77 Place slot 2 (E84 CONT)
+2026/11/29 19:26:11:371 [E84]:交握開始：Load(放) slot 2，CONT=ON
+2026/11/29 19:26:11:373 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:26:11:378 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,2 to TOOL,2), MaterialID: 
+2026/11/29 19:26:11:504 [UR_Robot]:Transfer complete
+2026/11/29 19:26:11:507 [UR_Robot]:Evt 20007 Transfer,MR,2,Tool,2
+2026/11/29 19:26:11:562 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:26:11:567 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:26:11:568 [Cycle]:LWDA77 Place slot 3 (E84 CONT)
+2026/11/29 19:26:11:571 [E84]:交握開始：Load(放) slot 3，CONT=ON
+2026/11/29 19:26:11:574 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:26:11:576 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,3 to TOOL,3), MaterialID: 
+2026/11/29 19:26:11:704 [UR_Robot]:Transfer complete
+2026/11/29 19:26:11:707 [UR_Robot]:Evt 20007 Transfer,MR,3,Tool,3
+2026/11/29 19:26:11:762 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:26:11:768 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:26:11:770 [Cycle]:LWDA77 Pick slot 1 (E84 CONT)
+2026/11/29 19:26:11:772 [E84]:交握開始：Unload(取) slot 1，CONT=ON
+2026/11/29 19:26:11:775 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:26:11:777 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,1 to MR,1), MaterialID: 
+2026/11/29 19:26:11:905 [UR_Robot]:Transfer complete
+2026/11/29 19:26:11:909 [UR_Robot]:Evt 20007 Transfer,Tool,1,MR,1
+2026/11/29 19:26:11:963 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:26:11:968 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:26:11:971 [Cycle]:LWDA77 Pick slot 2 (E84 CONT)
+2026/11/29 19:26:11:973 [E84]:交握開始：Unload(取) slot 2，CONT=ON
+2026/11/29 19:26:11:975 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:26:11:978 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,2 to MR,2), MaterialID: 
+2026/11/29 19:26:12:107 [UR_Robot]:Transfer complete
+2026/11/29 19:26:12:110 [UR_Robot]:Evt 20007 Transfer,Tool,2,MR,2
+2026/11/29 19:26:12:166 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:26:12:171 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:26:12:173 [Cycle]:LWDA77 Pick slot 3 (E84 最後一輪)
+2026/11/29 19:26:12:175 [E84]:交握開始：Unload(取) slot 3，CONT=OFF
+2026/11/29 19:26:12:178 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:26:12:188 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,3 to MR,3), MaterialID: 
+2026/11/29 19:26:12:327 [UR_Robot]:Transfer complete
+2026/11/29 19:26:12:329 [UR_Robot]:Evt 20007 Transfer,Tool,3,MR,3
+2026/11/29 19:26:12:369 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:26:12:374 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:26:12:376 [E84]:LWDA77 連續取放結束，解除 CONT
+2026/11/29 19:26:12:379 [Interaction]:translateKeepingYaw → 1 → 5 → 6 → 4 → LOHBM1
+2026/11/29 19:26:12:383 [Mobile_Robot]:送出 Order ORD_20261129192612383：終點 tmp_carter01_start，節點 1，X=3.221 m, Y=4.117 m
+2026/11/29 19:26:12:450 [Mobile_Robot]:[State] orderId: ORD_20261129192605909 → ORD_20261129192612383
+2026/11/29 19:26:12:452 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192612383-2): - → RUNNING
+2026/11/29 19:26:12:454 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192612383-3): - → WAITING
+2026/11/29 19:26:12:457 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192612383-4): - → WAITING
+2026/11/29 19:26:12:460 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192612383-5): - → WAITING
+2026/11/29 19:26:12:464 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192612383-6): - → WAITING
+2026/11/29 19:26:12:468 [Mobile_Robot]:MR 已接收 Order ORD_20261129192612383
+2026/11/29 19:26:12:470 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192612383)，耗時 0.1 s，位置 X=3.221 m, Y=4.117 m, θ=179.8°
+2026/11/29 19:26:12:497 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:26:12:502 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192612383)
+2026/11/29 19:26:17:134 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192612383-2): RUNNING → FINISHED
+2026/11/29 19:26:17:137 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192612383-3): WAITING → RUNNING
+2026/11/29 19:26:19:889 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192612383-3): RUNNING → FINISHED
+2026/11/29 19:26:19:893 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192612383-4): WAITING → RUNNING
+2026/11/29 19:26:23:885 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192612383-4): RUNNING → FINISHED
+2026/11/29 19:26:23:890 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192612383-5): WAITING → RUNNING
+2026/11/29 19:26:26:750 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192612383-5): RUNNING → FINISHED
+2026/11/29 19:26:26:753 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192612383-6): WAITING → RUNNING
+2026/11/29 19:26:30:438 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192612383-6): RUNNING → FINISHED
+2026/11/29 19:26:30:444 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192612383, action nd-tky-20261129192612383-6)
+2026/11/29 19:26:30:446 [Mobile_Robot]:MR 已完成 Order ORD_20261129192612383
+2026/11/29 19:26:30:448 [E84]:站點 LOHBM1 切換 ID/CH：E84_1=/，E84_2=/
+2026/11/29 19:26:30:452 [Cycle]:LOHBM1 Place slot 1 (E84 CONT)
+2026/11/29 19:26:30:455 [E84]:交握開始：Load(放) slot 1，CONT=ON
+2026/11/29 19:26:30:458 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:26:30:461 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,1 to TOOL,1), MaterialID: 
+2026/11/29 19:26:30:499 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:26:30:593 [UR_Robot]:Transfer complete
+2026/11/29 19:26:30:597 [UR_Robot]:Evt 20007 Transfer,MR,1,Tool,1
+2026/11/29 19:26:30:651 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:26:30:657 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:26:30:668 [Cycle]:LOHBM1 Place slot 2 (E84 CONT)
+2026/11/29 19:26:30:671 [E84]:交握開始：Load(放) slot 2，CONT=ON
+2026/11/29 19:26:30:674 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:26:30:676 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,2 to TOOL,2), MaterialID: 
+2026/11/29 19:26:30:811 [UR_Robot]:Transfer complete
+2026/11/29 19:26:30:814 [UR_Robot]:Evt 20007 Transfer,MR,2,Tool,2
+2026/11/29 19:26:30:853 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:26:30:857 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:26:30:858 [Cycle]:LOHBM1 Place slot 3 (E84 CONT)
+2026/11/29 19:26:30:860 [E84]:交握開始：Load(放) slot 3，CONT=ON
+2026/11/29 19:26:30:863 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:26:30:865 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,3 to TOOL,3), MaterialID: 
+2026/11/29 19:26:30:998 [UR_Robot]:Transfer complete
+2026/11/29 19:26:31:001 [UR_Robot]:Evt 20007 Transfer,MR,3,Tool,3
+2026/11/29 19:26:31:056 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:26:31:090 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:26:31:093 [Cycle]:LOHBM1 Pick slot 1 (E84 CONT)
+2026/11/29 19:26:31:095 [E84]:交握開始：Unload(取) slot 1，CONT=ON
+2026/11/29 19:26:31:098 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:26:31:100 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,1 to MR,1), MaterialID: 
+2026/11/29 19:26:31:230 [UR_Robot]:Transfer complete
+2026/11/29 19:26:31:232 [UR_Robot]:Evt 20007 Transfer,Tool,1,MR,1
+2026/11/29 19:26:31:289 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:26:31:294 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:26:31:296 [Cycle]:LOHBM1 Pick slot 2 (E84 CONT)
+2026/11/29 19:26:31:298 [E84]:交握開始：Unload(取) slot 2，CONT=ON
+2026/11/29 19:26:31:302 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:26:31:304 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,2 to MR,2), MaterialID: 
+2026/11/29 19:26:31:479 [UR_Robot]:Transfer complete
+2026/11/29 19:26:31:482 [UR_Robot]:Evt 20007 Transfer,Tool,2,MR,2
+2026/11/29 19:26:31:491 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:26:31:494 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:26:31:496 [Cycle]:LOHBM1 Pick slot 3 (E84 最後一輪)
+2026/11/29 19:26:31:498 [E84]:交握開始：Unload(取) slot 3，CONT=OFF
+2026/11/29 19:26:31:501 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:26:31:503 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,3 to MR,3), MaterialID: 
+2026/11/29 19:26:31:635 [UR_Robot]:Transfer complete
+2026/11/29 19:26:31:638 [UR_Robot]:Evt 20007 Transfer,Tool,3,MR,3
+2026/11/29 19:26:31:693 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:26:31:700 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:26:31:702 [E84]:LOHBM1 連續取放結束，解除 CONT
+2026/11/29 19:26:31:706 [Interaction]:離開窄巷：LOHBM1 → gateway 6
+2026/11/29 19:26:31:726 [Interaction]:translateKeepingYaw → 4 → 6
+2026/11/29 19:26:31:730 [Mobile_Robot]:送出 Order ORD_20261129192631729：終點 tmp_carter01_start，節點 1，X=9.500 m, Y=3.657 m
+2026/11/29 19:26:31:741 [Mobile_Robot]:[State] orderId: ORD_20261129192612383 → ORD_20261129192631729
+2026/11/29 19:26:31:744 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192631729-7): - → RUNNING
+2026/11/29 19:26:31:747 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192631729-8): - → WAITING
+2026/11/29 19:26:31:750 [Mobile_Robot]:MR 已接收 Order ORD_20261129192631729
+2026/11/29 19:26:31:752 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192631729)，耗時 0.0 s，位置 X=9.500 m, Y=3.657 m, θ=-89.4°
+2026/11/29 19:26:31:787 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:26:31:791 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192631729)
+2026/11/29 19:26:35:287 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192631729-7): RUNNING → FINISHED
+2026/11/29 19:26:35:290 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192631729-8): WAITING → RUNNING
+2026/11/29 19:26:38:090 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192631729-8): RUNNING → FINISHED
+2026/11/29 19:26:38:096 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192631729, action nd-tky-20261129192631729-8)
+2026/11/29 19:26:38:098 [Mobile_Robot]:MR 已完成 Order ORD_20261129192631729
+2026/11/29 19:26:38:138 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:26:38:197 [MR_PathFinder]:Free 路徑規劃成功: 點數 2
+2026/11/29 19:26:38:214 [Mobile_Robot]:送出 Order ORD_20261129192638212：MR 目前位置 → dock_3，節點 2，終點 X=4.260 m, Y=1.650 m
+2026/11/29 19:26:38:236 [Mobile_Robot]:[State] orderId: ORD_20261129192631729 → ORD_20261129192638212
+2026/11/29 19:26:38:238 [Mobile_Robot]:[State] lastNodeId: tmp_carter01_start → START
+2026/11/29 19:26:38:240 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:26:38:242 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192638213-9): - → WAITING
+2026/11/29 19:26:38:246 [Mobile_Robot]:MR 已接收 Order ORD_20261129192638212
+2026/11/29 19:26:38:250 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192638212)
+2026/11/29 19:26:42:936 [Mobile_Robot]:[State] lastNodeId: START → 1002
+2026/11/29 19:26:42:939 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192638213-9): WAITING → RUNNING
+2026/11/29 19:26:43:005 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:26:43:008 [Mobile_Robot]:MR 到達終點 1002 (Order ORD_20261129192638212)，耗時 4.8 s，位置 X=4.286 m, Y=1.652 m, θ=172.5°
+2026/11/29 19:26:43:091 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192638213-9): RUNNING → FINISHED
+2026/11/29 19:26:43:097 [Mobile_Robot]:Dock 完成 (Order ORD_20261129192638212, action nd-dock-20261129192638213-9)
+2026/11/29 19:26:43:099 [Mobile_Robot]:MR 已完成 Order ORD_20261129192638212
+2026/11/29 19:26:43:103 [Cycle]:電量 30.0%，充電 10 秒
+2026/11/29 19:26:53:138 [Cycle]:Cycle 1 完成
+2026/11/29 19:26:53:144 [Cycle]:開始 Cycle 2
+2026/11/29 19:26:53:152 [Mobile_Robot]:送出 Undock (dock_type=CHARGE_STATION, action ia-undock-20261129192653149-10)
+2026/11/29 19:26:53:187 [Mobile_Robot]:[State] action undock_robot(ia-undock-20261129192653149-10): - → FINISHED
+2026/11/29 19:26:53:371 [Mobile_Robot]:Undock 完成
+2026/11/29 19:26:53:378 [Interaction]:進入窄巷：先導航到 gateway 1，再 translate 到 LWDA77
+2026/11/29 19:26:53:462 [MR_PathFinder]:[路徑朝向] 段 (143,145)->(206,94) 採用 141°，被拒絕: -39°:直線段碰撞
+2026/11/29 19:26:53:468 [MR_PathFinder]:Free 路徑規劃成功: 點數 2
+2026/11/29 19:26:53:472 [Mobile_Robot]:送出 Order ORD_20261129192653472：MR 目前位置 → 1，節點 3，終點 X=6.920 m, Y=4.100 m
+2026/11/29 19:26:53:475 [Cycle]:CycleRun 結束 (LWDA77)：使用者中斷
+2026/11/29 19:26:53:477 [System]:CycleRun Control close
+2026/11/29 19:27:01:729 [MR_PathFinder]:網格 405x201，障礙 3995、未知 2970、已知空曠 74440，UnknownCostFactor=3.0
+2026/11/29 19:27:01:787 [MR_PathFinder]:地圖載入成功
+2026/11/29 19:27:01:789 [MR_PathFinder]:啟用 MR Path Finding Functn，預設地圖為 : GT MAP Cycle 1125.txt
+2026/11/29 19:27:01:809 [Mobile_Robot]:Connecting to 127.0.0.1:28883...
+2026/11/29 19:27:01:843 [UR_Robot]:ListenIP: 127.0.0.1, Port: 33001, TimeOut: 60s
+2026/11/29 19:27:01:847 [UR_Robot]:Socket Server listening 127.0.0.1:33001
+2026/11/29 19:27:02:226 [Mobile_Robot]: MRControl 正在訂閱機器人 (AGV_001) 主題...
+2026/11/29 19:27:02:396 [UR_Robot]:UR_Robot connect successful
+2026/11/29 19:27:02:405 [UR_Robot]:正在執行 Robot Remote
+2026/11/29 19:27:02:473 [Mobile_Robot]:[State] 初始: orderId=, lastNodeId=, driving=False, operatingMode=AUTOMATIC
+2026/11/29 19:27:02:569 [UR_Robot]:Remote complete
+2026/11/29 19:27:02:689 [Cycle]:Cycle 站點：LWDA77(TOOL+E84) → LOHBM1(TOOL+E84) → dock_3(充電)
+2026/11/29 19:27:02:695 [Cycle]:開始 Cycle 1
+2026/11/29 19:27:02:715 [Interaction]:translateKeepingYaw → LWDA77
+2026/11/29 19:27:02:737 [Mobile_Robot]:送出 Order ORD_20261129192702726：終點 tmp_carter01_start，節點 1，X=6.920 m, Y=4.100 m
+2026/11/29 19:27:02:761 [Mobile_Robot]:[State] orderId:  → ORD_20261129192702726
+2026/11/29 19:27:02:764 [Mobile_Robot]:[State] lastNodeId:  → tmp_carter01_start
+2026/11/29 19:27:02:766 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192702723-1): - → RUNNING
+2026/11/29 19:27:02:772 [Mobile_Robot]:MR 已接收 Order ORD_20261129192702726
+2026/11/29 19:27:02:774 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192702726)，耗時 0.0 s，位置 X=6.920 m, Y=4.100 m, θ=0.0°
+2026/11/29 19:27:02:802 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:27:02:806 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192702726)
+2026/11/29 19:27:07:958 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192702723-1): RUNNING → FINISHED
+2026/11/29 19:27:07:964 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192702726, action nd-tky-20261129192702723-1)
+2026/11/29 19:27:07:966 [Mobile_Robot]:MR 已完成 Order ORD_20261129192702726
+2026/11/29 19:27:07:970 [E84]:站點 LWDA77 切換 ID/CH：E84_1=/，E84_2=/
+2026/11/29 19:27:07:979 [Cycle]:LWDA77 Place slot 1 (E84 CONT)
+2026/11/29 19:27:07:982 [E84]:交握開始：Load(放) slot 1，CONT=ON
+2026/11/29 19:27:07:991 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:07:994 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,1 to TOOL,1), MaterialID: 
+2026/11/29 19:27:08:008 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:27:08:137 [UR_Robot]:Transfer complete
+2026/11/29 19:27:08:141 [UR_Robot]:Evt 20007 Transfer,MR,1,Tool,1
+2026/11/29 19:27:08:177 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:08:181 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:08:183 [Cycle]:LWDA77 Place slot 2 (E84 CONT)
+2026/11/29 19:27:08:186 [E84]:交握開始：Load(放) slot 2，CONT=ON
+2026/11/29 19:27:08:189 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:08:191 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,2 to TOOL,2), MaterialID: 
+2026/11/29 19:27:08:318 [UR_Robot]:Transfer complete
+2026/11/29 19:27:08:320 [UR_Robot]:Evt 20007 Transfer,MR,2,Tool,2
+2026/11/29 19:27:08:377 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:08:382 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:08:384 [Cycle]:LWDA77 Place slot 3 (E84 CONT)
+2026/11/29 19:27:08:387 [E84]:交握開始：Load(放) slot 3，CONT=ON
+2026/11/29 19:27:08:411 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:08:413 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,3 to TOOL,3), MaterialID: 
+2026/11/29 19:27:08:552 [UR_Robot]:Transfer complete
+2026/11/29 19:27:08:555 [UR_Robot]:Evt 20007 Transfer,MR,3,Tool,3
+2026/11/29 19:27:08:593 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:08:599 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:08:601 [Cycle]:LWDA77 Pick slot 1 (E84 CONT)
+2026/11/29 19:27:08:603 [E84]:交握開始：Unload(取) slot 1，CONT=ON
+2026/11/29 19:27:08:606 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:08:610 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,1 to MR,1), MaterialID: 
+2026/11/29 19:27:08:738 [UR_Robot]:Transfer complete
+2026/11/29 19:27:08:741 [UR_Robot]:Evt 20007 Transfer,Tool,1,MR,1
+2026/11/29 19:27:08:796 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:08:801 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:08:803 [Cycle]:LWDA77 Pick slot 2 (E84 CONT)
+2026/11/29 19:27:08:805 [E84]:交握開始：Unload(取) slot 2，CONT=ON
+2026/11/29 19:27:08:808 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:08:810 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,2 to MR,2), MaterialID: 
+2026/11/29 19:27:08:940 [UR_Robot]:Transfer complete
+2026/11/29 19:27:08:943 [UR_Robot]:Evt 20007 Transfer,Tool,2,MR,2
+2026/11/29 19:27:08:999 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:09:004 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:09:007 [Cycle]:LWDA77 Pick slot 3 (E84 最後一輪)
+2026/11/29 19:27:09:010 [E84]:交握開始：Unload(取) slot 3，CONT=OFF
+2026/11/29 19:27:09:013 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:09:022 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,3 to MR,3), MaterialID: 
+2026/11/29 19:27:09:156 [UR_Robot]:Transfer complete
+2026/11/29 19:27:09:159 [UR_Robot]:Evt 20007 Transfer,Tool,3,MR,3
+2026/11/29 19:27:09:199 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:09:204 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:09:209 [E84]:LWDA77 連續取放結束，解除 CONT
+2026/11/29 19:27:09:214 [Interaction]:translateKeepingYaw → 1 → 5 → 6 → 4 → LOHBM1
+2026/11/29 19:27:09:222 [Mobile_Robot]:送出 Order ORD_20261129192709221：終點 tmp_carter01_start，節點 1，X=3.221 m, Y=4.119 m
+2026/11/29 19:27:09:249 [Mobile_Robot]:[State] orderId: ORD_20261129192702726 → ORD_20261129192709221
+2026/11/29 19:27:09:251 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192709221-2): - → RUNNING
+2026/11/29 19:27:09:253 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192709221-3): - → WAITING
+2026/11/29 19:27:09:256 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192709221-4): - → WAITING
+2026/11/29 19:27:09:257 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192709221-5): - → WAITING
+2026/11/29 19:27:09:259 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192709221-6): - → WAITING
+2026/11/29 19:27:09:264 [Mobile_Robot]:MR 已接收 Order ORD_20261129192709221
+2026/11/29 19:27:09:266 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192709221)，耗時 0.0 s，位置 X=3.221 m, Y=4.119 m, θ=179.7°
+2026/11/29 19:27:09:311 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:27:09:316 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192709221)
+2026/11/29 19:27:13:898 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192709221-2): RUNNING → FINISHED
+2026/11/29 19:27:13:902 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192709221-3): WAITING → RUNNING
+2026/11/29 19:27:16:661 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192709221-3): RUNNING → FINISHED
+2026/11/29 19:27:16:664 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192709221-4): WAITING → RUNNING
+2026/11/29 19:27:20:599 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192709221-4): RUNNING → FINISHED
+2026/11/29 19:27:20:602 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192709221-5): WAITING → RUNNING
+2026/11/29 19:27:23:401 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192709221-5): RUNNING → FINISHED
+2026/11/29 19:27:23:405 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192709221-6): WAITING → RUNNING
+2026/11/29 19:27:27:101 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192709221-6): RUNNING → FINISHED
+2026/11/29 19:27:27:106 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192709221, action nd-tky-20261129192709221-6)
+2026/11/29 19:27:27:111 [Mobile_Robot]:MR 已完成 Order ORD_20261129192709221
+2026/11/29 19:27:27:115 [E84]:站點 LOHBM1 切換 ID/CH：E84_1=/，E84_2=/
+2026/11/29 19:27:27:117 [Cycle]:LOHBM1 Place slot 1 (E84 CONT)
+2026/11/29 19:27:27:120 [E84]:交握開始：Load(放) slot 1，CONT=ON
+2026/11/29 19:27:27:123 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:27:124 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,1 to TOOL,1), MaterialID: 
+2026/11/29 19:27:27:149 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:27:27:259 [UR_Robot]:Transfer complete
+2026/11/29 19:27:27:264 [UR_Robot]:Evt 20007 Transfer,MR,1,Tool,1
+2026/11/29 19:27:27:301 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:27:305 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:27:308 [Cycle]:LOHBM1 Place slot 2 (E84 CONT)
+2026/11/29 19:27:27:310 [E84]:交握開始：Load(放) slot 2，CONT=ON
+2026/11/29 19:27:27:313 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:27:317 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,2 to TOOL,2), MaterialID: 
+2026/11/29 19:27:27:445 [UR_Robot]:Transfer complete
+2026/11/29 19:27:27:449 [UR_Robot]:Evt 20007 Transfer,MR,2,Tool,2
+2026/11/29 19:27:27:503 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:27:508 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:27:510 [Cycle]:LOHBM1 Place slot 3 (E84 CONT)
+2026/11/29 19:27:27:513 [E84]:交握開始：Load(放) slot 3，CONT=ON
+2026/11/29 19:27:27:516 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:27:519 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,3 to TOOL,3), MaterialID: 
+2026/11/29 19:27:27:646 [UR_Robot]:Transfer complete
+2026/11/29 19:27:27:648 [UR_Robot]:Evt 20007 Transfer,MR,3,Tool,3
+2026/11/29 19:27:27:705 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:27:712 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:27:714 [Cycle]:LOHBM1 Pick slot 1 (E84 CONT)
+2026/11/29 19:27:27:716 [E84]:交握開始：Unload(取) slot 1，CONT=ON
+2026/11/29 19:27:27:719 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:27:722 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,1 to MR,1), MaterialID: 
+2026/11/29 19:27:27:852 [UR_Robot]:Transfer complete
+2026/11/29 19:27:27:855 [UR_Robot]:Evt 20007 Transfer,Tool,1,MR,1
+2026/11/29 19:27:27:908 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:27:912 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:27:915 [Cycle]:LOHBM1 Pick slot 2 (E84 CONT)
+2026/11/29 19:27:27:916 [E84]:交握開始：Unload(取) slot 2，CONT=ON
+2026/11/29 19:27:27:920 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:27:922 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,2 to MR,2), MaterialID: 
+2026/11/29 19:27:28:054 [UR_Robot]:Transfer complete
+2026/11/29 19:27:28:083 [UR_Robot]:Evt 20007 Transfer,Tool,2,MR,2
+2026/11/29 19:27:28:112 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:28:118 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:28:121 [Cycle]:LOHBM1 Pick slot 3 (E84 最後一輪)
+2026/11/29 19:27:28:123 [E84]:交握開始：Unload(取) slot 3，CONT=OFF
+2026/11/29 19:27:28:126 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:28:129 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,3 to MR,3), MaterialID: 
+2026/11/29 19:27:28:254 [UR_Robot]:Transfer complete
+2026/11/29 19:27:28:256 [UR_Robot]:Evt 20007 Transfer,Tool,3,MR,3
+2026/11/29 19:27:28:312 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:28:317 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:28:319 [E84]:LOHBM1 連續取放結束，解除 CONT
+2026/11/29 19:27:28:324 [Interaction]:離開窄巷：LOHBM1 → gateway 6
+2026/11/29 19:27:28:331 [Interaction]:translateKeepingYaw → 4 → 6
+2026/11/29 19:27:28:333 [Mobile_Robot]:送出 Order ORD_20261129192728333：終點 tmp_carter01_start，節點 1，X=9.499 m, Y=3.650 m
+2026/11/29 19:27:28:344 [Mobile_Robot]:[State] orderId: ORD_20261129192709221 → ORD_20261129192728333
+2026/11/29 19:27:28:347 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192728333-7): - → RUNNING
+2026/11/29 19:27:28:349 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192728333-8): - → WAITING
+2026/11/29 19:27:28:351 [Mobile_Robot]:MR 已接收 Order ORD_20261129192728333
+2026/11/29 19:27:28:353 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192728333)，耗時 0.0 s，位置 X=9.499 m, Y=3.650 m, θ=-89.4°
+2026/11/29 19:27:28:409 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:27:28:413 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192728333)
+2026/11/29 19:27:31:850 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192728333-7): RUNNING → FINISHED
+2026/11/29 19:27:31:854 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192728333-8): WAITING → RUNNING
+2026/11/29 19:27:34:662 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192728333-8): RUNNING → FINISHED
+2026/11/29 19:27:34:666 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192728333, action nd-tky-20261129192728333-8)
+2026/11/29 19:27:34:669 [Mobile_Robot]:MR 已完成 Order ORD_20261129192728333
+2026/11/29 19:27:34:706 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:27:34:765 [MR_PathFinder]:Free 路徑規劃成功: 點數 2
+2026/11/29 19:27:34:783 [Mobile_Robot]:送出 Order ORD_20261129192734780：MR 目前位置 → dock_3，節點 2，終點 X=4.260 m, Y=1.650 m
+2026/11/29 19:27:34:805 [Mobile_Robot]:[State] orderId: ORD_20261129192728333 → ORD_20261129192734780
+2026/11/29 19:27:34:809 [Mobile_Robot]:[State] lastNodeId: tmp_carter01_start → START
+2026/11/29 19:27:34:811 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:27:34:813 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192734782-9): - → WAITING
+2026/11/29 19:27:34:818 [Mobile_Robot]:MR 已接收 Order ORD_20261129192734780
+2026/11/29 19:27:34:820 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192734780)
+2026/11/29 19:27:39:559 [Mobile_Robot]:[State] lastNodeId: START → 1002
+2026/11/29 19:27:39:562 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192734782-9): WAITING → RUNNING
+2026/11/29 19:27:39:604 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:27:39:608 [Mobile_Robot]:MR 到達終點 1002 (Order ORD_20261129192734780)，耗時 4.8 s，位置 X=4.286 m, Y=1.660 m, θ=172.2°
+2026/11/29 19:27:39:701 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192734782-9): RUNNING → FINISHED
+2026/11/29 19:27:39:705 [Mobile_Robot]:Dock 完成 (Order ORD_20261129192734780, action nd-dock-20261129192734782-9)
+2026/11/29 19:27:39:707 [Mobile_Robot]:MR 已完成 Order ORD_20261129192734780
+2026/11/29 19:27:39:710 [Cycle]:電量 29.0%，充電 2 秒
+2026/11/29 19:27:41:780 [Cycle]:Cycle 1 完成
+2026/11/29 19:27:41:787 [Cycle]:開始 Cycle 2
+2026/11/29 19:27:41:795 [Mobile_Robot]:送出 Undock (dock_type=CHARGE_STATION, action ia-undock-20261129192741792-10)
+2026/11/29 19:27:41:862 [Mobile_Robot]:[State] action undock_robot(ia-undock-20261129192741792-10): - → FINISHED
+2026/11/29 19:27:42:013 [Mobile_Robot]:Undock 完成
+2026/11/29 19:27:42:019 [Interaction]:進入窄巷：先導航到 gateway 1，再 translate 到 LWDA77
+2026/11/29 19:27:42:102 [MR_PathFinder]:[路徑朝向] 段 (143,145)->(206,94) 採用 141°，被拒絕: -39°:直線段碰撞
+2026/11/29 19:27:42:107 [MR_PathFinder]:Free 路徑規劃成功: 點數 2
+2026/11/29 19:27:42:113 [Mobile_Robot]:送出 Order ORD_20261129192742113：MR 目前位置 → 1，節點 3，終點 X=6.920 m, Y=4.100 m
+2026/11/29 19:27:42:116 [Cycle]:CycleRun 結束 (LWDA77)：使用者中斷
+2026/11/29 19:27:42:118 [System]:CycleRun Control close
+2026/11/29 19:27:48:610 [MR_PathFinder]:網格 405x201，障礙 3995、未知 2970、已知空曠 74440，UnknownCostFactor=3.0
+2026/11/29 19:27:48:677 [MR_PathFinder]:地圖載入成功
+2026/11/29 19:27:48:679 [MR_PathFinder]:啟用 MR Path Finding Functn，預設地圖為 : GT MAP Cycle 1125.txt
+2026/11/29 19:27:48:695 [Mobile_Robot]:Connecting to 127.0.0.1:28883...
+2026/11/29 19:27:48:730 [UR_Robot]:ListenIP: 127.0.0.1, Port: 33001, TimeOut: 60s
+2026/11/29 19:27:48:735 [UR_Robot]:Socket Server listening 127.0.0.1:33001
+2026/11/29 19:27:49:114 [Mobile_Robot]: MRControl 正在訂閱機器人 (AGV_001) 主題...
+2026/11/29 19:27:49:280 [UR_Robot]:UR_Robot connect successful
+2026/11/29 19:27:49:287 [UR_Robot]:正在執行 Robot Remote
+2026/11/29 19:27:49:384 [Mobile_Robot]:[State] 初始: orderId=, lastNodeId=, driving=False, operatingMode=AUTOMATIC
+2026/11/29 19:27:49:520 [UR_Robot]:Remote complete
+2026/11/29 19:27:49:643 [Cycle]:Cycle 站點：LWDA77(TOOL+E84) → LOHBM1(TOOL+E84) → dock_3(充電)
+2026/11/29 19:27:49:646 [Cycle]:開始 Cycle 1
+2026/11/29 19:27:49:666 [Interaction]:translateKeepingYaw → LWDA77
+2026/11/29 19:27:49:688 [Mobile_Robot]:送出 Order ORD_20261129192749677：終點 tmp_carter01_start，節點 1，X=6.920 m, Y=4.100 m
+2026/11/29 19:27:49:744 [Mobile_Robot]:[State] orderId:  → ORD_20261129192749677
+2026/11/29 19:27:49:746 [Mobile_Robot]:[State] lastNodeId:  → tmp_carter01_start
+2026/11/29 19:27:49:748 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192749674-1): - → RUNNING
+2026/11/29 19:27:49:753 [Mobile_Robot]:MR 已接收 Order ORD_20261129192749677
+2026/11/29 19:27:49:756 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192749677)，耗時 0.1 s，位置 X=6.920 m, Y=4.100 m, θ=0.0°
+2026/11/29 19:27:49:784 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:27:49:789 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192749677)
+2026/11/29 19:27:54:936 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192749674-1): RUNNING → FINISHED
+2026/11/29 19:27:54:944 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192749677, action nd-tky-20261129192749674-1)
+2026/11/29 19:27:54:946 [Mobile_Robot]:MR 已完成 Order ORD_20261129192749677
+2026/11/29 19:27:54:950 [E84]:站點 LWDA77 切換 ID/CH：E84_1=/，E84_2=/
+2026/11/29 19:27:54:956 [Cycle]:LWDA77 Place slot 1 (E84 CONT)
+2026/11/29 19:27:54:959 [E84]:交握開始：Load(放) slot 1，CONT=ON
+2026/11/29 19:27:54:968 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:54:972 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,1 to TOOL,1), MaterialID: 
+2026/11/29 19:27:54:987 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:27:55:116 [UR_Robot]:Transfer complete
+2026/11/29 19:27:55:119 [UR_Robot]:Evt 20007 Transfer,MR,1,Tool,1
+2026/11/29 19:27:55:155 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:55:160 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:55:162 [Cycle]:LWDA77 Place slot 2 (E84 CONT)
+2026/11/29 19:27:55:165 [E84]:交握開始：Load(放) slot 2，CONT=ON
+2026/11/29 19:27:55:167 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:55:172 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,2 to TOOL,2), MaterialID: 
+2026/11/29 19:27:55:297 [UR_Robot]:Transfer complete
+2026/11/29 19:27:55:299 [UR_Robot]:Evt 20007 Transfer,MR,2,Tool,2
+2026/11/29 19:27:55:355 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:55:361 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:55:372 [Cycle]:LWDA77 Place slot 3 (E84 CONT)
+2026/11/29 19:27:55:374 [E84]:交握開始：Load(放) slot 3，CONT=ON
+2026/11/29 19:27:55:378 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:55:380 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,3 to TOOL,3), MaterialID: 
+2026/11/29 19:27:55:513 [UR_Robot]:Transfer complete
+2026/11/29 19:27:55:515 [UR_Robot]:Evt 20007 Transfer,MR,3,Tool,3
+2026/11/29 19:27:55:555 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:55:561 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:55:563 [Cycle]:LWDA77 Pick slot 1 (E84 CONT)
+2026/11/29 19:27:55:564 [E84]:交握開始：Unload(取) slot 1，CONT=ON
+2026/11/29 19:27:55:566 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:55:568 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,1 to MR,1), MaterialID: 
+2026/11/29 19:27:55:700 [UR_Robot]:Transfer complete
+2026/11/29 19:27:55:702 [UR_Robot]:Evt 20007 Transfer,Tool,1,MR,1
+2026/11/29 19:27:55:759 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:55:765 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:55:767 [Cycle]:LWDA77 Pick slot 2 (E84 CONT)
+2026/11/29 19:27:55:770 [E84]:交握開始：Unload(取) slot 2，CONT=ON
+2026/11/29 19:27:55:772 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:55:777 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,2 to MR,2), MaterialID: 
+2026/11/29 19:27:55:902 [UR_Robot]:Transfer complete
+2026/11/29 19:27:55:905 [UR_Robot]:Evt 20007 Transfer,Tool,2,MR,2
+2026/11/29 19:27:55:960 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:55:965 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:55:968 [Cycle]:LWDA77 Pick slot 3 (E84 最後一輪)
+2026/11/29 19:27:55:970 [E84]:交握開始：Unload(取) slot 3，CONT=OFF
+2026/11/29 19:27:55:982 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:27:55:987 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,3 to MR,3), MaterialID: 
+2026/11/29 19:27:56:119 [UR_Robot]:Transfer complete
+2026/11/29 19:27:56:122 [UR_Robot]:Evt 20007 Transfer,Tool,3,MR,3
+2026/11/29 19:27:56:178 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:27:56:183 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:27:56:185 [E84]:LWDA77 連續取放結束，解除 CONT
+2026/11/29 19:27:56:189 [Interaction]:translateKeepingYaw → 1 → 5 → 6 → 4 → LOHBM1
+2026/11/29 19:27:56:192 [Mobile_Robot]:送出 Order ORD_20261129192756192：終點 tmp_carter01_start，節點 1，X=3.220 m, Y=4.115 m
+2026/11/29 19:27:56:244 [Mobile_Robot]:[State] orderId: ORD_20261129192749677 → ORD_20261129192756192
+2026/11/29 19:27:56:247 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192756192-2): - → RUNNING
+2026/11/29 19:27:56:249 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192756192-3): - → WAITING
+2026/11/29 19:27:56:251 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192756192-4): - → WAITING
+2026/11/29 19:27:56:252 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192756192-5): - → WAITING
+2026/11/29 19:27:56:254 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192756192-6): - → WAITING
+2026/11/29 19:27:56:258 [Mobile_Robot]:MR 已接收 Order ORD_20261129192756192
+2026/11/29 19:27:56:265 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192756192)，耗時 0.1 s，位置 X=3.220 m, Y=4.115 m, θ=179.8°
+2026/11/29 19:27:56:289 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:27:56:297 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192756192)
+2026/11/29 19:28:00:898 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192756192-2): RUNNING → FINISHED
+2026/11/29 19:28:00:901 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192756192-3): WAITING → RUNNING
+2026/11/29 19:28:03:632 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192756192-3): RUNNING → FINISHED
+2026/11/29 19:28:03:636 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192756192-4): WAITING → RUNNING
+2026/11/29 19:28:07:637 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192756192-4): RUNNING → FINISHED
+2026/11/29 19:28:07:642 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192756192-5): WAITING → RUNNING
+2026/11/29 19:28:10:444 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192756192-5): RUNNING → FINISHED
+2026/11/29 19:28:10:448 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192756192-6): WAITING → RUNNING
+2026/11/29 19:28:14:131 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192756192-6): RUNNING → FINISHED
+2026/11/29 19:28:14:137 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192756192, action nd-tky-20261129192756192-6)
+2026/11/29 19:28:14:139 [Mobile_Robot]:MR 已完成 Order ORD_20261129192756192
+2026/11/29 19:28:14:142 [E84]:站點 LOHBM1 切換 ID/CH：E84_1=/，E84_2=/
+2026/11/29 19:28:14:145 [Cycle]:LOHBM1 Place slot 1 (E84 CONT)
+2026/11/29 19:28:14:149 [E84]:交握開始：Load(放) slot 1，CONT=ON
+2026/11/29 19:28:14:151 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:28:14:153 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,1 to TOOL,1), MaterialID: 
+2026/11/29 19:28:14:193 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:28:14:286 [UR_Robot]:Transfer complete
+2026/11/29 19:28:14:288 [UR_Robot]:Evt 20007 Transfer,MR,1,Tool,1
+2026/11/29 19:28:14:346 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:28:14:350 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:28:14:365 [Cycle]:LOHBM1 Place slot 2 (E84 CONT)
+2026/11/29 19:28:14:368 [E84]:交握開始：Load(放) slot 2，CONT=ON
+2026/11/29 19:28:14:371 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:28:14:372 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,2 to TOOL,2), MaterialID: 
+2026/11/29 19:28:14:505 [UR_Robot]:Transfer complete
+2026/11/29 19:28:14:507 [UR_Robot]:Evt 20007 Transfer,MR,2,Tool,2
+2026/11/29 19:28:14:563 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:28:14:568 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:28:14:570 [Cycle]:LOHBM1 Place slot 3 (E84 CONT)
+2026/11/29 19:28:14:572 [E84]:交握開始：Load(放) slot 3，CONT=ON
+2026/11/29 19:28:14:574 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:28:14:576 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,3 to TOOL,3), MaterialID: 
+2026/11/29 19:28:14:709 [UR_Robot]:Transfer complete
+2026/11/29 19:28:14:712 [UR_Robot]:Evt 20007 Transfer,MR,3,Tool,3
+2026/11/29 19:28:14:763 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:28:14:781 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:28:14:783 [Cycle]:LOHBM1 Pick slot 1 (E84 CONT)
+2026/11/29 19:28:14:784 [E84]:交握開始：Unload(取) slot 1，CONT=ON
+2026/11/29 19:28:14:787 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:28:14:789 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,1 to MR,1), MaterialID: 
+2026/11/29 19:28:14:919 [UR_Robot]:Transfer complete
+2026/11/29 19:28:14:922 [UR_Robot]:Evt 20007 Transfer,Tool,1,MR,1
+2026/11/29 19:28:14:979 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:28:14:985 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:28:14:987 [Cycle]:LOHBM1 Pick slot 2 (E84 CONT)
+2026/11/29 19:28:14:990 [E84]:交握開始：Unload(取) slot 2，CONT=ON
+2026/11/29 19:28:14:993 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:28:14:997 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,2 to MR,2), MaterialID: 
+2026/11/29 19:28:15:123 [UR_Robot]:Transfer complete
+2026/11/29 19:28:15:149 [UR_Robot]:Evt 20007 Transfer,Tool,2,MR,2
+2026/11/29 19:28:15:180 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:28:15:185 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:28:15:187 [Cycle]:LOHBM1 Pick slot 3 (E84 最後一輪)
+2026/11/29 19:28:15:189 [E84]:交握開始：Unload(取) slot 3，CONT=OFF
+2026/11/29 19:28:15:192 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:28:15:194 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,3 to MR,3), MaterialID: 
+2026/11/29 19:28:15:323 [UR_Robot]:Transfer complete
+2026/11/29 19:28:15:328 [UR_Robot]:Evt 20007 Transfer,Tool,3,MR,3
+2026/11/29 19:28:15:381 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:28:15:386 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:28:15:389 [E84]:LOHBM1 連續取放結束，解除 CONT
+2026/11/29 19:28:15:392 [Interaction]:離開窄巷：LOHBM1 → gateway 6
+2026/11/29 19:28:15:395 [Interaction]:translateKeepingYaw → 4 → 6
+2026/11/29 19:28:15:400 [Mobile_Robot]:送出 Order ORD_20261129192815400：終點 tmp_carter01_start，節點 1，X=9.500 m, Y=3.648 m
+2026/11/29 19:28:15:429 [Mobile_Robot]:[State] orderId: ORD_20261129192756192 → ORD_20261129192815400
+2026/11/29 19:28:15:434 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192815400-7): - → RUNNING
+2026/11/29 19:28:15:435 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192815400-8): - → WAITING
+2026/11/29 19:28:15:438 [Mobile_Robot]:MR 已接收 Order ORD_20261129192815400
+2026/11/29 19:28:15:441 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192815400)，耗時 0.0 s，位置 X=9.500 m, Y=3.648 m, θ=-89.4°
+2026/11/29 19:28:15:494 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:28:15:500 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192815400)
+2026/11/29 19:28:18:939 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192815400-7): RUNNING → FINISHED
+2026/11/29 19:28:18:943 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192815400-8): WAITING → RUNNING
+2026/11/29 19:28:21:733 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192815400-8): RUNNING → FINISHED
+2026/11/29 19:28:21:738 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192815400, action nd-tky-20261129192815400-8)
+2026/11/29 19:28:21:740 [Mobile_Robot]:MR 已完成 Order ORD_20261129192815400
+2026/11/29 19:28:21:781 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:28:21:843 [MR_PathFinder]:Free 路徑規劃成功: 點數 2
+2026/11/29 19:28:21:859 [Mobile_Robot]:送出 Order ORD_20261129192821857：MR 目前位置 → dock_3，節點 2，終點 X=4.260 m, Y=1.650 m
+2026/11/29 19:28:21:892 [Mobile_Robot]:[State] orderId: ORD_20261129192815400 → ORD_20261129192821857
+2026/11/29 19:28:21:894 [Mobile_Robot]:[State] lastNodeId: tmp_carter01_start → START
+2026/11/29 19:28:21:897 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:28:21:899 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192821858-9): - → WAITING
+2026/11/29 19:28:21:905 [Mobile_Robot]:MR 已接收 Order ORD_20261129192821857
+2026/11/29 19:28:21:907 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192821857)
+2026/11/29 19:28:26:536 [Mobile_Robot]:[State] lastNodeId: START → 1002
+2026/11/29 19:28:26:541 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192821858-9): WAITING → RUNNING
+2026/11/29 19:28:26:583 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:28:26:588 [Mobile_Robot]:MR 到達終點 1002 (Order ORD_20261129192821857)，耗時 4.7 s，位置 X=4.288 m, Y=1.636 m, θ=172.8°
+2026/11/29 19:28:26:693 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192821858-9): RUNNING → FAILED
+2026/11/29 19:28:26:697 [Mobile_Robot]:Dock 失敗 (Order ORD_20261129192821857)：Simulated dock failure
+2026/11/29 19:28:26:705 [Cycle]:CycleRun 結束 (dock_3)：前往 dock_3 失敗：DockFail:Simulated dock failure
+2026/11/29 19:28:26:710 [System]:CycleRun Control close
+2026/11/29 19:29:19:321 [MR_PathFinder]:網格 405x201，障礙 3995、未知 2970、已知空曠 74440，UnknownCostFactor=3.0
+2026/11/29 19:29:19:408 [MR_PathFinder]:地圖載入成功
+2026/11/29 19:29:19:410 [MR_PathFinder]:啟用 MR Path Finding Functn，預設地圖為 : GT MAP Cycle 1125.txt
+2026/11/29 19:29:19:430 [Mobile_Robot]:Connecting to 127.0.0.1:28883...
+2026/11/29 19:29:19:461 [UR_Robot]:ListenIP: 127.0.0.1, Port: 33001, TimeOut: 60s
+2026/11/29 19:29:19:466 [UR_Robot]:Socket Server listening 127.0.0.1:33001
+2026/11/29 19:29:19:808 [Mobile_Robot]: MRControl 正在訂閱機器人 (AGV_001) 主題...
+2026/11/29 19:29:20:026 [Mobile_Robot]:[State] 初始: orderId=, lastNodeId=, driving=False, operatingMode=AUTOMATIC
+2026/11/29 19:29:19:962 [UR_Robot]:UR_Robot connect successful
+2026/11/29 19:29:20:139 [UR_Robot]:正在執行 Robot Remote
+2026/11/29 19:29:20:172 [UR_Robot]:Remote complete
+2026/11/29 19:29:20:260 [Cycle]:Cycle 站點：LWDA77(TOOL+E84) → LOHBM1(TOOL+E84) → dock_3(充電)
+2026/11/29 19:29:20:264 [Cycle]:開始 Cycle 1
+2026/11/29 19:29:20:277 [Interaction]:translateKeepingYaw → LWDA77
+2026/11/29 19:29:20:306 [Mobile_Robot]:送出 Order ORD_20261129192920298：終點 tmp_carter01_start，節點 1，X=6.920 m, Y=4.100 m
+2026/11/29 19:29:20:371 [Mobile_Robot]:[State] orderId:  → ORD_20261129192920298
+2026/11/29 19:29:20:373 [Mobile_Robot]:[State] lastNodeId:  → tmp_carter01_start
+2026/11/29 19:29:20:375 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192920296-1): - → RUNNING
+2026/11/29 19:29:20:380 [Mobile_Robot]:MR 已接收 Order ORD_20261129192920298
+2026/11/29 19:29:20:382 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192920298)，耗時 0.1 s，位置 X=6.920 m, Y=4.100 m, θ=0.0°
+2026/11/29 19:29:20:425 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:29:20:430 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192920298)
+2026/11/29 19:29:25:578 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192920296-1): RUNNING → FINISHED
+2026/11/29 19:29:25:584 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192920298, action nd-tky-20261129192920296-1)
+2026/11/29 19:29:25:586 [Mobile_Robot]:MR 已完成 Order ORD_20261129192920298
+2026/11/29 19:29:25:590 [E84]:站點 LWDA77 切換 ID/CH：E84_1=/，E84_2=/
+2026/11/29 19:29:25:596 [Cycle]:LWDA77 Place slot 1 (E84 CONT)
+2026/11/29 19:29:25:598 [E84]:交握開始：Load(放) slot 1，CONT=ON
+2026/11/29 19:29:25:607 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:29:25:611 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,1 to TOOL,1), MaterialID: 
+2026/11/29 19:29:25:625 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:29:25:753 [UR_Robot]:Transfer complete
+2026/11/29 19:29:25:756 [UR_Robot]:Evt 20007 Transfer,MR,1,Tool,1
+2026/11/29 19:29:25:792 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:29:25:799 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:29:25:801 [Cycle]:LWDA77 Place slot 2 (E84 CONT)
+2026/11/29 19:29:25:803 [E84]:交握開始：Load(放) slot 2，CONT=ON
+2026/11/29 19:29:25:808 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:29:25:812 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,2 to TOOL,2), MaterialID: 
+2026/11/29 19:29:25:953 [UR_Robot]:Transfer complete
+2026/11/29 19:29:25:956 [UR_Robot]:Evt 20007 Transfer,MR,2,Tool,2
+2026/11/29 19:29:25:993 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:29:26:001 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:29:26:003 [Cycle]:LWDA77 Place slot 3 (E84 CONT)
+2026/11/29 19:29:26:005 [E84]:交握開始：Load(放) slot 3，CONT=ON
+2026/11/29 19:29:26:009 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:29:26:013 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,3 to TOOL,3), MaterialID: 
+2026/11/29 19:29:26:154 [UR_Robot]:Transfer complete
+2026/11/29 19:29:26:156 [UR_Robot]:Evt 20007 Transfer,MR,3,Tool,3
+2026/11/29 19:29:26:194 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:29:26:199 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:29:26:201 [Cycle]:LWDA77 Pick slot 1 (E84 CONT)
+2026/11/29 19:29:26:203 [E84]:交握開始：Unload(取) slot 1，CONT=ON
+2026/11/29 19:29:26:205 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:29:26:207 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,1 to MR,1), MaterialID: 
+2026/11/29 19:29:26:338 [UR_Robot]:Transfer complete
+2026/11/29 19:29:26:341 [UR_Robot]:Evt 20007 Transfer,Tool,1,MR,1
+2026/11/29 19:29:26:396 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:29:26:401 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:29:26:402 [Cycle]:LWDA77 Pick slot 2 (E84 CONT)
+2026/11/29 19:29:26:403 [E84]:交握開始：Unload(取) slot 2，CONT=ON
+2026/11/29 19:29:26:405 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:29:26:407 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,2 to MR,2), MaterialID: 
+2026/11/29 19:29:26:536 [UR_Robot]:Transfer complete
+2026/11/29 19:29:26:538 [UR_Robot]:Evt 20007 Transfer,Tool,2,MR,2
+2026/11/29 19:29:26:597 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:29:26:604 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:29:26:606 [Cycle]:LWDA77 Pick slot 3 (E84 最後一輪)
+2026/11/29 19:29:26:607 [E84]:交握開始：Unload(取) slot 3，CONT=OFF
+2026/11/29 19:29:26:616 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:29:26:618 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,3 to MR,3), MaterialID: 
+2026/11/29 19:29:26:758 [UR_Robot]:Transfer complete
+2026/11/29 19:29:26:760 [UR_Robot]:Evt 20007 Transfer,Tool,3,MR,3
+2026/11/29 19:29:26:800 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:29:26:806 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:29:26:808 [E84]:LWDA77 連續取放結束，解除 CONT
+2026/11/29 19:29:26:812 [Interaction]:translateKeepingYaw → 1 → 5 → 6 → 4 → LOHBM1
+2026/11/29 19:29:26:815 [Mobile_Robot]:送出 Order ORD_20261129192926815：終點 tmp_carter01_start，節點 1，X=3.222 m, Y=4.118 m
+2026/11/29 19:29:26:868 [Mobile_Robot]:[State] orderId: ORD_20261129192920298 → ORD_20261129192926815
+2026/11/29 19:29:26:871 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192926815-2): - → RUNNING
+2026/11/29 19:29:26:873 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192926815-3): - → WAITING
+2026/11/29 19:29:26:875 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192926815-4): - → WAITING
+2026/11/29 19:29:26:877 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192926815-5): - → WAITING
+2026/11/29 19:29:26:882 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192926815-6): - → WAITING
+2026/11/29 19:29:26:885 [Mobile_Robot]:MR 已接收 Order ORD_20261129192926815
+2026/11/29 19:29:26:887 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192926815)，耗時 0.1 s，位置 X=3.222 m, Y=4.118 m, θ=179.8°
+2026/11/29 19:29:26:911 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:29:26:915 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192926815)
+2026/11/29 19:29:31:518 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192926815-2): RUNNING → FINISHED
+2026/11/29 19:29:31:523 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192926815-3): WAITING → RUNNING
+2026/11/29 19:29:34:268 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192926815-3): RUNNING → FINISHED
+2026/11/29 19:29:34:271 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192926815-4): WAITING → RUNNING
+2026/11/29 19:29:38:267 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192926815-4): RUNNING → FINISHED
+2026/11/29 19:29:38:273 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192926815-5): WAITING → RUNNING
+2026/11/29 19:29:41:067 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192926815-5): RUNNING → FINISHED
+2026/11/29 19:29:41:071 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192926815-6): WAITING → RUNNING
+2026/11/29 19:29:44:770 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192926815-6): RUNNING → FINISHED
+2026/11/29 19:29:44:774 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192926815, action nd-tky-20261129192926815-6)
+2026/11/29 19:29:44:777 [Mobile_Robot]:MR 已完成 Order ORD_20261129192926815
+2026/11/29 19:29:44:779 [E84]:站點 LOHBM1 切換 ID/CH：E84_1=/，E84_2=/
+2026/11/29 19:29:44:782 [Cycle]:LOHBM1 Place slot 1 (E84 CONT)
+2026/11/29 19:29:44:786 [E84]:交握開始：Load(放) slot 1，CONT=ON
+2026/11/29 19:29:44:788 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:29:44:790 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,1 to TOOL,1), MaterialID: 
+2026/11/29 19:29:44:816 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:29:44:926 [UR_Robot]:Transfer complete
+2026/11/29 19:29:44:929 [UR_Robot]:Evt 20007 Transfer,MR,1,Tool,1
+2026/11/29 19:29:44:969 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:29:44:974 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:29:44:987 [Cycle]:LOHBM1 Place slot 2 (E84 CONT)
+2026/11/29 19:29:44:989 [E84]:交握開始：Load(放) slot 2，CONT=ON
+2026/11/29 19:29:44:992 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:29:44:994 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,2 to TOOL,2), MaterialID: 
+2026/11/29 19:29:45:129 [UR_Robot]:Transfer complete
+2026/11/29 19:29:45:131 [UR_Robot]:Evt 20007 Transfer,MR,2,Tool,2
+2026/11/29 19:29:45:171 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:29:45:177 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:29:45:179 [Cycle]:LOHBM1 Place slot 3 (E84 CONT)
+2026/11/29 19:29:45:181 [E84]:交握開始：Load(放) slot 3，CONT=ON
+2026/11/29 19:29:45:184 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:29:45:187 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,3 to TOOL,3), MaterialID: 
+2026/11/29 19:29:45:314 [UR_Robot]:Transfer complete
+2026/11/29 19:29:45:317 [UR_Robot]:Evt 20007 Transfer,MR,3,Tool,3
+2026/11/29 19:29:45:372 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:29:45:390 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:29:45:393 [Cycle]:LOHBM1 Pick slot 1 (E84 CONT)
+2026/11/29 19:29:45:395 [E84]:交握開始：Unload(取) slot 1，CONT=ON
+2026/11/29 19:29:45:398 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:29:45:400 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,1 to MR,1), MaterialID: 
+2026/11/29 19:29:45:533 [UR_Robot]:Transfer complete
+2026/11/29 19:29:45:536 [UR_Robot]:Evt 20007 Transfer,Tool,1,MR,1
+2026/11/29 19:29:45:591 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:29:45:597 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:29:45:599 [Cycle]:LOHBM1 Pick slot 2 (E84 CONT)
+2026/11/29 19:29:45:601 [E84]:交握開始：Unload(取) slot 2，CONT=ON
+2026/11/29 19:29:45:605 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:29:45:610 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,2 to MR,2), MaterialID: 
+2026/11/29 19:29:45:748 [UR_Robot]:Transfer complete
+2026/11/29 19:29:45:750 [UR_Robot]:Evt 20007 Transfer,Tool,2,MR,2
+2026/11/29 19:29:45:793 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:29:45:798 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:29:45:800 [Cycle]:LOHBM1 Pick slot 3 (E84 最後一輪)
+2026/11/29 19:29:45:802 [E84]:交握開始：Unload(取) slot 3，CONT=OFF
+2026/11/29 19:29:45:805 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:29:45:807 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,3 to MR,3), MaterialID: 
+2026/11/29 19:29:45:937 [UR_Robot]:Transfer complete
+2026/11/29 19:29:45:940 [UR_Robot]:Evt 20007 Transfer,Tool,3,MR,3
+2026/11/29 19:29:45:995 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:29:45:998 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:29:46:001 [E84]:LOHBM1 連續取放結束，解除 CONT
+2026/11/29 19:29:46:004 [Interaction]:離開窄巷：LOHBM1 → gateway 6
+2026/11/29 19:29:46:027 [Interaction]:translateKeepingYaw → 4 → 6
+2026/11/29 19:29:46:030 [Mobile_Robot]:送出 Order ORD_20261129192946030：終點 tmp_carter01_start，節點 1，X=9.500 m, Y=3.648 m
+2026/11/29 19:29:46:073 [Mobile_Robot]:[State] orderId: ORD_20261129192926815 → ORD_20261129192946030
+2026/11/29 19:29:46:077 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192946030-7): - → RUNNING
+2026/11/29 19:29:46:079 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192946030-8): - → WAITING
+2026/11/29 19:29:46:082 [Mobile_Robot]:MR 已接收 Order ORD_20261129192946030
+2026/11/29 19:29:46:084 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129192946030)，耗時 0.1 s，位置 X=9.500 m, Y=3.648 m, θ=-89.4°
+2026/11/29 19:29:46:122 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:29:46:128 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192946030)
+2026/11/29 19:29:49:567 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192946030-7): RUNNING → FINISHED
+2026/11/29 19:29:49:572 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192946030-8): WAITING → RUNNING
+2026/11/29 19:29:52:416 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129192946030-8): RUNNING → FINISHED
+2026/11/29 19:29:52:422 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129192946030, action nd-tky-20261129192946030-8)
+2026/11/29 19:29:52:425 [Mobile_Robot]:MR 已完成 Order ORD_20261129192946030
+2026/11/29 19:29:52:465 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:29:52:518 [MR_PathFinder]:Free 路徑規劃成功: 點數 2
+2026/11/29 19:29:52:534 [Mobile_Robot]:送出 Order ORD_20261129192952532：MR 目前位置 → dock_3，節點 2，終點 X=4.260 m, Y=1.650 m
+2026/11/29 19:29:52:580 [Mobile_Robot]:[State] orderId: ORD_20261129192946030 → ORD_20261129192952532
+2026/11/29 19:29:52:583 [Mobile_Robot]:[State] lastNodeId: tmp_carter01_start → START
+2026/11/29 19:29:52:585 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:29:52:588 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192952533-9): - → WAITING
+2026/11/29 19:29:52:592 [Mobile_Robot]:MR 已接收 Order ORD_20261129192952532
+2026/11/29 19:29:52:594 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129192952532)
+2026/11/29 19:29:57:266 [Mobile_Robot]:[State] lastNodeId: START → 1002
+2026/11/29 19:29:57:270 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192952533-9): WAITING → RUNNING
+2026/11/29 19:29:57:313 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:29:57:317 [Mobile_Robot]:MR 到達終點 1002 (Order ORD_20261129192952532)，耗時 4.8 s，位置 X=4.284 m, Y=1.633 m, θ=172.9°
+2026/11/29 19:29:57:378 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129192952533-9): RUNNING → FINISHED
+2026/11/29 19:29:57:383 [Mobile_Robot]:Dock 完成 (Order ORD_20261129192952532, action nd-dock-20261129192952533-9)
+2026/11/29 19:29:57:385 [Mobile_Robot]:MR 已完成 Order ORD_20261129192952532
+2026/11/29 19:29:57:389 [Cycle]:電量 30.0%，充電 10 秒
+2026/11/29 19:30:07:409 [Cycle]:Cycle 1 完成
+2026/11/29 19:30:07:415 [Cycle]:開始 Cycle 2
+2026/11/29 19:30:07:423 [Mobile_Robot]:送出 Undock (dock_type=CHARGE_STATION, action ia-undock-20261129193007420-10)
+2026/11/29 19:30:07:475 [Mobile_Robot]:[State] action undock_robot(ia-undock-20261129193007420-10): - → FINISHED
+2026/11/29 19:30:07:644 [Mobile_Robot]:Undock 完成
+2026/11/29 19:30:07:650 [Interaction]:進入窄巷：先導航到 gateway 1，再 translate 到 LWDA77
+2026/11/29 19:30:07:738 [MR_PathFinder]:Free 路徑規劃成功: 點數 2
+2026/11/29 19:30:07:743 [Mobile_Robot]:送出 Order ORD_20261129193007742：MR 目前位置 → 1，節點 3，終點 X=6.920 m, Y=4.100 m
+2026/11/29 19:30:07:746 [Cycle]:CycleRun 結束 (LWDA77)：使用者中斷
+2026/11/29 19:30:07:749 [System]:CycleRun Control close
+2026/11/29 19:30:07:773 [Mobile_Robot]:[State] orderId: ORD_20261129192952532 → ORD_20261129193007742
+2026/11/29 19:30:07:776 [Mobile_Robot]:[State] lastNodeId: 1002 → START
+2026/11/29 19:30:07:778 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:30:07:782 [Mobile_Robot]:MR 已接收 Order ORD_20261129193007742
+2026/11/29 19:30:07:784 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129193007742)
+2026/11/29 19:31:14:141 [MR_PathFinder]:網格 405x201，障礙 3995、未知 2970、已知空曠 74440，UnknownCostFactor=3.0
+2026/11/29 19:31:14:236 [MR_PathFinder]:地圖載入成功
+2026/11/29 19:31:14:243 [MR_PathFinder]:啟用 MR Path Finding Functn，預設地圖為 : GT MAP Cycle 1125.txt
+2026/11/29 19:31:14:264 [Mobile_Robot]:Connecting to 127.0.0.1:28883...
+2026/11/29 19:31:14:295 [UR_Robot]:ListenIP: 127.0.0.1, Port: 33001, TimeOut: 60s
+2026/11/29 19:31:14:300 [UR_Robot]:Socket Server listening 127.0.0.1:33001
+2026/11/29 19:31:14:683 [Mobile_Robot]: MRControl 正在訂閱機器人 (AGV_001) 主題...
+2026/11/29 19:31:14:954 [Mobile_Robot]:[State] 初始: orderId=, lastNodeId=, driving=False, operatingMode=AUTOMATIC
+2026/11/29 19:31:14:875 [UR_Robot]:UR_Robot connect successful
+2026/11/29 19:31:15:064 [UR_Robot]:正在執行 Robot Remote
+2026/11/29 19:31:15:093 [UR_Robot]:Remote complete
+2026/11/29 19:31:15:194 [Cycle]:Cycle 站點：LWDA77(TOOL+E84) → LOHBM1(TOOL+E84) → dock_3(充電)
+2026/11/29 19:31:15:197 [Cycle]:開始 Cycle 1
+2026/11/29 19:31:15:214 [Interaction]:translateKeepingYaw → LWDA77
+2026/11/29 19:31:15:233 [Mobile_Robot]:送出 Order ORD_20261129193115223：終點 tmp_carter01_start，節點 1，X=6.920 m, Y=4.100 m
+2026/11/29 19:31:15:287 [Mobile_Robot]:[State] orderId:  → ORD_20261129193115223
+2026/11/29 19:31:15:293 [Mobile_Robot]:[State] lastNodeId:  → tmp_carter01_start
+2026/11/29 19:31:15:301 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193115221-1): - → RUNNING
+2026/11/29 19:31:15:308 [Mobile_Robot]:MR 已接收 Order ORD_20261129193115223
+2026/11/29 19:31:15:310 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129193115223)，耗時 0.1 s，位置 X=6.920 m, Y=4.100 m, θ=0.0°
+2026/11/29 19:31:15:328 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:31:15:334 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129193115223)
+2026/11/29 19:31:20:487 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193115221-1): RUNNING → FINISHED
+2026/11/29 19:31:20:492 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129193115223, action nd-tky-20261129193115221-1)
+2026/11/29 19:31:20:495 [Mobile_Robot]:MR 已完成 Order ORD_20261129193115223
+2026/11/29 19:31:20:499 [E84]:站點 LWDA77 切換 ID/CH：E84_1=/，E84_2=/
+2026/11/29 19:31:20:508 [Cycle]:LWDA77 Place slot 1 (E84 CONT)
+2026/11/29 19:31:20:511 [E84]:交握開始：Load(放) slot 1，CONT=ON
+2026/11/29 19:31:20:520 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:31:20:524 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,1 to TOOL,1), MaterialID: 
+2026/11/29 19:31:20:536 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:31:20:662 [UR_Robot]:Transfer complete
+2026/11/29 19:31:20:665 [UR_Robot]:Evt 20007 Transfer,MR,1,Tool,1
+2026/11/29 19:31:20:703 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:31:20:707 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:31:20:710 [Cycle]:LWDA77 Place slot 2 (E84 CONT)
+2026/11/29 19:31:20:713 [E84]:交握開始：Load(放) slot 2，CONT=ON
+2026/11/29 19:31:20:716 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:31:20:721 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,2 to TOOL,2), MaterialID: 
+2026/11/29 19:31:20:847 [UR_Robot]:Transfer complete
+2026/11/29 19:31:20:850 [UR_Robot]:Evt 20007 Transfer,MR,2,Tool,2
+2026/11/29 19:31:20:904 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:31:20:910 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:31:20:912 [Cycle]:LWDA77 Place slot 3 (E84 CONT)
+2026/11/29 19:31:20:914 [E84]:交握開始：Load(放) slot 3，CONT=ON
+2026/11/29 19:31:20:917 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:31:20:922 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,3 to TOOL,3), MaterialID: 
+2026/11/29 19:31:21:045 [UR_Robot]:Transfer complete
+2026/11/29 19:31:21:047 [UR_Robot]:Evt 20007 Transfer,MR,3,Tool,3
+2026/11/29 19:31:21:104 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:31:21:107 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:31:21:110 [Cycle]:LWDA77 Pick slot 1 (E84 CONT)
+2026/11/29 19:31:21:112 [E84]:交握開始：Unload(取) slot 1，CONT=ON
+2026/11/29 19:31:21:115 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:31:21:118 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,1 to MR,1), MaterialID: 
+2026/11/29 19:31:21:249 [UR_Robot]:Transfer complete
+2026/11/29 19:31:21:251 [UR_Robot]:Evt 20007 Transfer,Tool,1,MR,1
+2026/11/29 19:31:21:306 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:31:21:311 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:31:21:312 [Cycle]:LWDA77 Pick slot 2 (E84 CONT)
+2026/11/29 19:31:21:314 [E84]:交握開始：Unload(取) slot 2，CONT=ON
+2026/11/29 19:31:21:317 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:31:21:318 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,2 to MR,2), MaterialID: 
+2026/11/29 19:31:21:451 [UR_Robot]:Transfer complete
+2026/11/29 19:31:21:454 [UR_Robot]:Evt 20007 Transfer,Tool,2,MR,2
+2026/11/29 19:31:21:509 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:31:21:517 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:31:21:519 [Cycle]:LWDA77 Pick slot 3 (E84 最後一輪)
+2026/11/29 19:31:21:521 [E84]:交握開始：Unload(取) slot 3，CONT=OFF
+2026/11/29 19:31:21:533 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:31:21:535 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,3 to MR,3), MaterialID: 
+2026/11/29 19:31:21:666 [UR_Robot]:Transfer complete
+2026/11/29 19:31:21:669 [UR_Robot]:Evt 20007 Transfer,Tool,3,MR,3
+2026/11/29 19:31:21:724 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:31:21:730 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:31:21:733 [E84]:LWDA77 連續取放結束，解除 CONT
+2026/11/29 19:31:21:737 [Interaction]:translateKeepingYaw → 1 → 5 → 6 → 4 → LOHBM1
+2026/11/29 19:31:21:740 [Mobile_Robot]:送出 Order ORD_20261129193121740：終點 tmp_carter01_start，節點 1，X=3.219 m, Y=4.119 m
+2026/11/29 19:31:21:792 [Mobile_Robot]:[State] orderId: ORD_20261129193115223 → ORD_20261129193121740
+2026/11/29 19:31:21:795 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193121740-2): - → RUNNING
+2026/11/29 19:31:21:797 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193121740-3): - → WAITING
+2026/11/29 19:31:21:800 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193121740-4): - → WAITING
+2026/11/29 19:31:21:801 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193121740-5): - → WAITING
+2026/11/29 19:31:21:806 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193121740-6): - → WAITING
+2026/11/29 19:31:21:809 [Mobile_Robot]:MR 已接收 Order ORD_20261129193121740
+2026/11/29 19:31:21:810 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129193121740)，耗時 0.1 s，位置 X=3.219 m, Y=4.119 m, θ=179.7°
+2026/11/29 19:31:21:836 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:31:21:841 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129193121740)
+2026/11/29 19:31:26:378 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193121740-2): RUNNING → FINISHED
+2026/11/29 19:31:26:382 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193121740-3): WAITING → RUNNING
+2026/11/29 19:31:29:130 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193121740-3): RUNNING → FINISHED
+2026/11/29 19:31:29:134 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193121740-4): WAITING → RUNNING
+2026/11/29 19:31:33:080 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193121740-4): RUNNING → FINISHED
+2026/11/29 19:31:33:082 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193121740-5): WAITING → RUNNING
+2026/11/29 19:31:35:878 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193121740-5): RUNNING → FINISHED
+2026/11/29 19:31:35:881 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193121740-6): WAITING → RUNNING
+2026/11/29 19:31:39:634 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193121740-6): RUNNING → FINISHED
+2026/11/29 19:31:39:639 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129193121740, action nd-tky-20261129193121740-6)
+2026/11/29 19:31:39:642 [Mobile_Robot]:MR 已完成 Order ORD_20261129193121740
+2026/11/29 19:31:39:644 [E84]:站點 LOHBM1 切換 ID/CH：E84_1=/，E84_2=/
+2026/11/29 19:31:39:646 [Cycle]:LOHBM1 Place slot 1 (E84 CONT)
+2026/11/29 19:31:39:650 [E84]:交握開始：Load(放) slot 1，CONT=ON
+2026/11/29 19:31:39:653 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:31:39:656 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,1 to TOOL,1), MaterialID: 
+2026/11/29 19:31:39:682 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:31:39:793 [UR_Robot]:Transfer complete
+2026/11/29 19:31:39:795 [UR_Robot]:Evt 20007 Transfer,MR,1,Tool,1
+2026/11/29 19:31:39:835 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:31:39:840 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:31:39:842 [Cycle]:LOHBM1 Place slot 2 (E84 CONT)
+2026/11/29 19:31:39:845 [E84]:交握開始：Load(放) slot 2，CONT=ON
+2026/11/29 19:31:39:848 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:31:39:851 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,2 to TOOL,2), MaterialID: 
+2026/11/29 19:31:39:993 [UR_Robot]:Transfer complete
+2026/11/29 19:31:39:996 [UR_Robot]:Evt 20007 Transfer,MR,2,Tool,2
+2026/11/29 19:31:40:035 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:31:40:041 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:31:40:043 [Cycle]:LOHBM1 Place slot 3 (E84 CONT)
+2026/11/29 19:31:40:045 [E84]:交握開始：Load(放) slot 3，CONT=ON
+2026/11/29 19:31:40:049 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:31:40:053 [UR_Robot]:正在執行 Robot Transfer 動作 (MR,3 to TOOL,3), MaterialID: 
+2026/11/29 19:31:40:179 [UR_Robot]:Transfer complete
+2026/11/29 19:31:40:182 [UR_Robot]:Evt 20007 Transfer,MR,3,Tool,3
+2026/11/29 19:31:40:238 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:31:40:271 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:31:40:274 [Cycle]:LOHBM1 Pick slot 1 (E84 CONT)
+2026/11/29 19:31:40:276 [E84]:交握開始：Unload(取) slot 1，CONT=ON
+2026/11/29 19:31:40:279 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:31:40:282 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,1 to MR,1), MaterialID: 
+2026/11/29 19:31:40:425 [UR_Robot]:Transfer complete
+2026/11/29 19:31:40:428 [UR_Robot]:Evt 20007 Transfer,Tool,1,MR,1
+2026/11/29 19:31:40:469 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:31:40:475 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:31:40:477 [Cycle]:LOHBM1 Pick slot 2 (E84 CONT)
+2026/11/29 19:31:40:479 [E84]:交握開始：Unload(取) slot 2，CONT=ON
+2026/11/29 19:31:40:481 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:31:40:484 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,2 to MR,2), MaterialID: 
+2026/11/29 19:31:40:626 [UR_Robot]:Transfer complete
+2026/11/29 19:31:40:629 [UR_Robot]:Evt 20007 Transfer,Tool,2,MR,2
+2026/11/29 19:31:40:672 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:31:40:679 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:31:40:682 [Cycle]:LOHBM1 Pick slot 3 (E84 最後一輪)
+2026/11/29 19:31:40:684 [E84]:交握開始：Unload(取) slot 3，CONT=OFF
+2026/11/29 19:31:40:686 [E84]:READY 完成，已 BUSY ON，可開始 UR 動作
+2026/11/29 19:31:40:691 [UR_Robot]:正在執行 Robot Transfer 動作 (TOOL,3 to MR,3), MaterialID: 
+2026/11/29 19:31:40:831 [UR_Robot]:Transfer complete
+2026/11/29 19:31:40:834 [UR_Robot]:Evt 20007 Transfer,Tool,3,MR,3
+2026/11/29 19:31:40:875 [E84]:UR 動作完成，送出 TransferFinish
+2026/11/29 19:31:40:879 [E84]:交握結束 (COMPT/VALID/CS OFF，回到 Idle)
+2026/11/29 19:31:40:881 [E84]:LOHBM1 連續取放結束，解除 CONT
+2026/11/29 19:31:40:885 [Interaction]:離開窄巷：LOHBM1 → gateway 6
+2026/11/29 19:31:40:908 [Interaction]:translateKeepingYaw → 4 → 6
+2026/11/29 19:31:40:911 [Mobile_Robot]:送出 Order ORD_20261129193140911：終點 tmp_carter01_start，節點 1，X=9.500 m, Y=3.649 m
+2026/11/29 19:31:40:937 [Mobile_Robot]:[State] orderId: ORD_20261129193121740 → ORD_20261129193140911
+2026/11/29 19:31:40:940 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193140911-7): - → RUNNING
+2026/11/29 19:31:40:942 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193140911-8): - → WAITING
+2026/11/29 19:31:40:945 [Mobile_Robot]:MR 已接收 Order ORD_20261129193140911
+2026/11/29 19:31:40:948 [Mobile_Robot]:MR 到達終點 tmp_carter01_start (Order ORD_20261129193140911)，耗時 0.0 s，位置 X=9.500 m, Y=3.649 m, θ=-89.4°
+2026/11/29 19:31:40:985 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:31:40:990 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129193140911)
+2026/11/29 19:31:44:439 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193140911-7): RUNNING → FINISHED
+2026/11/29 19:31:44:443 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193140911-8): WAITING → RUNNING
+2026/11/29 19:31:47:240 [Mobile_Robot]:[State] action translateKeepingYaw(nd-tky-20261129193140911-8): RUNNING → FINISHED
+2026/11/29 19:31:47:245 [Mobile_Robot]:translateKeepingYaw 完成 (Order ORD_20261129193140911, action nd-tky-20261129193140911-8)
+2026/11/29 19:31:47:248 [Mobile_Robot]:MR 已完成 Order ORD_20261129193140911
+2026/11/29 19:31:47:283 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:31:47:343 [MR_PathFinder]:Free 路徑規劃成功: 點數 2
+2026/11/29 19:31:47:358 [Mobile_Robot]:送出 Order ORD_20261129193147357：MR 目前位置 → dock_3，節點 2，終點 X=4.260 m, Y=1.650 m
+2026/11/29 19:31:47:379 [Mobile_Robot]:[State] orderId: ORD_20261129193140911 → ORD_20261129193147357
+2026/11/29 19:31:47:382 [Mobile_Robot]:[State] lastNodeId: tmp_carter01_start → START
+2026/11/29 19:31:47:383 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:31:47:385 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129193147358-9): - → WAITING
+2026/11/29 19:31:47:389 [Mobile_Robot]:MR 已接收 Order ORD_20261129193147357
+2026/11/29 19:31:47:393 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129193147357)
+2026/11/29 19:31:52:136 [Mobile_Robot]:[State] lastNodeId: START → 1002
+2026/11/29 19:31:52:139 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129193147358-9): WAITING → RUNNING
+2026/11/29 19:31:52:179 [Mobile_Robot]:[State] driving: True → False
+2026/11/29 19:31:52:183 [Mobile_Robot]:MR 到達終點 1002 (Order ORD_20261129193147357)，耗時 4.8 s，位置 X=4.282 m, Y=1.654 m, θ=172.4°
+2026/11/29 19:31:52:290 [Mobile_Robot]:[State] action dock_robot(nd-dock-20261129193147358-9): RUNNING → FINISHED
+2026/11/29 19:31:52:296 [Mobile_Robot]:Dock 完成 (Order ORD_20261129193147357, action nd-dock-20261129193147358-9)
+2026/11/29 19:31:52:299 [Mobile_Robot]:MR 已完成 Order ORD_20261129193147357
+2026/11/29 19:31:52:305 [Cycle]:電量 30.0%，充電 10 秒
+2026/11/29 19:32:02:326 [Cycle]:Cycle 1 完成
+2026/11/29 19:32:02:331 [Cycle]:開始 Cycle 2
+2026/11/29 19:32:02:340 [Mobile_Robot]:送出 Undock (dock_type=CHARGE_STATION, action ia-undock-20261129193202337-10)
+2026/11/29 19:32:02:378 [Mobile_Robot]:[State] action undock_robot(ia-undock-20261129193202337-10): - → FINISHED
+2026/11/29 19:32:02:559 [Mobile_Robot]:Undock 完成
+2026/11/29 19:32:02:568 [Interaction]:進入窄巷：先導航到 gateway 1，再 translate 到 LWDA77
+2026/11/29 19:32:02:654 [MR_PathFinder]:Free 路徑規劃成功: 點數 2
+2026/11/29 19:32:02:658 [Mobile_Robot]:送出 Order ORD_20261129193202657：MR 目前位置 → 1，節點 3，終點 X=6.920 m, Y=4.100 m
+2026/11/29 19:32:02:661 [Cycle]:CycleRun 結束 (LWDA77)：使用者中斷
+2026/11/29 19:32:02:663 [System]:CycleRun Control close
+2026/11/29 19:32:02:684 [Mobile_Robot]:[State] orderId: ORD_20261129193147357 → ORD_20261129193202657
+2026/11/29 19:32:02:687 [Mobile_Robot]:[State] lastNodeId: 1002 → START
+2026/11/29 19:32:02:688 [Mobile_Robot]:[State] driving: False → True
+2026/11/29 19:32:02:691 [Mobile_Robot]:MR 已接收 Order ORD_20261129193202657
+2026/11/29 19:32:02:693 [Mobile_Robot]:MR 開始移動 (Order ORD_20261129193202657)

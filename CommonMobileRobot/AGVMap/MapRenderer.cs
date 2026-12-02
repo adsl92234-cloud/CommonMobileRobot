@@ -57,6 +57,9 @@ namespace AGVMap
         public IList<RoutePoint> FreePoints { get; set; } = null;
         public int FreePointErrorIndex { get; set; } = -1;
 
+        /// <summary>顯示於地圖左下角的游標資訊 (世界座標)，null 或空字串則不顯示</summary>
+        public string CursorInfo { get; set; }
+
         public DisplayOptions Options { get; } = new DisplayOptions();
 
         public MapRenderer(MapDataManager mapData)
@@ -177,6 +180,17 @@ namespace AGVMap
             if (Options.ShowLabels) DrawLabels(g);
             DrawAGVMarker(g);
             if (Options.ShowLegend) DrawLegend(g, panel);
+            DrawCursorInfo(g, panel);
+        }
+
+        private void DrawCursorInfo(Graphics g, Control panel)
+        {
+            if (string.IsNullOrEmpty(CursorInfo)) return;
+            var size = g.MeasureString(CursorInfo, _legendFont);
+            float x = 8, y = panel.Height - size.Height - 8;
+            using (var bgBrush = new SolidBrush(Color.FromArgb(180, 0, 0, 0)))
+                g.FillRectangle(bgBrush, x - 4, y - 2, size.Width + 8, size.Height + 4);
+            g.DrawString(CursorInfo, _legendFont, Brushes.White, x, y);
         }
 
         private void DrawBoundary(Graphics g)
@@ -273,7 +287,7 @@ namespace AGVMap
                     Brush fill = i == 0 ? Brushes.LimeGreen : i == nodes.Count - 1 ? Brushes.Red : Brushes.Cyan;
                     g.FillEllipse(fill, c.X - r, c.Y - r, r * 2, r * 2);
                     g.DrawEllipse(outline, c.X - r, c.Y - r, r * 2, r * 2);
-                    g.DrawString(n.Id, _labelFont, textBrush, c.X + r + 2, c.Y + r);
+                    g.DrawString(n.Label ?? n.Id, _labelFont, textBrush, c.X + r + 2, c.Y + r);
                 }
             }
         }
@@ -471,6 +485,8 @@ namespace AGVMap
     public class DispatchNode
     {
         public string Id { get; set; }
+        /// <summary>地圖上顯示的文字 (例如含世界座標)，null 則顯示 Id</summary>
+        public string Label { get; set; }
         public PointF Position { get; set; }
         public double? Theta { get; set; }
     }

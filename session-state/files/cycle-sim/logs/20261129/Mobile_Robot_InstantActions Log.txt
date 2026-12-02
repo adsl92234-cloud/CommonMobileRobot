@@ -1,0 +1,132 @@
+2026/11/29 19:22:29:697 [InstantActions]:Topic=uagv/v2/GreenTrans/carter01/instantActions
+{
+  "headerId": 4,
+  "timestamp": "2026-11-29T11:22:29Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "actions": [
+    {
+      "actionId": "ia-undock-20261129192229696-7",
+      "actionType": "undock_robot",
+      "actionDescription": "",
+      "blockingType": "NONE",
+      "actionParameters": [
+        {
+          "key": "dock_type",
+          "value": "CHARGE_STATION"
+        }
+      ]
+    }
+  ]
+}
+2026/11/29 19:24:53:767 [InstantActions]:Topic=uagv/v2/GreenTrans/carter01/instantActions
+{
+  "headerId": 5,
+  "timestamp": "2026-11-29T11:24:53Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "actions": [
+    {
+      "actionId": "ia-undock-20261129192453764-10",
+      "actionType": "undock_robot",
+      "actionDescription": "",
+      "blockingType": "NONE",
+      "actionParameters": [
+        {
+          "key": "dock_type",
+          "value": "CHARGE_STATION"
+        }
+      ]
+    }
+  ]
+}
+2026/11/29 19:26:53:151 [InstantActions]:Topic=uagv/v2/GreenTrans/carter01/instantActions
+{
+  "headerId": 5,
+  "timestamp": "2026-11-29T11:26:53Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "actions": [
+    {
+      "actionId": "ia-undock-20261129192653149-10",
+      "actionType": "undock_robot",
+      "actionDescription": "",
+      "blockingType": "NONE",
+      "actionParameters": [
+        {
+          "key": "dock_type",
+          "value": "CHARGE_STATION"
+        }
+      ]
+    }
+  ]
+}
+2026/11/29 19:27:41:794 [InstantActions]:Topic=uagv/v2/GreenTrans/carter01/instantActions
+{
+  "headerId": 5,
+  "timestamp": "2026-11-29T11:27:41Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "actions": [
+    {
+      "actionId": "ia-undock-20261129192741792-10",
+      "actionType": "undock_robot",
+      "actionDescription": "",
+      "blockingType": "NONE",
+      "actionParameters": [
+        {
+          "key": "dock_type",
+          "value": "CHARGE_STATION"
+        }
+      ]
+    }
+  ]
+}
+2026/11/29 19:30:07:422 [InstantActions]:Topic=uagv/v2/GreenTrans/carter01/instantActions
+{
+  "headerId": 5,
+  "timestamp": "2026-11-29T11:30:07Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "actions": [
+    {
+      "actionId": "ia-undock-20261129193007420-10",
+      "actionType": "undock_robot",
+      "actionDescription": "",
+      "blockingType": "NONE",
+      "actionParameters": [
+        {
+          "key": "dock_type",
+          "value": "CHARGE_STATION"
+        }
+      ]
+    }
+  ]
+}
+2026/11/29 19:32:02:339 [InstantActions]:Topic=uagv/v2/GreenTrans/carter01/instantActions
+{
+  "headerId": 5,
+  "timestamp": "2026-11-29T11:32:02Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "actions": [
+    {
+      "actionId": "ia-undock-20261129193202337-10",
+      "actionType": "undock_robot",
+      "actionDescription": "",
+      "blockingType": "NONE",
+      "actionParameters": [
+        {
+          "key": "dock_type",
+          "value": "CHARGE_STATION"
+        }
+      ]
+    }
+  ]
+}

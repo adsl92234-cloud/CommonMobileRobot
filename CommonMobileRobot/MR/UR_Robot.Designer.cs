@@ -22,7 +22,17 @@ namespace MobileRobot
             this.lblAction = new System.Windows.Forms.Label();
             this.btnSend = new System.Windows.Forms.Button();
             this.lblBarcode = new System.Windows.Forms.Label();
+            this.lblListenIp = new System.Windows.Forms.Label();
+            this.lblPort = new System.Windows.Forms.Label();
             this.picRobot = new System.Windows.Forms.PictureBox();
+            this.picLight = new System.Windows.Forms.PictureBox();
+            this.lblRobotTitle = new System.Windows.Forms.Label();
+            this.lblRobotState = new System.Windows.Forms.Label();
+            this.lblRobotGripper = new System.Windows.Forms.Label();
+            this.lblRobotHome = new System.Windows.Forms.Label();
+            ((System.ComponentModel.ISupportInitialize)(this.picRobot)).BeginInit();
+            this.picRobot.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picLight)).BeginInit();
             this.SuspendLayout();
             // 
             // lblConnect
@@ -76,17 +86,87 @@ namespace MobileRobot
             this.lblBarcode.Text = "Barcode : -";
             this.lblBarcode.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
+            // lblListenIp
+            // 
+            this.lblListenIp.Location = new System.Drawing.Point(145, 42);
+            this.lblListenIp.Name = "lblListenIp";
+            this.lblListenIp.Size = new System.Drawing.Size(220, 32);
+            this.lblListenIp.TabIndex = 9;
+            this.lblListenIp.Text = "Listen IP : -";
+            this.lblListenIp.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // lblPort
+            // 
+            this.lblPort.Location = new System.Drawing.Point(365, 42);
+            this.lblPort.Name = "lblPort";
+            this.lblPort.Size = new System.Drawing.Size(140, 32);
+            this.lblPort.TabIndex = 10;
+            this.lblPort.Text = "Port : -";
+            this.lblPort.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
             // picRobot
             // 
-            this.picRobot.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.picRobot.Location = new System.Drawing.Point(5, 110);
+            this.picRobot.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.picRobot.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.picRobot.Controls.Add(this.picLight);
+            this.picRobot.InitialImage = global::CommonMobileRobot.Properties.Resources.UR_Robot;
+            this.picRobot.Location = new System.Drawing.Point(25, 120);
             this.picRobot.Name = "picRobot";
-            this.picRobot.Size = new System.Drawing.Size(500, 245);
+            this.picRobot.Size = new System.Drawing.Size(290, 185);
             this.picRobot.TabIndex = 8;
             this.picRobot.TabStop = false;
-            this.picRobot.Paint += new System.Windows.Forms.PaintEventHandler(this.picRobot_Paint);
+            // 
+            // picLight
+            // 
+            this.picLight.BackColor = System.Drawing.Color.Transparent;
+            this.picLight.InitialImage = global::CommonMobileRobot.Properties.Resources.UR_Red_Light;
+            this.picLight.Location = new System.Drawing.Point(23, 130);
+            this.picLight.Name = "picLight";
+            this.picLight.Size = new System.Drawing.Size(100, 43);
+            this.picLight.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picLight.TabIndex = 0;
+            this.picLight.TabStop = false;
+            // 
+            // lblRobotTitle
+            // 
+            this.lblRobotTitle.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.lblRobotTitle.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
+            this.lblRobotTitle.Location = new System.Drawing.Point(340, 253);
+            this.lblRobotTitle.Name = "lblRobotTitle";
+            this.lblRobotTitle.Size = new System.Drawing.Size(150, 25);
+            this.lblRobotTitle.TabIndex = 11;
+            this.lblRobotTitle.Text = "UR Robot";
+            this.lblRobotTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // lblRobotState
+            // 
+            this.lblRobotState.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.lblRobotState.Location = new System.Drawing.Point(340, 278);
+            this.lblRobotState.Name = "lblRobotState";
+            this.lblRobotState.Size = new System.Drawing.Size(165, 22);
+            this.lblRobotState.TabIndex = 12;
+            this.lblRobotState.Text = "State : Offline";
+            this.lblRobotState.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // lblRobotGripper
+            // 
+            this.lblRobotGripper.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.lblRobotGripper.Location = new System.Drawing.Point(340, 300);
+            this.lblRobotGripper.Name = "lblRobotGripper";
+            this.lblRobotGripper.Size = new System.Drawing.Size(165, 22);
+            this.lblRobotGripper.TabIndex = 13;
+            this.lblRobotGripper.Text = "Gripper : Unknown";
+            this.lblRobotGripper.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // lblRobotHome
+            // 
+            this.lblRobotHome.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.lblRobotHome.Location = new System.Drawing.Point(340, 322);
+            this.lblRobotHome.Name = "lblRobotHome";
+            this.lblRobotHome.Size = new System.Drawing.Size(165, 22);
+            this.lblRobotHome.TabIndex = 14;
+            this.lblRobotHome.Text = "Home : Unknown";
+            this.lblRobotHome.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // UR_Robot
             // 
@@ -96,10 +176,19 @@ namespace MobileRobot
             this.Controls.Add(this.lblAction);
             this.Controls.Add(this.btnSend);
             this.Controls.Add(this.lblBarcode);
+            this.Controls.Add(this.lblListenIp);
+            this.Controls.Add(this.lblPort);
+            this.Controls.Add(this.lblRobotTitle);
+            this.Controls.Add(this.lblRobotState);
+            this.Controls.Add(this.lblRobotGripper);
+            this.Controls.Add(this.lblRobotHome);
             this.Controls.Add(this.picRobot);
             this.Font = new System.Drawing.Font("微軟正黑體", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.Name = "UR_Robot";
             this.Size = new System.Drawing.Size(510, 360);
+            ((System.ComponentModel.ISupportInitialize)(this.picRobot)).EndInit();
+            this.picRobot.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picLight)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -111,6 +200,13 @@ namespace MobileRobot
         private System.Windows.Forms.Label lblAction;
         private System.Windows.Forms.Button btnSend;
         private System.Windows.Forms.Label lblBarcode;
+        private System.Windows.Forms.Label lblListenIp;
+        private System.Windows.Forms.Label lblPort;
         private System.Windows.Forms.PictureBox picRobot;
+        private System.Windows.Forms.PictureBox picLight;
+        private System.Windows.Forms.Label lblRobotTitle;
+        private System.Windows.Forms.Label lblRobotState;
+        private System.Windows.Forms.Label lblRobotGripper;
+        private System.Windows.Forms.Label lblRobotHome;
     }
 }

@@ -1,1 +1,4 @@
-/.vs/CommonMobileRobot
+/.vs
+/CommonMobileRobot/obj/
+/MRSimulator/obj
+/MRMPHostSimulator/obj

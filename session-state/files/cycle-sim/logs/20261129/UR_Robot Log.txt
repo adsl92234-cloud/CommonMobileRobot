@@ -1,0 +1,355 @@
+2026/11/29 19:20:29:660 [AML -> UR]:~Cmd,Remote@
+2026/11/29 19:20:29:691 [UR -> AML]:~Ack,Remote,0@
+2026/11/29 19:20:54:966 [UR_Robot]:Alarm 1000000: UR_Robot abnormal disconnect
+2026/11/29 19:21:35:125 [AML -> UR]:~Cmd,Remote@
+2026/11/29 19:21:35:139 [UR -> AML]:~Ack,Remote,0@
+2026/11/29 19:22:09:481 [AML -> UR]:~Cmd,Remote@
+2026/11/29 19:22:09:492 [UR -> AML]:~Ack,Remote,0@
+2026/11/29 19:22:09:886 [AML -> UR]:~Cmd,Transfer,MR,1,Tool,1@
+2026/11/29 19:22:09:896 [UR -> AML]:~Ack,Transfer,MR,1,Tool,1,0@
+2026/11/29 19:22:09:899 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:22:10:020 [UR -> AML]:~Evt,20007,Transfer,MR,1,Tool,1@
+2026/11/29 19:22:10:085 [AML -> UR]:~Cmd,Transfer,MR,2,Tool,2@
+2026/11/29 19:22:10:099 [UR -> AML]:~Ack,Transfer,MR,2,Tool,2,0@
+2026/11/29 19:22:10:102 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:22:10:208 [UR -> AML]:~Evt,20007,Transfer,MR,2,Tool,2@
+2026/11/29 19:22:10:283 [AML -> UR]:~Cmd,Transfer,MR,3,Tool,3@
+2026/11/29 19:22:10:302 [UR -> AML]:~Ack,Transfer,MR,3,Tool,3,0@
+2026/11/29 19:22:10:304 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:22:10:411 [UR -> AML]:~Evt,20007,Transfer,MR,3,Tool,3@
+2026/11/29 19:22:10:495 [AML -> UR]:~Cmd,Transfer,Tool,1,MR,1@
+2026/11/29 19:22:10:506 [UR -> AML]:~Ack,Transfer,Tool,1,MR,1,0@
+2026/11/29 19:22:10:511 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:22:10:630 [UR -> AML]:~Evt,20007,Transfer,Tool,1,MR,1@
+2026/11/29 19:22:10:698 [AML -> UR]:~Cmd,Transfer,Tool,2,MR,2@
+2026/11/29 19:22:10:707 [UR -> AML]:~Ack,Transfer,Tool,2,MR,2,0@
+2026/11/29 19:22:10:710 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:22:10:832 [UR -> AML]:~Evt,20007,Transfer,Tool,2,MR,2@
+2026/11/29 19:22:10:893 [AML -> UR]:~Cmd,Transfer,Tool,3,MR,3@
+2026/11/29 19:22:10:909 [UR -> AML]:~Ack,Transfer,Tool,3,MR,3,0@
+2026/11/29 19:22:10:912 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:22:11:017 [UR -> AML]:~Evt,20007,Transfer,Tool,3,MR,3@
+2026/11/29 19:22:11:287 [AML -> UR]:~Cmd,Transfer,MR,1,Tool,1@
+2026/11/29 19:22:11:299 [UR -> AML]:~Ack,Transfer,MR,1,Tool,1,0@
+2026/11/29 19:22:11:302 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:22:11:407 [UR -> AML]:~Evt,20007,Transfer,MR,1,Tool,1@
+2026/11/29 19:22:11:492 [AML -> UR]:~Cmd,Transfer,MR,2,Tool,2@
+2026/11/29 19:22:11:534 [UR -> AML]:~Ack,Transfer,MR,2,Tool,2,0@
+2026/11/29 19:22:11:538 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:22:11:642 [UR -> AML]:~Evt,20007,Transfer,MR,2,Tool,2@
+2026/11/29 19:22:11:718 [AML -> UR]:~Cmd,Transfer,MR,3,Tool,3@
+2026/11/29 19:22:11:733 [UR -> AML]:~Ack,Transfer,MR,3,Tool,3,0@
+2026/11/29 19:22:11:736 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:22:11:842 [UR -> AML]:~Evt,20007,Transfer,MR,3,Tool,3@
+2026/11/29 19:22:11:922 [AML -> UR]:~Cmd,Transfer,Tool,1,MR,1@
+2026/11/29 19:22:11:951 [UR -> AML]:~Ack,Transfer,Tool,1,MR,1,0@
+2026/11/29 19:22:11:954 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:22:12:060 [UR -> AML]:~Evt,20007,Transfer,Tool,1,MR,1@
+2026/11/29 19:22:12:141 [AML -> UR]:~Cmd,Transfer,Tool,2,MR,2@
+2026/11/29 19:22:12:154 [UR -> AML]:~Ack,Transfer,Tool,2,MR,2,0@
+2026/11/29 19:22:12:157 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:22:12:262 [UR -> AML]:~Evt,20007,Transfer,Tool,2,MR,2@
+2026/11/29 19:22:12:359 [AML -> UR]:~Cmd,Transfer,Tool,3,MR,3@
+2026/11/29 19:22:12:371 [UR -> AML]:~Ack,Transfer,Tool,3,MR,3,0@
+2026/11/29 19:22:12:374 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:22:12:480 [UR -> AML]:~Evt,20007,Transfer,Tool,3,MR,3@
+2026/11/29 19:24:06:628 [AML -> UR]:~Cmd,Remote@
+2026/11/29 19:24:06:653 [UR -> AML]:~Ack,Remote,0@
+2026/11/29 19:24:12:041 [AML -> UR]:~Cmd,Transfer,MR,1,Tool,1@
+2026/11/29 19:24:12:049 [UR -> AML]:~Ack,Transfer,MR,1,Tool,1,0@
+2026/11/29 19:24:12:053 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:24:12:173 [UR -> AML]:~Evt,20007,Transfer,MR,1,Tool,1@
+2026/11/29 19:24:12:238 [AML -> UR]:~Cmd,Transfer,MR,2,Tool,2@
+2026/11/29 19:24:12:251 [UR -> AML]:~Ack,Transfer,MR,2,Tool,2,0@
+2026/11/29 19:24:12:253 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:24:12:360 [UR -> AML]:~Evt,20007,Transfer,MR,2,Tool,2@
+2026/11/29 19:24:12:461 [AML -> UR]:~Cmd,Transfer,MR,3,Tool,3@
+2026/11/29 19:24:12:469 [UR -> AML]:~Ack,Transfer,MR,3,Tool,3,0@
+2026/11/29 19:24:12:471 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:24:12:593 [UR -> AML]:~Evt,20007,Transfer,MR,3,Tool,3@
+2026/11/29 19:24:12:659 [AML -> UR]:~Cmd,Transfer,Tool,1,MR,1@
+2026/11/29 19:24:12:671 [UR -> AML]:~Ack,Transfer,Tool,1,MR,1,0@
+2026/11/29 19:24:12:673 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:24:12:795 [UR -> AML]:~Evt,20007,Transfer,Tool,1,MR,1@
+2026/11/29 19:24:12:860 [AML -> UR]:~Cmd,Transfer,Tool,2,MR,2@
+2026/11/29 19:24:12:872 [UR -> AML]:~Ack,Transfer,Tool,2,MR,2,0@
+2026/11/29 19:24:12:875 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:24:12:980 [UR -> AML]:~Evt,20007,Transfer,Tool,2,MR,2@
+2026/11/29 19:24:13:078 [AML -> UR]:~Cmd,Transfer,Tool,3,MR,3@
+2026/11/29 19:24:13:088 [UR -> AML]:~Ack,Transfer,Tool,3,MR,3,0@
+2026/11/29 19:24:13:093 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:24:13:198 [UR -> AML]:~Evt,20007,Transfer,Tool,3,MR,3@
+2026/11/29 19:24:31:175 [AML -> UR]:~Cmd,Transfer,MR,1,Tool,1@
+2026/11/29 19:24:31:186 [UR -> AML]:~Ack,Transfer,MR,1,Tool,1,0@
+2026/11/29 19:24:31:189 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:24:31:309 [UR -> AML]:~Evt,20007,Transfer,MR,1,Tool,1@
+2026/11/29 19:24:31:374 [AML -> UR]:~Cmd,Transfer,MR,2,Tool,2@
+2026/11/29 19:24:31:386 [UR -> AML]:~Ack,Transfer,MR,2,Tool,2,0@
+2026/11/29 19:24:31:391 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:24:31:494 [UR -> AML]:~Evt,20007,Transfer,MR,2,Tool,2@
+2026/11/29 19:24:31:577 [AML -> UR]:~Cmd,Transfer,MR,3,Tool,3@
+2026/11/29 19:24:31:588 [UR -> AML]:~Ack,Transfer,MR,3,Tool,3,0@
+2026/11/29 19:24:31:591 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:24:31:698 [UR -> AML]:~Evt,20007,Transfer,MR,3,Tool,3@
+2026/11/29 19:24:31:780 [AML -> UR]:~Cmd,Transfer,Tool,1,MR,1@
+2026/11/29 19:24:31:791 [UR -> AML]:~Ack,Transfer,Tool,1,MR,1,0@
+2026/11/29 19:24:31:794 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:24:31:901 [UR -> AML]:~Evt,20007,Transfer,Tool,1,MR,1@
+2026/11/29 19:24:31:982 [AML -> UR]:~Cmd,Transfer,Tool,2,MR,2@
+2026/11/29 19:24:31:995 [UR -> AML]:~Ack,Transfer,Tool,2,MR,2,0@
+2026/11/29 19:24:31:998 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:24:32:104 [UR -> AML]:~Evt,20007,Transfer,Tool,2,MR,2@
+2026/11/29 19:24:32:179 [AML -> UR]:~Cmd,Transfer,Tool,3,MR,3@
+2026/11/29 19:24:32:196 [UR -> AML]:~Ack,Transfer,Tool,3,MR,3,0@
+2026/11/29 19:24:32:201 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:24:32:305 [UR -> AML]:~Evt,20007,Transfer,Tool,3,MR,3@
+2026/11/29 19:26:05:543 [AML -> UR]:~Cmd,Remote@
+2026/11/29 19:26:05:565 [UR -> AML]:~Ack,Remote,0@
+2026/11/29 19:26:11:182 [AML -> UR]:~Cmd,Transfer,MR,1,Tool,1@
+2026/11/29 19:26:11:189 [UR -> AML]:~Ack,Transfer,MR,1,Tool,1,0@
+2026/11/29 19:26:11:194 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:26:11:313 [UR -> AML]:~Evt,20007,Transfer,MR,1,Tool,1@
+2026/11/29 19:26:11:378 [AML -> UR]:~Cmd,Transfer,MR,2,Tool,2@
+2026/11/29 19:26:11:391 [UR -> AML]:~Ack,Transfer,MR,2,Tool,2,0@
+2026/11/29 19:26:11:395 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:26:11:500 [UR -> AML]:~Evt,20007,Transfer,MR,2,Tool,2@
+2026/11/29 19:26:11:576 [AML -> UR]:~Cmd,Transfer,MR,3,Tool,3@
+2026/11/29 19:26:11:593 [UR -> AML]:~Ack,Transfer,MR,3,Tool,3,0@
+2026/11/29 19:26:11:598 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:26:11:700 [UR -> AML]:~Evt,20007,Transfer,MR,3,Tool,3@
+2026/11/29 19:26:11:777 [AML -> UR]:~Cmd,Transfer,Tool,1,MR,1@
+2026/11/29 19:26:11:794 [UR -> AML]:~Ack,Transfer,Tool,1,MR,1,0@
+2026/11/29 19:26:11:797 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:26:11:902 [UR -> AML]:~Evt,20007,Transfer,Tool,1,MR,1@
+2026/11/29 19:26:11:978 [AML -> UR]:~Cmd,Transfer,Tool,2,MR,2@
+2026/11/29 19:26:11:994 [UR -> AML]:~Ack,Transfer,Tool,2,MR,2,0@
+2026/11/29 19:26:11:998 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:26:12:104 [UR -> AML]:~Evt,20007,Transfer,Tool,2,MR,2@
+2026/11/29 19:26:12:188 [AML -> UR]:~Cmd,Transfer,Tool,3,MR,3@
+2026/11/29 19:26:12:196 [UR -> AML]:~Ack,Transfer,Tool,3,MR,3,0@
+2026/11/29 19:26:12:200 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:26:12:321 [UR -> AML]:~Evt,20007,Transfer,Tool,3,MR,3@
+2026/11/29 19:26:30:461 [AML -> UR]:~Cmd,Transfer,MR,1,Tool,1@
+2026/11/29 19:26:30:466 [UR -> AML]:~Ack,Transfer,MR,1,Tool,1,0@
+2026/11/29 19:26:30:469 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:26:30:589 [UR -> AML]:~Evt,20007,Transfer,MR,1,Tool,1@
+2026/11/29 19:26:30:676 [AML -> UR]:~Cmd,Transfer,MR,2,Tool,2@
+2026/11/29 19:26:30:682 [UR -> AML]:~Ack,Transfer,MR,2,Tool,2,0@
+2026/11/29 19:26:30:687 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:26:30:807 [UR -> AML]:~Evt,20007,Transfer,MR,2,Tool,2@
+2026/11/29 19:26:30:865 [AML -> UR]:~Cmd,Transfer,MR,3,Tool,3@
+2026/11/29 19:26:30:884 [UR -> AML]:~Ack,Transfer,MR,3,Tool,3,0@
+2026/11/29 19:26:30:886 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:26:30:993 [UR -> AML]:~Evt,20007,Transfer,MR,3,Tool,3@
+2026/11/29 19:26:31:100 [AML -> UR]:~Cmd,Transfer,Tool,1,MR,1@
+2026/11/29 19:26:31:118 [UR -> AML]:~Ack,Transfer,Tool,1,MR,1,0@
+2026/11/29 19:26:31:124 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:26:31:228 [UR -> AML]:~Evt,20007,Transfer,Tool,1,MR,1@
+2026/11/29 19:26:31:304 [AML -> UR]:~Cmd,Transfer,Tool,2,MR,2@
+2026/11/29 19:26:31:320 [UR -> AML]:~Ack,Transfer,Tool,2,MR,2,0@
+2026/11/29 19:26:31:322 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:26:31:445 [UR -> AML]:~Evt,20007,Transfer,Tool,2,MR,2@
+2026/11/29 19:26:31:503 [AML -> UR]:~Cmd,Transfer,Tool,3,MR,3@
+2026/11/29 19:26:31:522 [UR -> AML]:~Ack,Transfer,Tool,3,MR,3,0@
+2026/11/29 19:26:31:524 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:26:31:631 [UR -> AML]:~Evt,20007,Transfer,Tool,3,MR,3@
+2026/11/29 19:27:02:405 [AML -> UR]:~Cmd,Remote@
+2026/11/29 19:27:02:429 [UR -> AML]:~Ack,Remote,0@
+2026/11/29 19:27:07:994 [AML -> UR]:~Cmd,Transfer,MR,1,Tool,1@
+2026/11/29 19:27:08:004 [UR -> AML]:~Ack,Transfer,MR,1,Tool,1,0@
+2026/11/29 19:27:08:008 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:08:128 [UR -> AML]:~Evt,20007,Transfer,MR,1,Tool,1@
+2026/11/29 19:27:08:191 [AML -> UR]:~Cmd,Transfer,MR,2,Tool,2@
+2026/11/29 19:27:08:205 [UR -> AML]:~Ack,Transfer,MR,2,Tool,2,0@
+2026/11/29 19:27:08:209 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:08:314 [UR -> AML]:~Evt,20007,Transfer,MR,2,Tool,2@
+2026/11/29 19:27:08:413 [AML -> UR]:~Cmd,Transfer,MR,3,Tool,3@
+2026/11/29 19:27:08:423 [UR -> AML]:~Ack,Transfer,MR,3,Tool,3,0@
+2026/11/29 19:27:08:425 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:08:547 [UR -> AML]:~Evt,20007,Transfer,MR,3,Tool,3@
+2026/11/29 19:27:08:610 [AML -> UR]:~Cmd,Transfer,Tool,1,MR,1@
+2026/11/29 19:27:08:625 [UR -> AML]:~Ack,Transfer,Tool,1,MR,1,0@
+2026/11/29 19:27:08:628 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:08:734 [UR -> AML]:~Evt,20007,Transfer,Tool,1,MR,1@
+2026/11/29 19:27:08:810 [AML -> UR]:~Cmd,Transfer,Tool,2,MR,2@
+2026/11/29 19:27:08:828 [UR -> AML]:~Ack,Transfer,Tool,2,MR,2,0@
+2026/11/29 19:27:08:831 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:08:937 [UR -> AML]:~Evt,20007,Transfer,Tool,2,MR,2@
+2026/11/29 19:27:09:022 [AML -> UR]:~Cmd,Transfer,Tool,3,MR,3@
+2026/11/29 19:27:09:029 [UR -> AML]:~Ack,Transfer,Tool,3,MR,3,0@
+2026/11/29 19:27:09:032 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:09:153 [UR -> AML]:~Evt,20007,Transfer,Tool,3,MR,3@
+2026/11/29 19:27:27:124 [AML -> UR]:~Cmd,Transfer,MR,1,Tool,1@
+2026/11/29 19:27:27:131 [UR -> AML]:~Ack,Transfer,MR,1,Tool,1,0@
+2026/11/29 19:27:27:135 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:27:254 [UR -> AML]:~Evt,20007,Transfer,MR,1,Tool,1@
+2026/11/29 19:27:27:317 [AML -> UR]:~Cmd,Transfer,MR,2,Tool,2@
+2026/11/29 19:27:27:332 [UR -> AML]:~Ack,Transfer,MR,2,Tool,2,0@
+2026/11/29 19:27:27:336 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:27:440 [UR -> AML]:~Evt,20007,Transfer,MR,2,Tool,2@
+2026/11/29 19:27:27:519 [AML -> UR]:~Cmd,Transfer,MR,3,Tool,3@
+2026/11/29 19:27:27:534 [UR -> AML]:~Ack,Transfer,MR,3,Tool,3,0@
+2026/11/29 19:27:27:538 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:27:643 [UR -> AML]:~Evt,20007,Transfer,MR,3,Tool,3@
+2026/11/29 19:27:27:722 [AML -> UR]:~Cmd,Transfer,Tool,1,MR,1@
+2026/11/29 19:27:27:736 [UR -> AML]:~Ack,Transfer,Tool,1,MR,1,0@
+2026/11/29 19:27:27:742 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:27:846 [UR -> AML]:~Evt,20007,Transfer,Tool,1,MR,1@
+2026/11/29 19:27:27:922 [AML -> UR]:~Cmd,Transfer,Tool,2,MR,2@
+2026/11/29 19:27:27:938 [UR -> AML]:~Ack,Transfer,Tool,2,MR,2,0@
+2026/11/29 19:27:27:942 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:28:049 [UR -> AML]:~Evt,20007,Transfer,Tool,2,MR,2@
+2026/11/29 19:27:28:129 [AML -> UR]:~Cmd,Transfer,Tool,3,MR,3@
+2026/11/29 19:27:28:142 [UR -> AML]:~Ack,Transfer,Tool,3,MR,3,0@
+2026/11/29 19:27:28:145 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:28:250 [UR -> AML]:~Evt,20007,Transfer,Tool,3,MR,3@
+2026/11/29 19:27:49:288 [AML -> UR]:~Cmd,Remote@
+2026/11/29 19:27:49:317 [UR -> AML]:~Ack,Remote,0@
+2026/11/29 19:27:54:972 [AML -> UR]:~Cmd,Transfer,MR,1,Tool,1@
+2026/11/29 19:27:54:981 [UR -> AML]:~Ack,Transfer,MR,1,Tool,1,0@
+2026/11/29 19:27:54:987 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:55:105 [UR -> AML]:~Evt,20007,Transfer,MR,1,Tool,1@
+2026/11/29 19:27:55:172 [AML -> UR]:~Cmd,Transfer,MR,2,Tool,2@
+2026/11/29 19:27:55:184 [UR -> AML]:~Ack,Transfer,MR,2,Tool,2,0@
+2026/11/29 19:27:55:188 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:55:293 [UR -> AML]:~Evt,20007,Transfer,MR,2,Tool,2@
+2026/11/29 19:27:55:380 [AML -> UR]:~Cmd,Transfer,MR,3,Tool,3@
+2026/11/29 19:27:55:386 [UR -> AML]:~Ack,Transfer,MR,3,Tool,3,0@
+2026/11/29 19:27:55:389 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:55:509 [UR -> AML]:~Evt,20007,Transfer,MR,3,Tool,3@
+2026/11/29 19:27:55:568 [AML -> UR]:~Cmd,Transfer,Tool,1,MR,1@
+2026/11/29 19:27:55:587 [UR -> AML]:~Ack,Transfer,Tool,1,MR,1,0@
+2026/11/29 19:27:55:589 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:55:696 [UR -> AML]:~Evt,20007,Transfer,Tool,1,MR,1@
+2026/11/29 19:27:55:777 [AML -> UR]:~Cmd,Transfer,Tool,2,MR,2@
+2026/11/29 19:27:55:790 [UR -> AML]:~Ack,Transfer,Tool,2,MR,2,0@
+2026/11/29 19:27:55:792 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:55:898 [UR -> AML]:~Evt,20007,Transfer,Tool,2,MR,2@
+2026/11/29 19:27:55:987 [AML -> UR]:~Cmd,Transfer,Tool,3,MR,3@
+2026/11/29 19:27:55:992 [UR -> AML]:~Ack,Transfer,Tool,3,MR,3,0@
+2026/11/29 19:27:55:994 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:27:56:116 [UR -> AML]:~Evt,20007,Transfer,Tool,3,MR,3@
+2026/11/29 19:28:14:153 [AML -> UR]:~Cmd,Transfer,MR,1,Tool,1@
+2026/11/29 19:28:14:159 [UR -> AML]:~Ack,Transfer,MR,1,Tool,1,0@
+2026/11/29 19:28:14:162 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:28:14:283 [UR -> AML]:~Evt,20007,Transfer,MR,1,Tool,1@
+2026/11/29 19:28:14:372 [AML -> UR]:~Cmd,Transfer,MR,2,Tool,2@
+2026/11/29 19:28:14:377 [UR -> AML]:~Ack,Transfer,MR,2,Tool,2,0@
+2026/11/29 19:28:14:381 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:28:14:501 [UR -> AML]:~Evt,20007,Transfer,MR,2,Tool,2@
+2026/11/29 19:28:14:576 [AML -> UR]:~Cmd,Transfer,MR,3,Tool,3@
+2026/11/29 19:28:14:594 [UR -> AML]:~Ack,Transfer,MR,3,Tool,3,0@
+2026/11/29 19:28:14:597 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:28:14:701 [UR -> AML]:~Evt,20007,Transfer,MR,3,Tool,3@
+2026/11/29 19:28:14:789 [AML -> UR]:~Cmd,Transfer,Tool,1,MR,1@
+2026/11/29 19:28:14:809 [UR -> AML]:~Ack,Transfer,Tool,1,MR,1,0@
+2026/11/29 19:28:14:811 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:28:14:916 [UR -> AML]:~Evt,20007,Transfer,Tool,1,MR,1@
+2026/11/29 19:28:14:997 [AML -> UR]:~Cmd,Transfer,Tool,2,MR,2@
+2026/11/29 19:28:15:010 [UR -> AML]:~Ack,Transfer,Tool,2,MR,2,0@
+2026/11/29 19:28:15:014 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:28:15:117 [UR -> AML]:~Evt,20007,Transfer,Tool,2,MR,2@
+2026/11/29 19:28:15:194 [AML -> UR]:~Cmd,Transfer,Tool,3,MR,3@
+2026/11/29 19:28:15:210 [UR -> AML]:~Ack,Transfer,Tool,3,MR,3,0@
+2026/11/29 19:28:15:213 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:28:15:318 [UR -> AML]:~Evt,20007,Transfer,Tool,3,MR,3@
+2026/11/29 19:29:20:139 [AML -> UR]:~Cmd,Remote@
+2026/11/29 19:29:20:161 [UR -> AML]:~Ack,Remote,0@
+2026/11/29 19:29:25:611 [AML -> UR]:~Cmd,Transfer,MR,1,Tool,1@
+2026/11/29 19:29:25:620 [UR -> AML]:~Ack,Transfer,MR,1,Tool,1,0@
+2026/11/29 19:29:25:624 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:29:25:744 [UR -> AML]:~Evt,20007,Transfer,MR,1,Tool,1@
+2026/11/29 19:29:25:812 [AML -> UR]:~Cmd,Transfer,MR,2,Tool,2@
+2026/11/29 19:29:25:821 [UR -> AML]:~Ack,Transfer,MR,2,Tool,2,0@
+2026/11/29 19:29:25:823 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:29:25:947 [UR -> AML]:~Evt,20007,Transfer,MR,2,Tool,2@
+2026/11/29 19:29:26:013 [AML -> UR]:~Cmd,Transfer,MR,3,Tool,3@
+2026/11/29 19:29:26:023 [UR -> AML]:~Ack,Transfer,MR,3,Tool,3,0@
+2026/11/29 19:29:26:027 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:29:26:148 [UR -> AML]:~Evt,20007,Transfer,MR,3,Tool,3@
+2026/11/29 19:29:26:207 [AML -> UR]:~Cmd,Transfer,Tool,1,MR,1@
+2026/11/29 19:29:26:226 [UR -> AML]:~Ack,Transfer,Tool,1,MR,1,0@
+2026/11/29 19:29:26:233 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:29:26:335 [UR -> AML]:~Evt,20007,Transfer,Tool,1,MR,1@
+2026/11/29 19:29:26:407 [AML -> UR]:~Cmd,Transfer,Tool,2,MR,2@
+2026/11/29 19:29:26:411 [UR -> AML]:~Ack,Transfer,Tool,2,MR,2,0@
+2026/11/29 19:29:26:415 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:29:26:534 [UR -> AML]:~Evt,20007,Transfer,Tool,2,MR,2@
+2026/11/29 19:29:26:618 [AML -> UR]:~Cmd,Transfer,Tool,3,MR,3@
+2026/11/29 19:29:26:628 [UR -> AML]:~Ack,Transfer,Tool,3,MR,3,0@
+2026/11/29 19:29:26:632 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:29:26:753 [UR -> AML]:~Evt,20007,Transfer,Tool,3,MR,3@
+2026/11/29 19:29:44:790 [AML -> UR]:~Cmd,Transfer,MR,1,Tool,1@
+2026/11/29 19:29:44:798 [UR -> AML]:~Ack,Transfer,MR,1,Tool,1,0@
+2026/11/29 19:29:44:802 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:29:44:922 [UR -> AML]:~Evt,20007,Transfer,MR,1,Tool,1@
+2026/11/29 19:29:44:994 [AML -> UR]:~Cmd,Transfer,MR,2,Tool,2@
+2026/11/29 19:29:45:001 [UR -> AML]:~Ack,Transfer,MR,2,Tool,2,0@
+2026/11/29 19:29:45:006 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:29:45:125 [UR -> AML]:~Evt,20007,Transfer,MR,2,Tool,2@
+2026/11/29 19:29:45:187 [AML -> UR]:~Cmd,Transfer,MR,3,Tool,3@
+2026/11/29 19:29:45:203 [UR -> AML]:~Ack,Transfer,MR,3,Tool,3,0@
+2026/11/29 19:29:45:207 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:29:45:310 [UR -> AML]:~Evt,20007,Transfer,MR,3,Tool,3@
+2026/11/29 19:29:45:400 [AML -> UR]:~Cmd,Transfer,Tool,1,MR,1@
+2026/11/29 19:29:45:419 [UR -> AML]:~Ack,Transfer,Tool,1,MR,1,0@
+2026/11/29 19:29:45:422 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:29:45:529 [UR -> AML]:~Evt,20007,Transfer,Tool,1,MR,1@
+2026/11/29 19:29:45:610 [AML -> UR]:~Cmd,Transfer,Tool,2,MR,2@
+2026/11/29 19:29:45:622 [UR -> AML]:~Ack,Transfer,Tool,2,MR,2,0@
+2026/11/29 19:29:45:626 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:29:45:731 [UR -> AML]:~Evt,20007,Transfer,Tool,2,MR,2@
+2026/11/29 19:29:45:807 [AML -> UR]:~Cmd,Transfer,Tool,3,MR,3@
+2026/11/29 19:29:45:824 [UR -> AML]:~Ack,Transfer,Tool,3,MR,3,0@
+2026/11/29 19:29:45:828 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:29:45:932 [UR -> AML]:~Evt,20007,Transfer,Tool,3,MR,3@
+2026/11/29 19:31:15:064 [AML -> UR]:~Cmd,Remote@
+2026/11/29 19:31:15:082 [UR -> AML]:~Ack,Remote,0@
+2026/11/29 19:31:20:524 [AML -> UR]:~Cmd,Transfer,MR,1,Tool,1@
+2026/11/29 19:31:20:530 [UR -> AML]:~Ack,Transfer,MR,1,Tool,1,0@
+2026/11/29 19:31:20:536 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:31:20:654 [UR -> AML]:~Evt,20007,Transfer,MR,1,Tool,1@
+2026/11/29 19:31:20:721 [AML -> UR]:~Cmd,Transfer,MR,2,Tool,2@
+2026/11/29 19:31:20:732 [UR -> AML]:~Ack,Transfer,MR,2,Tool,2,0@
+2026/11/29 19:31:20:734 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:31:20:842 [UR -> AML]:~Evt,20007,Transfer,MR,2,Tool,2@
+2026/11/29 19:31:20:922 [AML -> UR]:~Cmd,Transfer,MR,3,Tool,3@
+2026/11/29 19:31:20:935 [UR -> AML]:~Ack,Transfer,MR,3,Tool,3,0@
+2026/11/29 19:31:20:939 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:31:21:042 [UR -> AML]:~Evt,20007,Transfer,MR,3,Tool,3@
+2026/11/29 19:31:21:118 [AML -> UR]:~Cmd,Transfer,Tool,1,MR,1@
+2026/11/29 19:31:21:135 [UR -> AML]:~Ack,Transfer,Tool,1,MR,1,0@
+2026/11/29 19:31:21:137 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:31:21:243 [UR -> AML]:~Evt,20007,Transfer,Tool,1,MR,1@
+2026/11/29 19:31:21:318 [AML -> UR]:~Cmd,Transfer,Tool,2,MR,2@
+2026/11/29 19:31:21:337 [UR -> AML]:~Ack,Transfer,Tool,2,MR,2,0@
+2026/11/29 19:31:21:342 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:31:21:446 [UR -> AML]:~Evt,20007,Transfer,Tool,2,MR,2@
+2026/11/29 19:31:21:535 [AML -> UR]:~Cmd,Transfer,Tool,3,MR,3@
+2026/11/29 19:31:21:554 [UR -> AML]:~Ack,Transfer,Tool,3,MR,3,0@
+2026/11/29 19:31:21:558 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:31:21:662 [UR -> AML]:~Evt,20007,Transfer,Tool,3,MR,3@
+2026/11/29 19:31:39:656 [AML -> UR]:~Cmd,Transfer,MR,1,Tool,1@
+2026/11/29 19:31:39:665 [UR -> AML]:~Ack,Transfer,MR,1,Tool,1,0@
+2026/11/29 19:31:39:670 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:31:39:789 [UR -> AML]:~Evt,20007,Transfer,MR,1,Tool,1@
+2026/11/29 19:31:39:851 [AML -> UR]:~Cmd,Transfer,MR,2,Tool,2@
+2026/11/29 19:31:39:866 [UR -> AML]:~Ack,Transfer,MR,2,Tool,2,0@
+2026/11/29 19:31:39:871 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:31:39:988 [UR -> AML]:~Evt,20007,Transfer,MR,2,Tool,2@
+2026/11/29 19:31:40:053 [AML -> UR]:~Cmd,Transfer,MR,3,Tool,3@
+2026/11/29 19:31:40:066 [UR -> AML]:~Ack,Transfer,MR,3,Tool,3,0@
+2026/11/29 19:31:40:071 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:31:40:175 [UR -> AML]:~Evt,20007,Transfer,MR,3,Tool,3@
+2026/11/29 19:31:40:282 [AML -> UR]:~Cmd,Transfer,Tool,1,MR,1@
+2026/11/29 19:31:40:300 [UR -> AML]:~Ack,Transfer,Tool,1,MR,1,0@
+2026/11/29 19:31:40:302 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:31:40:422 [UR -> AML]:~Evt,20007,Transfer,Tool,1,MR,1@
+2026/11/29 19:31:40:484 [AML -> UR]:~Cmd,Transfer,Tool,2,MR,2@
+2026/11/29 19:31:40:500 [UR -> AML]:~Ack,Transfer,Tool,2,MR,2,0@
+2026/11/29 19:31:40:504 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:31:40:610 [UR -> AML]:~Evt,20007,Transfer,Tool,2,MR,2@
+2026/11/29 19:31:40:691 [AML -> UR]:~Cmd,Transfer,Tool,3,MR,3@
+2026/11/29 19:31:40:703 [UR -> AML]:~Ack,Transfer,Tool,3,MR,3,0@
+2026/11/29 19:31:40:706 [UR_Robot]:Transfer Ack OK, wait Evt 20007
+2026/11/29 19:31:40:827 [UR -> AML]:~Evt,20007,Transfer,Tool,3,MR,3@

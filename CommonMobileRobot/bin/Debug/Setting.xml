@@ -1,23 +1,25 @@
 <Setting>
   <Form1>
     <Logfolder value="C:\\AML" />          <!-- Log 根目錄 -->
-    <LogCountLimit value="200" />          <!-- 單一 Log 檔最大筆數 -->
+    <LogCountLimit value="300" />          <!-- 單一 Log 檔最大筆數 -->
     <LogFolderLimit value="30" />          <!-- Log 資料夾保留數量 -->
 	<DB_IP value="127.0.0.1" />
     <DB_User value="root" />
     <DB_Password value="admin" />
     <DB_Name value="amldb_amrcart" />
     <LogOutIdleLimit value="900" />
+    <MonitorImage value="" />              <!-- Monitor 頁左側 MR 圖片路徑：MR 上無 Feeder (空白 = 不載入；相對路徑以執行檔目錄為準) -->
+    <MonitorImageFeeder value="" />        <!-- Monitor 頁左側 MR 圖片路徑：MR 上有 Feeder (空白 = 不切換，沿用 MonitorImage) -->
   </Form1>
   <AlarmPage>
 
   </AlarmPage>
   <AGVMap>
-    <MapPath value="GT_Map1110.txt" />    <!-- 預設地圖檔 -->
-    <MmPerPixel value="30" />             <!-- 地圖解析度 (mm/pixel) -->
-    <SafeMargin value="10" />             <!-- 車體外擴安全距離 (mm) -->
+    <MapPath value="GT MAP Cycle 1125.txt" />    <!-- 預設地圖檔 -->
+    <MmPerPixel value="20" />             <!-- 地圖解析度 (mm/pixel) -->
+    <SafeMargin value="50" />             <!-- 車體外擴安全距離 (mm) -->
     <MrLength value="940" />              <!-- 車體長度，前進方向 (mm) -->
-    <MrWidth value="510" />               <!-- 車體寬度，側向 (mm) -->
+    <MrWidth value="605" />               <!-- 車體寬度，側向 (mm) -->
     <RefOffsetX value="100" />              <!-- 參考點相對車體中心偏移 (mm)，+ = 車頭前方 -->
     <RefOffsetY value="0" />              <!-- 參考點相對車體中心偏移 (mm)，+ = 車頭右側 -->
     <!--
@@ -43,26 +45,34 @@
     <Password value="" />                 <!-- 密碼 -->
     <Manufacturer value="GreenTrans" />   <!-- VDA5050 manufacturer (topic 路徑) -->
     <SerialNumber value="carter01" />     <!-- VDA5050 serialNumber (topic 路徑) -->
-    <WaypointDeviation value="0.05" />     <!-- VDA 中間點 allowedDeviationXY (CMC 僅區分 0 / 非 0) -->
+    <WaypointDeviation value="0.05" />     <!-- VDA 中間點及 translate 起點 allowedDeviationXY (m) -->
     <UndockTimeoutMs value="60000" />     <!-- Undock 等待逾時 (ms) -->
   </MQTT>
   <MRMP>
-    <Enable value="0" />                       <!-- 1 = 啟用 Host(MRMP) MQTT 連線 -->
+    <Enable value="1" />                       <!-- 1 = 啟用 Host(MRMP) MQTT 連線 -->
     <Broker value="127.0.0.1" />               <!-- MRMP Broker IP (與 VDA5050 Broker 獨立) -->
     <Port value="1883" />                      <!-- MRMP Broker Port -->
     <ClientId value="MR_MRMP_01" />            <!-- MQTT Client ID -->
     <Username value="" />                      <!-- 帳號 (空白 = 不驗證) -->
     <Password value="" />                      <!-- 密碼 -->
     <RobotId value="06bd4748-c983-11ef-80f9-43210b617fb8" /> <!-- MRMP robot_id (topic 路徑) -->
+    <RobotName value="MR001" />                <!-- MRMP robot_name -->
+    <VendorName value="GT" />                  <!-- MRMP vendor_name；MR 通訊類型：GT 或 GPM -->
     <TopicRoot value="mrmp" />                 <!-- Topic 根路徑: {root}/{robot_id}/... -->
     <Qos value="1" />                          <!-- QoS (MQTT 5.0, 預設 1) -->
-    <LocReportSec value="10" />                <!-- 移動中位置回報週期 (秒) -->
-    <BatteryReportSec value="60" />            <!-- 電量回報週期 (秒) -->
+    <!-- 上報週期單位為秒，至少 1；修改後需重新啟動。未知移動狀態使用 LocReportSec。 -->
+    <LocReportSec value="10" />                <!-- 移動中位置回報週期；舊設定繼續適用 -->
+    <LocStoppedReportSec value="60" />         <!-- 停止時位置回報週期；未設定時使用 LocReportSec -->
+    <BatteryReportSec value="60" />            <!-- 電量回報週期；須已收到車輛電量 -->
     <MissionPollMs value="1000" />             <!-- BG_AutoRun 輪詢 mr_mission 週期 (ms) -->
-    <MaxCarrier value="2" />                   <!-- robot buffer 可同時載運的 carrier 數 (SWAP 需 2) -->
+    <MaxCarrier value="3" />                   <!-- robot buffer 可同時載運的 carrier 數 (SWAP 需 2) -->
     <E84Enable value="1" />                    <!-- 1 = 取放前執行 E84 交握 -->
+    <Simulate value="0" />                    <!-- 1 = 本地快速模擬 (略過地圖/MR 狀態/移動/E84/UR)；完整模擬請設 0 -->
+    <InteractionToleranceMm value="500" />    <!-- 判斷 MR 是否位於窄巷節點的容許誤差 (mm) -->
+    <InteractionGatewayToleranceMm value="100" /> <!-- 判斷 MR 是否已抵達 gateway 的容許誤差 (mm)，不大於 InteractionToleranceMm -->
   </MRMP>
   <Cycle>
+    <!-- 舊版隨機測試設定，連續 Cycle 不使用 -->
     <Count>-1</Count>
     <MinDistanceM>5</MinDistanceM>
     <ArriveTimeoutSec>600</ArriveTimeoutSec>
@@ -70,16 +80,24 @@
     <UrSlot>2</UrSlot>
     <UrTimeoutSec>120</UrTimeoutSec>
     <RetryCount>1</RetryCount>
+    <!-- 對接後確認 charging 狀態，以當時電量決定充電時間 -->
+    <NormalChargeSec value="10" />          <!-- 電量 >= 30% 的充電時間（秒） -->
+    <LowChargeSec value="300" />           <!-- 電量 < 30% 的充電時間（秒） -->
   </Cycle>
   <UR_Robot>
     <ListenIP value="0.0.0.0" />           <!-- Socket Server 監聽 IP -->
-    <Port value="5000" />                  <!-- Socket Server Port -->
-    <TimeOut value="60" />                 <!-- 指令逾時 (秒)，從送出 Cmd 開始計時 -->
+    <Port value="3001" />                  <!-- Socket Server Port -->
+    <TimeOut value="600" />                 <!-- 指令逾時 (秒)，從送出 Cmd 開始計時 -->
+    <DashboardIP value="" />               <!-- UR 控制器 IP (Dashboard Server)，空白不連線 -->
+    <DashboardPort value="29999" />        <!-- Dashboard Server Port -->
+    <DashboardProgram value="Main.urp" />  <!-- 主程式，子資料夾填 MR/Main.urp -->
+    <DashboardTimeOut value="60" />        <!-- 等待上電/解煞車/程式狀態逾時 (秒) -->
   </UR_Robot>
   <E84>
     <AdamIP value="192.168.8.40" />       <!-- Adam 6350 IP -->
     <AdamPort value="502" />              <!-- Modbus TCP Port -->
     <Count value="2" />                   <!-- E84 數量 (最多 2) -->
+    <Simulation value="1" />              <!-- 1 = E84 模擬 (不連 Adam，只寫 Active 訊號 Log) -->
     <TD0 value="1000" />                  <!-- ms -->
     <TA1 value="2000" />                  <!-- ms -->
     <TA2 value="2000" />                  <!-- ms -->
@@ -89,10 +107,26 @@
     <E84_1>
       <DIStart value="0" />               <!-- DI 0~5: L_REQ,U_REQ,READY,HO_AVBL,ES,GO -->
       <DOStart value="0" />               <!-- DO 0~7: VALID,CS0,TR_REQ,BUSY,COMPT,SELECT,CONT,CS1 -->
+      <ComPort value="COM1" />            <!-- RS232 (Cantops BC 指令) -->
+      <BaudRate value="38400" />
+      <Media value="2" />                 <!-- 0=IR, 1=2G, 2=5G -->
+      <ID value="111111" />
+      <CH value="128" />
+      <PortNo value="0" />
+      <OHTNo value="000001" />
+      <SelectDO value="7" />              <!-- SELECT ON 的 DO 編號 (絕對位置) -->
     </E84_1>
-    <E84_2>
-      <DIStart value="8" />               <!-- DI 8~13 (待確認實際接線) -->
-      <DOStart value="8" />               <!-- DO 8~15 (待確認實際接線) -->
+    <E84_2>                               <!-- Station 模式 (Station/Enable 預設 1)：只做 RS232 ID/CH 設定，不做標準交握；DO8~14=STN_1~7、DO15=VALID2、DI6=GO2 由 E84_1 控制 -->
+      <DIStart value="8" />               <!-- Station 模式不使用 -->
+      <DOStart value="8" />               <!-- Station 模式不使用 -->
+      <ComPort value="COM2" />
+      <BaudRate value="38400" />
+      <Media value="2" />
+      <ID value="222222" />
+      <CH value="134" />
+      <PortNo value="0" />
+      <OHTNo value="000001" />
+      <SelectDO value="7" />              <!-- 與 E84_1 共用 DO7：SELECT ON 會清除兩台設定，故一次 SELECT ON 內設定兩台 -->
     </E84_2>
   </E84>
 </Setting>

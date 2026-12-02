@@ -17,6 +17,7 @@ namespace AML
             Cmd_AlmClear,
             ______________Motion_Action___________,
             Cmd_Home,
+            Cmd_MovePose,
             Cmd_GoBarcode,
             Cmd_Get,
             Cmd_Put,
@@ -66,6 +67,7 @@ namespace AML
                 case URCommandList.Cmd_Local:
                 case URCommandList.Cmd_AlmClear:
                 case URCommandList.Cmd_Home:
+                case URCommandList.Cmd_MovePose:
                 case URCommandList.Cmd_Clamp:
                 case URCommandList.Cmd_Unclamp:
                     panGeneral.Enabled = false;
@@ -124,6 +126,9 @@ namespace AML
                     //=========== Motion Cmd=================
                     case URCommandList.Cmd_Home:
                         ok = UR.SendCommand(UR_Robot.URCommand.Home);
+                        break;
+                        case URCommandList.Cmd_MovePose:
+                        ok = UR.SendCommand(UR_Robot.URCommand.MovePose);
                         break;
                     case URCommandList.Cmd_GoBarcode:
                         ok = UR.SendCommand(UR_Robot.URCommand.GoBarcode, target, slot);

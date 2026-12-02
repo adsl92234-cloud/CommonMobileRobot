@@ -1,0 +1,45 @@
+2026/11/29 19:21:34:955 [RX]:Topic=uagv/v2/GreenTrans/carter01/connection
+{
+  "headerId": 0,
+  "timestamp": "2026-11-29T11:21:34.821Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "connectionState": "ONLINE"
+}
+2026/11/29 19:22:09:306 [RX]:Topic=uagv/v2/GreenTrans/carter01/connection
+{
+  "headerId": 0,
+  "timestamp": "2026-11-29T11:22:09.172Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "connectionState": "ONLINE"
+}
+2026/11/29 19:24:06:463 [RX]:Topic=uagv/v2/GreenTrans/carter01/connection
+{
+  "headerId": 0,
+  "timestamp": "2026-11-29T11:24:06.324Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "connectionState": "ONLINE"
+}
+2026/11/29 19:29:19:974 [RX]:Topic=uagv/v2/GreenTrans/carter01/connection
+{
+  "headerId": 0,
+  "timestamp": "2026-11-29T11:29:19.833Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "connectionState": "ONLINE"
+}
+2026/11/29 19:31:14:894 [RX]:Topic=uagv/v2/GreenTrans/carter01/connection
+{
+  "headerId": 0,
+  "timestamp": "2026-11-29T11:31:14.717Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "connectionState": "ONLINE"
+}

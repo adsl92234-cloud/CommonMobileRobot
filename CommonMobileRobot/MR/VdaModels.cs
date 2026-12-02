@@ -213,7 +213,7 @@ namespace MobileRobot
         public string value { get; set; }
     }
 
-    // Dock 狀態
+    // Dock 狀態ㄈ
     public enum VdaDockState { None, Running, Docked, Failed }
 
     // Order 終點最後一動
@@ -326,9 +326,9 @@ namespace MobileRobot
         public double theta { get { return _theta; } set { _theta = Round3(value); } }
         public string mapId { get; set; }
 
-        private static double Round3(double v)
+        private static double Round3(double value)
         {
-            return Math.Round(v, 3, MidpointRounding.AwayFromZero);
+            return Math.Round(value, 3, MidpointRounding.AwayFromZero);
         }
 
         // CMC: 只區分 0 / 非 0；非 0 且無動作的中間點併入同一導航段。null 時不輸出

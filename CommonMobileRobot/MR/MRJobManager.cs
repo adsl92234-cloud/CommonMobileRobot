@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Threading;
@@ -71,13 +71,13 @@ namespace MobileRobot
         {
             for (int i = 0; i < jobs.Count; i++)
             {
-                MRJob j = jobs[i];
-                j.BatchId = batchId;
-                j.Seq = i + 1;
-                if (j.StationNo < 1 || j.StationNo > 7)
-                    throw new ArgumentException("StationNo must be 1~7: " + j.StationNo);
+                MRJob job = jobs[i];
+                job.BatchId = batchId;
+                job.Seq = i + 1;
+                if (job.StationNo < 1 || job.StationNo > 7)
+                    throw new ArgumentException("StationNo must be 1~7: " + job.StationNo);
                 MySQL.Raw("INSERT INTO " + Table + " (BatchId,Seq,Action,StationNo,E84Channel,E84Id) VALUES ('"
-                    + Esc(batchId) + "'," + j.Seq + ",'" + j.Action + "'," + j.StationNo + ",'" + Esc(j.E84Channel) + "','" + Esc(j.E84Id) + "')");
+                    + Esc(batchId) + "'," + job.Seq + ",'" + job.Action + "'," + job.StationNo + ",'" + Esc(job.E84Channel) + "','" + Esc(job.E84Id) + "')");
             }
         }
 
@@ -185,8 +185,8 @@ namespace MobileRobot
             ur.CommandCompleted += handler;
 
             bool sent = cmd == UR_Robot.URCommand.Get
-                ? ur.CmdGet(UR_Robot.RobotStageType.Station1, job.StationNo)
-                : ur.CmdPut(UR_Robot.RobotStageType.Station1, job.StationNo);
+                ? ur.CmdGet(UR_Robot.RobotStageType.STATION, job.StationNo)
+                : ur.CmdPut(UR_Robot.RobotStageType.STATION, job.StationNo);
             if (!sent)
             {
                 ur.CommandCompleted -= handler;
@@ -229,27 +229,27 @@ namespace MobileRobot
                 Table, "BatchId = '" + Esc(batchId) + "' ORDER BY Seq");
             if (dt == null)
                 return list;
-            foreach (DataRow r in dt.Rows)
+            foreach (DataRow row in dt.Rows)
             {
-                MRJob j = new MRJob();
-                j.JobId = Convert.ToInt32(r["JobId"]);
-                j.BatchId = Convert.ToString(r["BatchId"]);
-                j.Seq = Convert.ToInt32(r["Seq"]);
-                j.Action = (MRJob.JobAction)Enum.Parse(typeof(MRJob.JobAction), Convert.ToString(r["Action"]));
-                j.StationNo = Convert.ToInt32(r["StationNo"]);
-                j.E84Channel = Convert.ToString(r["E84Channel"]);
-                j.E84Id = Convert.ToString(r["E84Id"]);
-                j.Status = (MRJob.JobStatus)Enum.Parse(typeof(MRJob.JobStatus), Convert.ToString(r["Status"]));
-                j.Step = Convert.ToString(r["Step"]);
-                j.ErrorCode = Convert.ToInt32(r["ErrorCode"]);
-                list.Add(j);
+                MRJob job = new MRJob();
+                job.JobId = Convert.ToInt32(row["JobId"]);
+                job.BatchId = Convert.ToString(row["BatchId"]);
+                job.Seq = Convert.ToInt32(row["Seq"]);
+                job.Action = (MRJob.JobAction)Enum.Parse(typeof(MRJob.JobAction), Convert.ToString(row["Action"]));
+                job.StationNo = Convert.ToInt32(row["StationNo"]);
+                job.E84Channel = Convert.ToString(row["E84Channel"]);
+                job.E84Id = Convert.ToString(row["E84Id"]);
+                job.Status = (MRJob.JobStatus)Enum.Parse(typeof(MRJob.JobStatus), Convert.ToString(row["Status"]));
+                job.Step = Convert.ToString(row["Step"]);
+                job.ErrorCode = Convert.ToInt32(row["ErrorCode"]);
+                list.Add(job);
             }
             return list;
         }
 
-        private static string Esc(string s)
+        private static string Esc(string text)
         {
-            return (s ?? "").Replace("\\", "\\\\").Replace("'", "''");
+            return (text ?? "").Replace("\\", "\\\\").Replace("'", "''");
         }
     }
 }

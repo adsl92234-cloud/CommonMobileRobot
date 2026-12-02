@@ -45,9 +45,14 @@
             this.tabMain = new System.Windows.Forms.TabPage();
             this.Optab = new System.Windows.Forms.TabControl();
             this.PageMon = new System.Windows.Forms.TabPage();
-            this.panelMonitorRobot = new System.Windows.Forms.Panel();
-            this.lblRobotIcon = new System.Windows.Forms.Label();
-            this.lblRobotName = new System.Windows.Forms.Label();
+            this.picMonitorRobot = new System.Windows.Forms.PictureBox();
+            this.panelMonitorState = new System.Windows.Forms.Panel();
+            this.lblMonFeederTitle = new System.Windows.Forms.Label();
+            this.lblMonFeederValue = new System.Windows.Forms.Label();
+            this.lblMonArmTitle = new System.Windows.Forms.Label();
+            this.lblMonArmValue = new System.Windows.Forms.Label();
+            this.lblMonMoveTitle = new System.Windows.Forms.Label();
+            this.lblMonMoveValue = new System.Windows.Forms.Label();
             this.panelMonitorStatus = new System.Windows.Forms.Panel();
             this.gbBattery = new System.Windows.Forms.GroupBox();
             this.progressBattery = new System.Windows.Forms.ProgressBar();
@@ -70,16 +75,8 @@
             this.lstPlannedRoute = new System.Windows.Forms.ListBox();
             this.PageOp = new System.Windows.Forms.TabPage();
             this.btnCycle = new System.Windows.Forms.Button();
-            this.panelOpCenter = new System.Windows.Forms.Panel();
-            this.lblOpRobotIcon = new System.Windows.Forms.Label();
-            this.lblOpRobotLabel = new System.Windows.Forms.Label();
             this.btnMRDetail = new System.Windows.Forms.Button();
             this.btnNavigation = new System.Windows.Forms.Button();
-            this.btnStep1EnterAisle = new System.Windows.Forms.Button();
-            this.btnStep2UrGet = new System.Windows.Forms.Button();
-            this.btnStep3UrPut = new System.Windows.Forms.Button();
-            this.btnStep4ExitAisle = new System.Windows.Forms.Button();
-            this.btnStep5Random = new System.Windows.Forms.Button();
             this.btnInterrupt = new System.Windows.Forms.Button();
             this.btnCharging = new System.Windows.Forms.Button();
             this.btnDispatch = new System.Windows.Forms.Button();
@@ -156,7 +153,8 @@
             this.tabMain.SuspendLayout();
             this.Optab.SuspendLayout();
             this.PageMon.SuspendLayout();
-            this.panelMonitorRobot.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picMonitorRobot)).BeginInit();
+            this.panelMonitorState.SuspendLayout();
             this.panelMonitorStatus.SuspendLayout();
             this.gbBattery.SuspendLayout();
             this.gbStatus.SuspendLayout();
@@ -164,7 +162,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.dgvDispatchList)).BeginInit();
             this.gbPlannedRoute.SuspendLayout();
             this.PageOp.SuspendLayout();
-            this.panelOpCenter.SuspendLayout();
             this.PageRobotDetail.SuspendLayout();
             this.PageDispatchDetail.SuspendLayout();
             this.tabLog.SuspendLayout();
@@ -512,7 +509,8 @@
             // PageMon
             // 
             this.PageMon.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(231)))), ((int)(((byte)(231)))));
-            this.PageMon.Controls.Add(this.panelMonitorRobot);
+            this.PageMon.Controls.Add(this.picMonitorRobot);
+            this.PageMon.Controls.Add(this.panelMonitorState);
             this.PageMon.Controls.Add(this.panelMonitorStatus);
             this.PageMon.Location = new System.Drawing.Point(4, 29);
             this.PageMon.Name = "PageMon";
@@ -520,37 +518,100 @@
             this.PageMon.TabIndex = 0;
             this.PageMon.Text = "Monitor";
             // 
-            // panelMonitorRobot
+            // picMonitorRobot
             // 
-            this.panelMonitorRobot.BackColor = System.Drawing.Color.White;
-            this.panelMonitorRobot.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panelMonitorRobot.Controls.Add(this.lblRobotIcon);
-            this.panelMonitorRobot.Controls.Add(this.lblRobotName);
-            this.panelMonitorRobot.Location = new System.Drawing.Point(10, 10);
-            this.panelMonitorRobot.Name = "panelMonitorRobot";
-            this.panelMonitorRobot.Size = new System.Drawing.Size(900, 828);
-            this.panelMonitorRobot.TabIndex = 0;
+            this.picMonitorRobot.BackColor = System.Drawing.Color.White;
+            this.picMonitorRobot.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.picMonitorRobot.Location = new System.Drawing.Point(10, 10);
+            this.picMonitorRobot.Name = "picMonitorRobot";
+            this.picMonitorRobot.Size = new System.Drawing.Size(900, 700);
+            this.picMonitorRobot.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picMonitorRobot.TabIndex = 0;
+            this.picMonitorRobot.TabStop = false;
             // 
-            // lblRobotIcon
+            // panelMonitorState
             // 
-            this.lblRobotIcon.Font = new System.Drawing.Font("Segoe UI Emoji", 120F);
-            this.lblRobotIcon.Location = new System.Drawing.Point(300, 200);
-            this.lblRobotIcon.Name = "lblRobotIcon";
-            this.lblRobotIcon.Size = new System.Drawing.Size(300, 250);
-            this.lblRobotIcon.TabIndex = 0;
-            this.lblRobotIcon.Text = "🤖";
-            this.lblRobotIcon.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.panelMonitorState.BackColor = System.Drawing.Color.White;
+            this.panelMonitorState.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panelMonitorState.Controls.Add(this.lblMonFeederTitle);
+            this.panelMonitorState.Controls.Add(this.lblMonFeederValue);
+            this.panelMonitorState.Controls.Add(this.lblMonArmTitle);
+            this.panelMonitorState.Controls.Add(this.lblMonArmValue);
+            this.panelMonitorState.Controls.Add(this.lblMonMoveTitle);
+            this.panelMonitorState.Controls.Add(this.lblMonMoveValue);
+            this.panelMonitorState.Location = new System.Drawing.Point(10, 718);
+            this.panelMonitorState.Name = "panelMonitorState";
+            this.panelMonitorState.Size = new System.Drawing.Size(900, 120);
+            this.panelMonitorState.TabIndex = 1;
             // 
-            // lblRobotName
+            // lblMonFeederTitle
             // 
-            this.lblRobotName.Font = new System.Drawing.Font("微軟正黑體", 20F, System.Drawing.FontStyle.Bold);
-            this.lblRobotName.ForeColor = System.Drawing.Color.DarkSlateGray;
-            this.lblRobotName.Location = new System.Drawing.Point(250, 460);
-            this.lblRobotName.Name = "lblRobotName";
-            this.lblRobotName.Size = new System.Drawing.Size(400, 40);
-            this.lblRobotName.TabIndex = 0;
-            this.lblRobotName.Text = "Mobile Robot - AMR01";
-            this.lblRobotName.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblMonFeederTitle.Font = new System.Drawing.Font("微軟正黑體", 12F);
+            this.lblMonFeederTitle.ForeColor = System.Drawing.Color.DimGray;
+            this.lblMonFeederTitle.Location = new System.Drawing.Point(10, 8);
+            this.lblMonFeederTitle.Name = "lblMonFeederTitle";
+            this.lblMonFeederTitle.Size = new System.Drawing.Size(285, 24);
+            this.lblMonFeederTitle.TabIndex = 0;
+            this.lblMonFeederTitle.Text = "MR 上的 Feeder";
+            // 
+            // lblMonFeederValue
+            // 
+            this.lblMonFeederValue.AutoEllipsis = true;
+            this.lblMonFeederValue.BackColor = System.Drawing.Color.Gainsboro;
+            this.lblMonFeederValue.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.lblMonFeederValue.Font = new System.Drawing.Font("微軟正黑體", 16F, System.Drawing.FontStyle.Bold);
+            this.lblMonFeederValue.Location = new System.Drawing.Point(10, 36);
+            this.lblMonFeederValue.Name = "lblMonFeederValue";
+            this.lblMonFeederValue.Size = new System.Drawing.Size(285, 72);
+            this.lblMonFeederValue.TabIndex = 1;
+            this.lblMonFeederValue.Text = "-";
+            this.lblMonFeederValue.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // lblMonArmTitle
+            // 
+            this.lblMonArmTitle.Font = new System.Drawing.Font("微軟正黑體", 12F);
+            this.lblMonArmTitle.ForeColor = System.Drawing.Color.DimGray;
+            this.lblMonArmTitle.Location = new System.Drawing.Point(305, 8);
+            this.lblMonArmTitle.Name = "lblMonArmTitle";
+            this.lblMonArmTitle.Size = new System.Drawing.Size(285, 24);
+            this.lblMonArmTitle.TabIndex = 2;
+            this.lblMonArmTitle.Text = "MR Robot (手臂)";
+            // 
+            // lblMonArmValue
+            // 
+            this.lblMonArmValue.AutoEllipsis = true;
+            this.lblMonArmValue.BackColor = System.Drawing.Color.Gainsboro;
+            this.lblMonArmValue.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.lblMonArmValue.Font = new System.Drawing.Font("微軟正黑體", 16F, System.Drawing.FontStyle.Bold);
+            this.lblMonArmValue.Location = new System.Drawing.Point(305, 36);
+            this.lblMonArmValue.Name = "lblMonArmValue";
+            this.lblMonArmValue.Size = new System.Drawing.Size(285, 72);
+            this.lblMonArmValue.TabIndex = 3;
+            this.lblMonArmValue.Text = "-";
+            this.lblMonArmValue.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // lblMonMoveTitle
+            // 
+            this.lblMonMoveTitle.Font = new System.Drawing.Font("微軟正黑體", 12F);
+            this.lblMonMoveTitle.ForeColor = System.Drawing.Color.DimGray;
+            this.lblMonMoveTitle.Location = new System.Drawing.Point(600, 8);
+            this.lblMonMoveTitle.Name = "lblMonMoveTitle";
+            this.lblMonMoveTitle.Size = new System.Drawing.Size(285, 24);
+            this.lblMonMoveTitle.TabIndex = 4;
+            this.lblMonMoveTitle.Text = "MR 移動";
+            // 
+            // lblMonMoveValue
+            // 
+            this.lblMonMoveValue.AutoEllipsis = true;
+            this.lblMonMoveValue.BackColor = System.Drawing.Color.Gainsboro;
+            this.lblMonMoveValue.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.lblMonMoveValue.Font = new System.Drawing.Font("微軟正黑體", 16F, System.Drawing.FontStyle.Bold);
+            this.lblMonMoveValue.Location = new System.Drawing.Point(600, 36);
+            this.lblMonMoveValue.Name = "lblMonMoveValue";
+            this.lblMonMoveValue.Size = new System.Drawing.Size(285, 72);
+            this.lblMonMoveValue.TabIndex = 5;
+            this.lblMonMoveValue.Text = "-";
+            this.lblMonMoveValue.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // panelMonitorStatus
             // 
@@ -582,17 +643,16 @@
             this.progressBattery.Size = new System.Drawing.Size(620, 30);
             this.progressBattery.Style = System.Windows.Forms.ProgressBarStyle.Continuous;
             this.progressBattery.TabIndex = 0;
-            this.progressBattery.Value = 85;
             // 
             // lblBatteryPercent
             // 
             this.lblBatteryPercent.Font = new System.Drawing.Font("微軟正黑體", 16F, System.Drawing.FontStyle.Bold);
-            this.lblBatteryPercent.ForeColor = System.Drawing.Color.Green;
+            this.lblBatteryPercent.ForeColor = System.Drawing.Color.Gray;
             this.lblBatteryPercent.Location = new System.Drawing.Point(645, 30);
             this.lblBatteryPercent.Name = "lblBatteryPercent";
             this.lblBatteryPercent.Size = new System.Drawing.Size(130, 35);
             this.lblBatteryPercent.TabIndex = 0;
-            this.lblBatteryPercent.Text = "85 %";
+            this.lblBatteryPercent.Text = "-";
             this.lblBatteryPercent.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // gbStatus
@@ -623,12 +683,12 @@
             // lblStatusValue
             // 
             this.lblStatusValue.Font = new System.Drawing.Font("微軟正黑體", 14F, System.Drawing.FontStyle.Bold);
-            this.lblStatusValue.ForeColor = System.Drawing.Color.DarkGreen;
+            this.lblStatusValue.ForeColor = System.Drawing.Color.Gray;
             this.lblStatusValue.Location = new System.Drawing.Point(170, 28);
             this.lblStatusValue.Name = "lblStatusValue";
-            this.lblStatusValue.Size = new System.Drawing.Size(200, 25);
+            this.lblStatusValue.Size = new System.Drawing.Size(600, 25);
             this.lblStatusValue.TabIndex = 1;
-            this.lblStatusValue.Text = "Idle";
+            this.lblStatusValue.Text = "-";
             // 
             // lblCurrentLocation
             // 
@@ -644,9 +704,9 @@
             this.lblCurrentLocationValue.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
             this.lblCurrentLocationValue.Location = new System.Drawing.Point(170, 62);
             this.lblCurrentLocationValue.Name = "lblCurrentLocationValue";
-            this.lblCurrentLocationValue.Size = new System.Drawing.Size(350, 25);
+            this.lblCurrentLocationValue.Size = new System.Drawing.Size(600, 25);
             this.lblCurrentLocationValue.TabIndex = 3;
-            this.lblCurrentLocationValue.Text = "Station A (X:120, Y:350)";
+            this.lblCurrentLocationValue.Text = "-";
             // 
             // lblSpeed
             // 
@@ -662,9 +722,9 @@
             this.lblSpeedValue.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
             this.lblSpeedValue.Location = new System.Drawing.Point(170, 94);
             this.lblSpeedValue.Name = "lblSpeedValue";
-            this.lblSpeedValue.Size = new System.Drawing.Size(200, 25);
+            this.lblSpeedValue.Size = new System.Drawing.Size(600, 25);
             this.lblSpeedValue.TabIndex = 5;
-            this.lblSpeedValue.Text = "0.0 m/s";
+            this.lblSpeedValue.Text = "-";
             // 
             // gbDispatchList
             // 
@@ -749,24 +809,19 @@
             // lstPlannedRoute
             // 
             this.lstPlannedRoute.Font = new System.Drawing.Font("Consolas", 11F);
+            this.lstPlannedRoute.HorizontalScrollbar = true;
             this.lstPlannedRoute.ItemHeight = 18;
             this.lstPlannedRoute.Location = new System.Drawing.Point(10, 28);
             this.lstPlannedRoute.Name = "lstPlannedRoute";
-            this.lstPlannedRoute.Size = new System.Drawing.Size(765, 184);
+            this.lstPlannedRoute.Size = new System.Drawing.Size(765, 220);
             this.lstPlannedRoute.TabIndex = 0;
             // 
             // PageOp
             // 
             this.PageOp.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(231)))), ((int)(((byte)(231)))));
             this.PageOp.Controls.Add(this.btnCycle);
-            this.PageOp.Controls.Add(this.panelOpCenter);
             this.PageOp.Controls.Add(this.btnMRDetail);
             this.PageOp.Controls.Add(this.btnNavigation);
-            this.PageOp.Controls.Add(this.btnStep1EnterAisle);
-            this.PageOp.Controls.Add(this.btnStep2UrGet);
-            this.PageOp.Controls.Add(this.btnStep3UrPut);
-            this.PageOp.Controls.Add(this.btnStep4ExitAisle);
-            this.PageOp.Controls.Add(this.btnStep5Random);
             this.PageOp.Controls.Add(this.btnInterrupt);
             this.PageOp.Controls.Add(this.btnCharging);
             this.PageOp.Controls.Add(this.btnDispatch);
@@ -793,38 +848,6 @@
             this.btnCycle.Text = "∞ Cycle";
             this.btnCycle.UseVisualStyleBackColor = false;
             this.btnCycle.Click += new System.EventHandler(this.btnCycle_Click);
-            // 
-            // panelOpCenter
-            // 
-            this.panelOpCenter.BackColor = System.Drawing.Color.White;
-            this.panelOpCenter.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panelOpCenter.Controls.Add(this.lblOpRobotIcon);
-            this.panelOpCenter.Controls.Add(this.lblOpRobotLabel);
-            this.panelOpCenter.Location = new System.Drawing.Point(565, 224);
-            this.panelOpCenter.Name = "panelOpCenter";
-            this.panelOpCenter.Size = new System.Drawing.Size(600, 400);
-            this.panelOpCenter.TabIndex = 0;
-            // 
-            // lblOpRobotIcon
-            // 
-            this.lblOpRobotIcon.Font = new System.Drawing.Font("Segoe UI Emoji", 80F);
-            this.lblOpRobotIcon.Location = new System.Drawing.Point(190, 50);
-            this.lblOpRobotIcon.Name = "lblOpRobotIcon";
-            this.lblOpRobotIcon.Size = new System.Drawing.Size(220, 200);
-            this.lblOpRobotIcon.TabIndex = 0;
-            this.lblOpRobotIcon.Text = "🤖";
-            this.lblOpRobotIcon.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblOpRobotLabel
-            // 
-            this.lblOpRobotLabel.Font = new System.Drawing.Font("微軟正黑體", 18F, System.Drawing.FontStyle.Bold);
-            this.lblOpRobotLabel.ForeColor = System.Drawing.Color.DarkSlateGray;
-            this.lblOpRobotLabel.Location = new System.Drawing.Point(100, 270);
-            this.lblOpRobotLabel.Name = "lblOpRobotLabel";
-            this.lblOpRobotLabel.Size = new System.Drawing.Size(400, 40);
-            this.lblOpRobotLabel.TabIndex = 1;
-            this.lblOpRobotLabel.Text = "Mobile Robot - AMR01";
-            this.lblOpRobotLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // btnMRDetail
             // 
@@ -853,76 +876,6 @@
             this.btnNavigation.Text = "🧭 Navigation";
             this.btnNavigation.UseVisualStyleBackColor = false;
             this.btnNavigation.Click += new System.EventHandler(this.btnNavigation_Click);
-            // 
-            // btnStep1EnterAisle
-            // 
-            this.btnStep1EnterAisle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(150)))), ((int)(((byte)(136)))));
-            this.btnStep1EnterAisle.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnStep1EnterAisle.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
-            this.btnStep1EnterAisle.ForeColor = System.Drawing.Color.White;
-            this.btnStep1EnterAisle.Location = new System.Drawing.Point(200, 30);
-            this.btnStep1EnterAisle.Name = "btnStep1EnterAisle";
-            this.btnStep1EnterAisle.Size = new System.Drawing.Size(230, 70);
-            this.btnStep1EnterAisle.TabIndex = 11;
-            this.btnStep1EnterAisle.Text = "1.原點→WP_6 進窄巷";
-            this.btnStep1EnterAisle.UseVisualStyleBackColor = false;
-            this.btnStep1EnterAisle.Click += new System.EventHandler(this.btnStep1EnterAisle_Click);
-            // 
-            // btnStep2UrGet
-            // 
-            this.btnStep2UrGet.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(76)))), ((int)(((byte)(175)))), ((int)(((byte)(80)))));
-            this.btnStep2UrGet.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnStep2UrGet.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
-            this.btnStep2UrGet.ForeColor = System.Drawing.Color.White;
-            this.btnStep2UrGet.Location = new System.Drawing.Point(450, 30);
-            this.btnStep2UrGet.Name = "btnStep2UrGet";
-            this.btnStep2UrGet.Size = new System.Drawing.Size(230, 70);
-            this.btnStep2UrGet.TabIndex = 12;
-            this.btnStep2UrGet.Text = "2.Robot Get";
-            this.btnStep2UrGet.UseVisualStyleBackColor = false;
-            this.btnStep2UrGet.Click += new System.EventHandler(this.btnStep2UrGet_Click);
-            // 
-            // btnStep3UrPut
-            // 
-            this.btnStep3UrPut.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(76)))), ((int)(((byte)(175)))), ((int)(((byte)(80)))));
-            this.btnStep3UrPut.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnStep3UrPut.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
-            this.btnStep3UrPut.ForeColor = System.Drawing.Color.White;
-            this.btnStep3UrPut.Location = new System.Drawing.Point(700, 30);
-            this.btnStep3UrPut.Name = "btnStep3UrPut";
-            this.btnStep3UrPut.Size = new System.Drawing.Size(230, 70);
-            this.btnStep3UrPut.TabIndex = 13;
-            this.btnStep3UrPut.Text = "3.Robot Put";
-            this.btnStep3UrPut.UseVisualStyleBackColor = false;
-            this.btnStep3UrPut.Click += new System.EventHandler(this.btnStep3UrPut_Click);
-            // 
-            // btnStep4ExitAisle
-            // 
-            this.btnStep4ExitAisle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(150)))), ((int)(((byte)(136)))));
-            this.btnStep4ExitAisle.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnStep4ExitAisle.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
-            this.btnStep4ExitAisle.ForeColor = System.Drawing.Color.White;
-            this.btnStep4ExitAisle.Location = new System.Drawing.Point(950, 30);
-            this.btnStep4ExitAisle.Name = "btnStep4ExitAisle";
-            this.btnStep4ExitAisle.Size = new System.Drawing.Size(230, 70);
-            this.btnStep4ExitAisle.TabIndex = 14;
-            this.btnStep4ExitAisle.Text = "4.窄巷退回 WP_6";
-            this.btnStep4ExitAisle.UseVisualStyleBackColor = false;
-            this.btnStep4ExitAisle.Click += new System.EventHandler(this.btnStep4ExitAisle_Click);
-            // 
-            // btnStep5Random
-            // 
-            this.btnStep5Random.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(150)))), ((int)(((byte)(136)))));
-            this.btnStep5Random.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnStep5Random.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold);
-            this.btnStep5Random.ForeColor = System.Drawing.Color.White;
-            this.btnStep5Random.Location = new System.Drawing.Point(1200, 30);
-            this.btnStep5Random.Name = "btnStep5Random";
-            this.btnStep5Random.Size = new System.Drawing.Size(230, 70);
-            this.btnStep5Random.TabIndex = 15;
-            this.btnStep5Random.Text = "5.WP_6→隨機站點";
-            this.btnStep5Random.UseVisualStyleBackColor = false;
-            this.btnStep5Random.Click += new System.EventHandler(this.btnStep5Random_Click);
             // 
             // btnInterrupt
             // 
@@ -1035,6 +988,7 @@
             // mrControl1
             // 
             this.mrControl1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
+            this.mrControl1.CurrentInteractionStation = null;
             this.mrControl1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.mrControl1.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.mrControl1.Location = new System.Drawing.Point(0, 0);
@@ -1579,7 +1533,8 @@
             this.tabMain.ResumeLayout(false);
             this.Optab.ResumeLayout(false);
             this.PageMon.ResumeLayout(false);
-            this.panelMonitorRobot.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picMonitorRobot)).EndInit();
+            this.panelMonitorState.ResumeLayout(false);
             this.panelMonitorStatus.ResumeLayout(false);
             this.gbBattery.ResumeLayout(false);
             this.gbStatus.ResumeLayout(false);
@@ -1587,7 +1542,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.dgvDispatchList)).EndInit();
             this.gbPlannedRoute.ResumeLayout(false);
             this.PageOp.ResumeLayout(false);
-            this.panelOpCenter.ResumeLayout(false);
             this.PageRobotDetail.ResumeLayout(false);
             this.PageDispatchDetail.ResumeLayout(false);
             this.tabLog.ResumeLayout(false);
@@ -1648,9 +1602,14 @@
         private System.Windows.Forms.TabPage PageRobotDetail;
 
         // Monitor
-        private System.Windows.Forms.Panel panelMonitorRobot;
-        private System.Windows.Forms.Label lblRobotIcon;
-        private System.Windows.Forms.Label lblRobotName;
+        private System.Windows.Forms.PictureBox picMonitorRobot;
+        private System.Windows.Forms.Panel panelMonitorState;
+        private System.Windows.Forms.Label lblMonFeederTitle;
+        private System.Windows.Forms.Label lblMonFeederValue;
+        private System.Windows.Forms.Label lblMonArmTitle;
+        private System.Windows.Forms.Label lblMonArmValue;
+        private System.Windows.Forms.Label lblMonMoveTitle;
+        private System.Windows.Forms.Label lblMonMoveValue;
         private System.Windows.Forms.Panel panelMonitorStatus;
         private System.Windows.Forms.GroupBox gbBattery;
         private System.Windows.Forms.ProgressBar progressBattery;
@@ -1673,16 +1632,8 @@
         private System.Windows.Forms.ListBox lstPlannedRoute;
 
         // Operation
-        private System.Windows.Forms.Panel panelOpCenter;
-        private System.Windows.Forms.Label lblOpRobotIcon;
-        private System.Windows.Forms.Label lblOpRobotLabel;
         private System.Windows.Forms.Button btnMRDetail;
         private System.Windows.Forms.Button btnNavigation;
-        private System.Windows.Forms.Button btnStep1EnterAisle;
-        private System.Windows.Forms.Button btnStep2UrGet;
-        private System.Windows.Forms.Button btnStep3UrPut;
-        private System.Windows.Forms.Button btnStep4ExitAisle;
-        private System.Windows.Forms.Button btnStep5Random;
         private System.Windows.Forms.Button btnInterrupt;
         private System.Windows.Forms.Button btnCharging;
         private System.Windows.Forms.Button btnDispatch;

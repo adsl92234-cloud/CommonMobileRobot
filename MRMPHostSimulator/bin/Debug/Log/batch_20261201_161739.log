@@ -1,0 +1,78 @@
+﻿16:17:39.304 已連線 127.0.0.1:1883 robot=06bd4748-c983-11ef-80f9-43210b617fb8
+16:17:39.306 [1] 派送 transfer_swap (m-20261201161739_1)
+16:17:39.349     下發 MissionByPlan：TRANSFER_SWAP MATERIAL-0001 UUIDA→UUIDB、MATERIAL-0002 UUIDB→UUIDA
+16:17:39.349         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/remote_command/mission
+16:17:39.349         JSON : {"command_type":"MissionByPlan","mission_id":"m-20261201161739_1","mission_plan":[{"type":"action","value":"TRANSFER_SWAP","parameters":{"transfer_info":[{"material_id":"MATERIAL-0001","source":"UUIDA","dest":"UUIDB","source_tool_port":0,"target_tool_port":1},{"material_id":"MATERIAL-0002","source":"UUIDB","dest":"UUIDA","source_tool_port":1,"target_tool_port":0}]}}]}
+16:17:39.393     回應 return_code=0 command_type=MissionByPlan：Mission accepted and queued for execution.  [不符 1]
+16:17:39.393         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/resp/remote_command/mission/req-0001
+16:17:39.393         JSON : {"mission_id":"m-20261201161739_1","command_type":"MissionByPlan","return_code":0,"description":"Mission accepted and queued for execution."}
+16:17:39.402     #1 Mission Status STARTED（target=UUIDA）  [不符 1]
+16:17:39.402         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/status
+16:17:39.402         JSON : {"mission_id":"m-20261201161739_1","mission_status_code":2,"mission_status_message":"STARTED","current_target":"UUIDA"}
+16:17:39.402     #2 Mission Status EXECUTING（target=UUIDA）  [提示 1]
+16:17:39.402         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/status
+16:17:39.402         JSON : {"mission_id":"m-20261201161739_1","mission_status_code":3,"mission_status_message":"EXECUTING","current_target":"UUIDA"}
+16:17:39.417     #3 Mission Status EXECUTING（target=UUIDA）  [不符 1 / 提示 1]
+16:17:39.424         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/status
+16:17:39.425         JSON : {"mission_id":"m-20261201161739_1","mission_status_code":3,"mission_status_message":"EXECUTING","current_target":"UUIDA"}
+16:17:39.672     #4 Mission Status PENDING（target=UUIDA）  [不符 1]
+16:17:39.673         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/status
+16:17:39.673         JSON : {"mission_id":"m-20261201161739_1","mission_status_code":1,"mission_status_message":"PENDING","current_target":"UUIDA"}
+16:17:40.467     #5 Event ROBOT_ARRIVED @ UUIDA
+16:17:40.467         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/event
+16:17:40.467         JSON : {"event_type":"ROBOT_ARRIVED","location_id":"UUIDA","message":"Robot arrived","details":{"action_id":"TRANSFER_SWAP","action_param":{"transfer_info":[{"material_id":"MATERIAL-0001","source":"UUIDA","dest":"UUIDB","source_tool_port":0,"target_tool_port":1},{"material_id":"MATERIAL-0002","source":"UUIDB","dest":"UUIDA","source_tool_port":1,"target_tool_port":0}]},"current_target":"UUIDA","robot_pos_x":0.0,"robot_pos_y":0.0,"robot_theta":0.0}}
+16:17:41.502     #6 Event CARRIER_ACQUIRED (MATERIAL-0001) @ UUIDA  [提示 1]
+16:17:41.502         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/event
+16:17:41.504         JSON : {"event_type":"CARRIER_ACQUIRED","material_id":"MATERIAL-0001","location_id":"UUIDA","message":"Carrier acquired","details":{"action_id":"TRANSFER_SWAP","action_param":{"transfer_info":[{"material_id":"MATERIAL-0001","source":"UUIDA","dest":"UUIDB","source_tool_port":0,"target_tool_port":1},{"material_id":"MATERIAL-0002","source":"UUIDB","dest":"UUIDA","source_tool_port":1,"target_tool_port":0}]},"current_target":"UUIDA","robot_pos_x":0.0,"robot_pos_y":0.0,"robot_theta":0.0,"buffer_slot":1}}
+16:17:41.511     #7 Event CARRIER_INSTALLED (MATERIAL-0001) @ robot_buffer  [不符 1 / 提示 1]
+16:17:41.511         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/event
+16:17:41.511         JSON : {"event_type":"CARRIER_INSTALLED","material_id":"MATERIAL-0001","location_id":"robot_buffer","message":"Carrier installed to robot buffer","details":{"action_id":"TRANSFER_SWAP","action_param":{"transfer_info":[{"material_id":"MATERIAL-0001","source":"UUIDA","dest":"UUIDB","source_tool_port":0,"target_tool_port":1},{"material_id":"MATERIAL-0002","source":"UUIDB","dest":"UUIDA","source_tool_port":1,"target_tool_port":0}]},"current_target":"robot_buffer","robot_pos_x":0.0,"robot_pos_y":0.0,"robot_theta":0.0,"buffer_slot":1}}
+16:17:41.519     #8 Event ROBOT_DEPARTED @ UUIDA  [不符 2 / 提示 1]
+16:17:41.519         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/event
+16:17:41.519         JSON : {"event_type":"ROBOT_DEPARTED","location_id":"UUIDA","message":"Robot departed","details":{"action_id":"TRANSFER_SWAP","action_param":{},"current_target":"UUIDA","robot_pos_x":0.0,"robot_pos_y":0.0,"robot_theta":0.0,"buffer_slot":1}}
+16:17:41.535     #9 Mission Status EXECUTING（target=UUIDB）  [不符 1 / 提示 1]
+16:17:41.535         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/status
+16:17:41.537         JSON : {"mission_id":"m-20261201161739_1","mission_status_code":3,"mission_status_message":"EXECUTING","current_target":"UUIDB"}
+16:17:42.590     #10 Event ROBOT_ARRIVED @ UUIDB
+16:17:42.599         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/event
+16:17:42.599         JSON : {"event_type":"ROBOT_ARRIVED","location_id":"UUIDB","message":"Robot arrived","details":{"action_id":"TRANSFER_SWAP","action_param":{"transfer_info":[{"material_id":"MATERIAL-0001","source":"UUIDA","dest":"UUIDB","source_tool_port":0,"target_tool_port":1},{"material_id":"MATERIAL-0002","source":"UUIDB","dest":"UUIDA","source_tool_port":1,"target_tool_port":0}]},"current_target":"UUIDB","robot_pos_x":0.0,"robot_pos_y":0.0,"robot_theta":0.0}}
+16:17:43.637     #11 Event CARRIER_ACQUIRED (MATERIAL-0002) @ UUIDB  [提示 1]
+16:17:43.637         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/event
+16:17:43.637         JSON : {"event_type":"CARRIER_ACQUIRED","material_id":"MATERIAL-0002","location_id":"UUIDB","message":"Carrier acquired","details":{"action_id":"TRANSFER_SWAP","action_param":{"transfer_info":[{"material_id":"MATERIAL-0001","source":"UUIDA","dest":"UUIDB","source_tool_port":0,"target_tool_port":1},{"material_id":"MATERIAL-0002","source":"UUIDB","dest":"UUIDA","source_tool_port":1,"target_tool_port":0}]},"current_target":"UUIDB","robot_pos_x":0.0,"robot_pos_y":0.0,"robot_theta":0.0,"buffer_slot":2}}
+16:17:43.654     #12 Event CARRIER_INSTALLED (MATERIAL-0002) @ robot_buffer  [不符 1 / 提示 1]
+16:17:43.655         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/event
+16:17:43.655         JSON : {"event_type":"CARRIER_INSTALLED","material_id":"MATERIAL-0002","location_id":"robot_buffer","message":"Carrier installed to robot buffer","details":{"action_id":"TRANSFER_SWAP","action_param":{"transfer_info":[{"material_id":"MATERIAL-0001","source":"UUIDA","dest":"UUIDB","source_tool_port":0,"target_tool_port":1},{"material_id":"MATERIAL-0002","source":"UUIDB","dest":"UUIDA","source_tool_port":1,"target_tool_port":0}]},"current_target":"robot_buffer","robot_pos_x":0.0,"robot_pos_y":0.0,"robot_theta":0.0,"buffer_slot":2}}
+16:17:43.666     #13 Event CARRIER_UNINSTALLED (MATERIAL-0001) @ robot_buffer  [不符 1 / 提示 1]
+16:17:43.666         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/event
+16:17:43.666         JSON : {"event_type":"CARRIER_UNINSTALLED","material_id":"MATERIAL-0001","location_id":"robot_buffer","message":"Carrier uninstalled from robot buffer","details":{"action_id":"TRANSFER_SWAP","action_param":{"transfer_info":[{"material_id":"MATERIAL-0001","source":"UUIDA","dest":"UUIDB","source_tool_port":0,"target_tool_port":1},{"material_id":"MATERIAL-0002","source":"UUIDB","dest":"UUIDA","source_tool_port":1,"target_tool_port":0}]},"current_target":"robot_buffer","robot_pos_x":0.0,"robot_pos_y":0.0,"robot_theta":0.0,"buffer_slot":1}}
+16:17:43.923     #14 Location x=0 y=0 theta=0 map=  [提示 1]
+16:17:43.924         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/robot/loc
+16:17:43.924         JSON : {"robot_pos_x":0.0,"robot_pos_y":0.0,"robot_theta":0.0,"map_id":""}
+16:17:44.701     #15 Event CARRIER_DEPOSITED (MATERIAL-0001) @ UUIDB  [不符 1 / 提示 1]
+16:17:44.701         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/event
+16:17:44.701         JSON : {"event_type":"CARRIER_DEPOSITED","material_id":"MATERIAL-0001","location_id":"UUIDB","message":"Carrier deposited","details":{"action_id":"TRANSFER_SWAP","action_param":{"transfer_info":[{"material_id":"MATERIAL-0001","source":"UUIDA","dest":"UUIDB","source_tool_port":0,"target_tool_port":1},{"material_id":"MATERIAL-0002","source":"UUIDB","dest":"UUIDA","source_tool_port":1,"target_tool_port":0}]},"current_target":"UUIDB","robot_pos_x":0.0,"robot_pos_y":0.0,"robot_theta":0.0,"buffer_slot":1}}
+16:17:44.740     #16 Event ROBOT_DEPARTED @ UUIDB  [不符 2 / 提示 1]
+16:17:44.740         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/event
+16:17:44.740         JSON : {"event_type":"ROBOT_DEPARTED","location_id":"UUIDB","message":"Robot departed","details":{"action_id":"TRANSFER_SWAP","action_param":{},"current_target":"UUIDB","robot_pos_x":0.0,"robot_pos_y":0.0,"robot_theta":0.0,"buffer_slot":1}}
+16:17:44.753     #17 Mission Status EXECUTING（target=UUIDA）  [不符 1 / 提示 1]
+16:17:44.753         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/status
+16:17:44.753         JSON : {"mission_id":"m-20261201161739_1","mission_status_code":3,"mission_status_message":"EXECUTING","current_target":"UUIDA"}
+16:17:45.778     #18 Event ROBOT_ARRIVED @ UUIDA
+16:17:45.787         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/event
+16:17:45.787         JSON : {"event_type":"ROBOT_ARRIVED","location_id":"UUIDA","message":"Robot arrived","details":{"action_id":"TRANSFER_SWAP","action_param":{"transfer_info":[{"material_id":"MATERIAL-0001","source":"UUIDA","dest":"UUIDB","source_tool_port":0,"target_tool_port":1},{"material_id":"MATERIAL-0002","source":"UUIDB","dest":"UUIDA","source_tool_port":1,"target_tool_port":0}]},"current_target":"UUIDA","robot_pos_x":0.0,"robot_pos_y":0.0,"robot_theta":0.0}}
+16:17:45.793     #19 Event CARRIER_UNINSTALLED (MATERIAL-0002) @ robot_buffer  [不符 1 / 提示 1]
+16:17:45.801         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/event
+16:17:45.801         JSON : {"event_type":"CARRIER_UNINSTALLED","material_id":"MATERIAL-0002","location_id":"robot_buffer","message":"Carrier uninstalled from robot buffer","details":{"action_id":"TRANSFER_SWAP","action_param":{"transfer_info":[{"material_id":"MATERIAL-0001","source":"UUIDA","dest":"UUIDB","source_tool_port":0,"target_tool_port":1},{"material_id":"MATERIAL-0002","source":"UUIDB","dest":"UUIDA","source_tool_port":1,"target_tool_port":0}]},"current_target":"robot_buffer","robot_pos_x":0.0,"robot_pos_y":0.0,"robot_theta":0.0,"buffer_slot":2}}
+16:17:46.843     #20 Event CARRIER_DEPOSITED (MATERIAL-0002) @ UUIDA  [提示 1]
+16:17:46.844         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/event
+16:17:46.844         JSON : {"event_type":"CARRIER_DEPOSITED","material_id":"MATERIAL-0002","location_id":"UUIDA","message":"Carrier deposited","details":{"action_id":"TRANSFER_SWAP","action_param":{"transfer_info":[{"material_id":"MATERIAL-0001","source":"UUIDA","dest":"UUIDB","source_tool_port":0,"target_tool_port":1},{"material_id":"MATERIAL-0002","source":"UUIDB","dest":"UUIDA","source_tool_port":1,"target_tool_port":0}]},"current_target":"UUIDA","robot_pos_x":0.0,"robot_pos_y":0.0,"robot_theta":0.0,"buffer_slot":2}}
+16:17:46.845     #21 Event ROBOT_DEPARTED @ UUIDA  [不符 1 / 提示 1]
+16:17:46.856         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/event
+16:17:46.856         JSON : {"event_type":"ROBOT_DEPARTED","location_id":"UUIDA","message":"Robot departed","details":{"action_id":"TRANSFER_SWAP","action_param":{},"current_target":"UUIDA","robot_pos_x":0.0,"robot_pos_y":0.0,"robot_theta":0.0,"buffer_slot":2}}
+16:17:46.864     #22 Mission Status COMPLETED（target=UUIDA）  [提示 1]
+16:17:46.864         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/report/mission/status
+16:17:46.864         JSON : {"mission_id":"m-20261201161739_1","mission_status_code":5,"mission_status_message":"COMPLETED","current_target":"UUIDA"}
+16:17:46.871     => PASS（規格檢查：不符 16、提示 17）
+16:17:46.871 ===== 結果：PASS 1 / FAIL 0 / 共 1 =====
+16:17:46.879     md 紀錄：C:\AML\code\CommonMobileRobot\MRMPHostSimulator\bin\Debug\Log\20261201_161739_req-0001_m-20261201161739_1.md
+16:17:47.203 批次紀錄：C:\AML\code\CommonMobileRobot\MRMPHostSimulator\bin\Debug\Log\batch_20261201_161739.log

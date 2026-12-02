@@ -28,9 +28,6 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.GB_FoupList = new System.Windows.Forms.GroupBox();
-            this.BT_RefreshFoupList = new System.Windows.Forms.Button();
-            this.DGV_FoupList = new System.Windows.Forms.DataGridView();
             this.CoreTabControl = new System.Windows.Forms.TabControl();
             this.LotManageTabPage = new System.Windows.Forms.TabPage();
             this.groupBox3 = new System.Windows.Forms.GroupBox();
@@ -62,8 +59,6 @@
             this.label3 = new System.Windows.Forms.Label();
             this.L_DiffPressure_textBox = new System.Windows.Forms.TextBox();
             this.H_DiffPressure_textBox = new System.Windows.Forms.TextBox();
-            this.GB_FoupList.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.DGV_FoupList)).BeginInit();
             this.CoreTabControl.SuspendLayout();
             this.LotManageTabPage.SuspendLayout();
             this.groupBox3.SuspendLayout();
@@ -74,41 +69,6 @@
             this.groupBox2.SuspendLayout();
             this.groupBox1.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // GB_FoupList
-            // 
-            this.GB_FoupList.Controls.Add(this.BT_RefreshFoupList);
-            this.GB_FoupList.Controls.Add(this.DGV_FoupList);
-            this.GB_FoupList.Location = new System.Drawing.Point(13, 264);
-            this.GB_FoupList.Name = "GB_FoupList";
-            this.GB_FoupList.Size = new System.Drawing.Size(1700, 456);
-            this.GB_FoupList.TabIndex = 6;
-            this.GB_FoupList.TabStop = false;
-            this.GB_FoupList.Text = "Foup List";
-            // 
-            // BT_RefreshFoupList
-            // 
-            this.BT_RefreshFoupList.Font = new System.Drawing.Font("微軟正黑體", 10F);
-            this.BT_RefreshFoupList.Location = new System.Drawing.Point(1566, 26);
-            this.BT_RefreshFoupList.Name = "BT_RefreshFoupList";
-            this.BT_RefreshFoupList.Size = new System.Drawing.Size(115, 30);
-            this.BT_RefreshFoupList.TabIndex = 10;
-            this.BT_RefreshFoupList.Text = "Refresh";
-            this.BT_RefreshFoupList.UseVisualStyleBackColor = true;
-            this.BT_RefreshFoupList.Click += new System.EventHandler(this.BT_RefreshFoupList_Click);
-            // 
-            // DGV_FoupList
-            // 
-            this.DGV_FoupList.AllowUserToAddRows = false;
-            this.DGV_FoupList.AllowUserToDeleteRows = false;
-            this.DGV_FoupList.AllowUserToResizeRows = false;
-            this.DGV_FoupList.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.DGV_FoupList.Location = new System.Drawing.Point(18, 60);
-            this.DGV_FoupList.Name = "DGV_FoupList";
-            this.DGV_FoupList.ReadOnly = true;
-            this.DGV_FoupList.RowTemplate.Height = 24;
-            this.DGV_FoupList.Size = new System.Drawing.Size(1663, 378);
-            this.DGV_FoupList.TabIndex = 9;
             // 
             // CoreTabControl
             // 
@@ -128,7 +88,6 @@
             // 
             this.LotManageTabPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(231)))), ((int)(((byte)(231)))));
             this.LotManageTabPage.Controls.Add(this.groupBox3);
-            this.LotManageTabPage.Controls.Add(this.GB_FoupList);
             this.LotManageTabPage.Controls.Add(this.GB_CJList);
             this.LotManageTabPage.Location = new System.Drawing.Point(4, 29);
             this.LotManageTabPage.Name = "LotManageTabPage";
@@ -465,8 +424,6 @@
             this.Margin = new System.Windows.Forms.Padding(5);
             this.Name = "CoreControl";
             this.Size = new System.Drawing.Size(1734, 767);
-            this.GB_FoupList.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.DGV_FoupList)).EndInit();
             this.CoreTabControl.ResumeLayout(false);
             this.LotManageTabPage.ResumeLayout(false);
             this.groupBox3.ResumeLayout(false);
@@ -484,9 +441,6 @@
 
         #endregion
 
-        private System.Windows.Forms.GroupBox GB_FoupList;
-        private System.Windows.Forms.DataGridView DGV_FoupList;
-        public System.Windows.Forms.Button BT_RefreshFoupList;
         private System.Windows.Forms.TabPage LotManageTabPage;
         private System.Windows.Forms.TabPage AdjustmentTabPage;
         public System.Windows.Forms.TabControl CoreTabControl;

@@ -1,0 +1,30 @@
+﻿23:29:50.169 已連線 127.0.0.1:1883 robot=06bd4748-c983-11ef-80f9-43210b617fb8
+23:29:50.171 [1] 派送 transfer_swap (m-20261130232950_1)
+23:29:50.261     回應 return_code=0 command_type=MissionByPlan：Mission accepted and queued for execution.  [不符 1]
+23:29:50.281     #1 Mission Status STARTED（target=UUIDA）  [不符 1]
+23:29:50.292     #2 Mission Status EXECUTING（target=UUIDA）  [提示 1]
+23:29:50.292     #3 Mission Status EXECUTING（target=UUIDA）  [不符 1 / 提示 1]
+23:29:50.568     #4 Mission Status PENDING（target=UUIDA）  [不符 1]
+23:29:51.332     #5 Event ROBOT_ARRIVED @ UUIDA
+23:29:52.359     #6 Event CARRIER_ACQUIRED (MATERIAL-0001) @ UUIDA  [提示 1]
+23:29:52.372     #7 Event CARRIER_INSTALLED (MATERIAL-0001) @ robot_buffer  [不符 1 / 提示 1]
+23:29:52.384     #8 Event ROBOT_DEPARTED @ UUIDA  [不符 2 / 提示 1]
+23:29:52.404     #9 Mission Status EXECUTING（target=UUIDB）  [不符 1 / 提示 1]
+23:29:53.435     #10 Event ROBOT_ARRIVED @ UUIDB
+23:29:54.478     #11 Event CARRIER_ACQUIRED (MATERIAL-0002) @ UUIDB  [提示 1]
+23:29:54.491     #12 Event CARRIER_INSTALLED (MATERIAL-0002) @ robot_buffer  [不符 1 / 提示 1]
+23:29:54.504     #13 Event CARRIER_UNINSTALLED (MATERIAL-0001) @ robot_buffer  [不符 1 / 提示 1]
+23:29:55.529     #14 Event CARRIER_DEPOSITED (MATERIAL-0001) @ UUIDB  [不符 1 / 提示 1]
+23:29:55.542     #15 Event ROBOT_DEPARTED @ UUIDB  [不符 2 / 提示 1]
+23:29:55.549     #16 Mission Status EXECUTING（target=UUIDA）  [不符 1 / 提示 1]
+23:29:56.565     #17 Event ROBOT_ARRIVED @ UUIDA
+23:29:56.569     #18 Event CARRIER_UNINSTALLED (MATERIAL-0002) @ robot_buffer  [不符 1 / 提示 1]
+23:29:57.163     #19 Location x=0 y=0 theta=0 map=  [提示 1]
+23:29:57.600     #20 Event CARRIER_DEPOSITED (MATERIAL-0002) @ UUIDA  [提示 1]
+23:29:57.612     #21 Event ROBOT_DEPARTED @ UUIDA  [不符 1 / 提示 1]
+23:29:57.621     #22 Mission Status COMPLETED（target=UUIDA）  [提示 1]
+23:29:57.622     => PASS（規格檢查：不符 16、提示 17）
+23:29:57.622 ===== 結果：PASS 1 / FAIL 0 / 共 1 =====
+23:29:57.632     md 紀錄：C:\AML\code\CommonMobileRobot\MRMPHostSimulator\bin\Debug\Log\20261130_232950_req-0001_m-20261130232950_1.md
+23:29:57.951 批次紀錄：C:\AML\code\CommonMobileRobot\MRMPHostSimulator\bin\Debug\Log\batch_20261130_232950.log
+23:29:57.951 已斷線 127.0.0.1:1883

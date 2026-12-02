@@ -20,6 +20,8 @@ namespace AML
         public const int MRUndockFail = 5000003;
         public const int MRUndockTimeout = 5000004;
         public const int MRDisconnect = 5000005;
+        public const int MRLowBattery = 5000006;
+        public const int MRChargeFail = 5000007;
 
         //=====E84 (ALID = E84Base + E84 錯誤碼)=====
         public const int E84Base = 80000000;
@@ -39,17 +41,26 @@ namespace AML
         public const int E84StationInvalid = E84Base + 4318414;
         public const int E84TransferStartFail = E84Base + 4318421;
         public const int E84TransferFinishFail = E84Base + 4318422;
+        public const int E84Rs232IllegalPacket = E84Base + 901;
+        public const int E84Rs232SumError = E84Base + 902;
+        public const int E84Rs232SelectState = E84Base + 903;
+        public const int E84Rs232Timeout = E84Base + 904;
+        public const int E84Rs232ResponseMismatch = E84Base + 905;
+        public const int E84Rs232Exception = E84Base + 909;
+        public const int E84Rs232AdamDisconnect = E84Base + 910;
 
         //=====Core=====
         public const int CoreAutoRunSequenceError = 9900000;
         public const int CoreCycleRunFail = 9900001;
         public const int CoreMissionFail = 9900002;
+        public const int CoreMissionLoopException = 9900003;
+        public const int CoreStationTableEmpty = 9900004;
 
         private static readonly Dictionary<int, string> Table = Build();
 
         private static Dictionary<int, string> Build()
         {
-            var t = new Dictionary<int, string>
+            var alarmTable = new Dictionary<int, string>
             {
                 { URDisconnect, "UR_Robot abnormal disconnect" },
                 { URDisconnectInMotion, "UR_Robot disconnect during motion" },
@@ -58,9 +69,13 @@ namespace AML
                 { MRUndockFail, "MR Undock fail" },
                 { MRUndockTimeout, "MR Undock timeout" },
                 { MRDisconnect, "MR MQTT disconnect" },
+                { MRLowBattery, "MR battery low" },
+                { MRChargeFail, "MR charge fail" },
                 { CoreAutoRunSequenceError, "Core auto run sequence error" },
                 { CoreCycleRunFail, "Core cycle run fail" },
                 { CoreMissionFail, "Core MRMP mission fail" },
+                { CoreMissionLoopException, "Core MRMP mission loop exception" },
+                { CoreStationTableEmpty, "Core mr_station table is empty" },
                 { E84GoHoAvTimeout, "E84 GO ON and wait HO_AV ON timeout" },
                 { E84HoAvOff, "E84 HO_AV OFF during handshake" },
                 { E84EsOff, "E84 ES OFF during handshake" },
@@ -75,14 +90,21 @@ namespace AML
                 { E84StationInvalid, "E84 station number invalid (must be 1~7)" },
                 { E84TransferStartFail, "E84 TransferStart fail (not in READY state)" },
                 { E84TransferFinishFail, "E84 TransferFinish fail" },
+                { E84Rs232IllegalPacket, "E84 RS232 set fail: illegal data packet (N)" },
+                { E84Rs232SumError, "E84 RS232 set fail: SUM check error (n)" },
+                { E84Rs232SelectState, "E84 RS232 set fail: not in SELECT ON state (t)" },
+                { E84Rs232Timeout, "E84 RS232 set fail: response timeout" },
+                { E84Rs232ResponseMismatch, "E84 RS232 set fail: response mismatch" },
+                { E84Rs232Exception, "E84 RS232 set fail: exception (COM open/write error)" },
+                { E84Rs232AdamDisconnect, "E84 RS232 set fail: Adam disconnected, cannot SELECT" },
             };
             foreach (UR_Robot.URCommand cmd in Enum.GetValues(typeof(UR_Robot.URCommand)))
             {
-                t[URAckTimeoutBase + (int)cmd] = "UR_Robot " + cmd + " Ack timeout";
-                t[URAckFailBase + (int)cmd] = "UR_Robot " + cmd + " Ack fail";
-                t[UREndTimeoutBase + (int)cmd] = "UR_Robot " + cmd + " End timeout";
+                alarmTable[URAckTimeoutBase + (int)cmd] = "UR_Robot " + cmd + " Ack timeout";
+                alarmTable[URAckFailBase + (int)cmd] = "UR_Robot " + cmd + " Ack fail";
+                alarmTable[UREndTimeoutBase + (int)cmd] = "UR_Robot " + cmd + " End timeout";
             }
-            return t;
+            return alarmTable;
         }
 
         public static string GetDescription(int alid)

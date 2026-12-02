@@ -49,6 +49,8 @@ namespace AML
         public string Username { get; private set; }
         public string Password { get; private set; }
         public string RobotId { get; private set; }
+        public string RobotName { get; private set; }
+        public string VendorName { get; private set; }
         public string TopicRoot { get; private set; }
         public MqttQualityOfServiceLevel Qos { get; private set; } = MqttQualityOfServiceLevel.AtLeastOnce;
         public bool Enabled { get; private set; }
@@ -58,6 +60,7 @@ namespace AML
 
         public event Action<bool> ConnectionChanged;
         public event Action<string> Log;
+        public event Action<string> Error;
 
         public void Initial()
         {
@@ -68,15 +71,17 @@ namespace AML
             Username = XML.Read("Setting/MRMP/Username", "");
             Password = XML.Read("Setting/MRMP/Password", "");
             RobotId = XML.Read("Setting/MRMP/RobotId", "");
+            RobotName = XML.Read("Setting/MRMP/RobotName", "MR001");
+            VendorName = XML.Read("Setting/MRMP/VendorName", MobileRobot.MRControl.MobileRobotVendor.GT.ToString());
             TopicRoot = XML.Read("Setting/MRMP/TopicRoot", "mrmp");
-            int q = ParseInt(XML.Read("Setting/MRMP/Qos", "1"), 1);
-            Qos = q <= 0 ? MqttQualityOfServiceLevel.AtMostOnce : q == 1 ? MqttQualityOfServiceLevel.AtLeastOnce : MqttQualityOfServiceLevel.ExactlyOnce;
+            int qosValue = ParseInt(XML.Read("Setting/MRMP/Qos", "1"), 1);
+            Qos = qosValue <= 0 ? MqttQualityOfServiceLevel.AtMostOnce : qosValue == 1 ? MqttQualityOfServiceLevel.AtLeastOnce : MqttQualityOfServiceLevel.ExactlyOnce;
 
             _mqtt = new MqttClient();
             _mqtt.MessageReceived += OnMessageReceived;
             _mqtt.ConnectionChanged += c =>
             {
-                WriteLog(c ? "MRMP MQTT 已連線" : "MRMP MQTT 已斷線");
+                WriteLog(c ? "MRMP 已連線" : "MRMP 已斷線");
                 ConnectionChanged?.Invoke(c);
             };
             _mqtt.OnError += msg => WriteLog("MRMP MQTT Error: " + msg);
@@ -92,7 +97,8 @@ namespace AML
             if (!Enabled) { WriteLog("MRMP MQTT 未啟用 (Setting/MRMP/Enable)"); return false; }
             if (string.IsNullOrEmpty(RobotId)) { WriteLog("MRMP RobotId 未設定"); return false; }
             bool ok = await _mqtt.ConnectAsync(Broker, Port, ClientId, Username, Password, MqttProtocolVersion.V500);
-            if (ok) await _mqtt.SubscribeAsync(TopicRemoteCommandAll(), Qos);
+            if (ok && !await _mqtt.SubscribeAsync(TopicRemoteCommandAll(), Qos))
+                Error?.Invoke("MRMP 指令訂閱失敗，請查看 MRMP 記錄");
             return ok;
         }
 
@@ -110,6 +116,7 @@ namespace AML
             string prefix = Base + "/remote_command/";
             if (msg.Topic == null || !msg.Topic.StartsWith(prefix, StringComparison.Ordinal)) return;
             string name = msg.Topic.Substring(prefix.Length);
+            WriteLog("MRMP 收到 " + msg.Topic + " " + msg.Payload);
 
             Task.Run(async () =>
             {
@@ -142,49 +149,53 @@ namespace AML
                 ["return_code"] = reply.ReturnCode,
                 ["description"] = reply.Description
             };
-            bool ok = await _mqtt.SendAsync(topic, payload.ToString(Formatting.None), UserProps(reply.MissionId), null, Qos);
+            string json = payload.ToString(Formatting.None);
+            bool ok = await _mqtt.SendAsync(topic, json, UserProps(reply.MissionId), null, Qos);
+            WriteLog("MRMP 送出 " + topic + " " + json + (ok ? "" : " (送出失敗)"));
             WriteLog("MRMP 回覆 " + name + " mission=" + reply.MissionId + " code=" + reply.ReturnCode + (ok ? "" : " (送出失敗)"));
+            if (!ok) Error?.Invoke("MRMP 指令回覆失敗：" + name);
+            else if (reply.ReturnCode != 0) Error?.Invoke("MRMP 指令未受理：" + reply.Description);
         }
 
         public Task<bool> ReportMissionStatusAsync(string missionId, MissionState state, string currentTarget, int? remainingTime = null)
         {
-            var p = new JObject
+            var payload = new JObject
             {
                 ["mission_id"] = missionId,
                 ["mission_status_code"] = (int)state,
                 ["mission_status_message"] = state.ToString().ToUpper(),
                 ["current_target"] = currentTarget ?? string.Empty
             };
-            if (remainingTime.HasValue) p["remaining_time"] = remainingTime.Value;
-            return PublishAsync("mission/status", missionId, p);
+            if (remainingTime.HasValue) payload["remaining_time"] = remainingTime.Value;
+            return PublishAsync("mission/status", missionId, payload);
         }
 
         public Task<bool> ReportLocationAsync(string missionId)
         {
             var pose = GetPose();
-            var p = new JObject
+            var payload = new JObject
             {
                 ["robot_pos_x"] = pose.X,
                 ["robot_pos_y"] = pose.Y,
                 ["robot_theta"] = pose.Theta,
                 ["map_id"] = pose.MapId ?? string.Empty
             };
-            return PublishAsync("robot/loc", missionId, p);
+            return PublishAsync("robot/loc", missionId, payload);
         }
 
         public Task<bool> ReportBatteryAsync(string missionId, int percentage, string chargingStatus, int? timeToEmptyMin = null)
         {
-            var p = new JObject
+            var payload = new JObject
             {
                 ["battery_percentage"] = percentage,
                 ["charging_status"] = chargingStatus
             };
-            if (timeToEmptyMin.HasValue) p["time_to_empty_min"] = timeToEmptyMin.Value;
-            return PublishAsync("robot/battery", missionId, p);
+            if (timeToEmptyMin.HasValue) payload["time_to_empty_min"] = timeToEmptyMin.Value;
+            return PublishAsync("robot/battery", missionId, payload);
         }
 
         public async Task<bool> ReportEventAsync(string missionId, string eventType, string locationId, string carrierId,
-            string message, string actionId, JToken actionParam, string currentTarget)
+            string message, string actionId, JToken actionParam, string currentTarget, int? bufferSlot = null)
         {
             var pose = GetPose();
             var details = new JObject
@@ -196,11 +207,12 @@ namespace AML
                 ["robot_pos_y"] = pose.Y,
                 ["robot_theta"] = pose.Theta
             };
-            var p = new JObject { ["event_type"] = eventType };
-            if (!string.IsNullOrEmpty(carrierId)) p["carrier_id"] = carrierId;
-            p["location_id"] = locationId ?? string.Empty;
-            p["message"] = message ?? string.Empty;
-            p["details"] = details;
+            if (bufferSlot.HasValue) details["buffer_slot"] = bufferSlot.Value;
+            var payload = new JObject { ["event_type"] = eventType };
+            if (!string.IsNullOrEmpty(carrierId)) payload["material_id"] = carrierId;
+            payload["location_id"] = locationId ?? string.Empty;
+            payload["message"] = message ?? string.Empty;
+            payload["details"] = details;
 
             long logId = 0;
             try
@@ -214,9 +226,13 @@ namespace AML
                     DetailsJson = details.ToString(Formatting.None)
                 });
             }
-            catch (Exception ex) { WriteLog("mr_event_log 寫入失敗: " + ex.Message); }
+            catch (Exception ex)
+            {
+                WriteLog("mr_event_log 寫入失敗: " + ex.Message);
+                Error?.Invoke("任務事件記錄寫入失敗：" + ex.Message);
+            }
 
-            bool ok = await PublishAsync("mission/event", missionId, p);
+            bool ok = await PublishAsync("mission/event", missionId, payload);
             if (ok && logId > 0)
             {
                 try { MrmpDb.MarkEventSent(logId); } catch { }
@@ -225,9 +241,12 @@ namespace AML
             return ok;
         }
 
-        private Task<bool> PublishAsync(string reportPath, string missionId, JObject payload)
+        private async Task<bool> PublishAsync(string reportPath, string missionId, JObject payload)
         {
-            return _mqtt.SendAsync(TopicReport(reportPath), payload.ToString(Formatting.None), UserProps(missionId), null, Qos);
+            string topic = TopicReport(reportPath), json = payload.ToString(Formatting.None);
+            bool ok = await _mqtt.SendAsync(topic, json, UserProps(missionId), null, Qos);
+            WriteLog("MRMP 送出 " + topic + " " + json + (ok ? "" : " (送出失敗)"));
+            return ok;
         }
 
         private Dictionary<string, string> UserProps(string missionId)
@@ -247,16 +266,16 @@ namespace AML
             return new MrmpPose();
         }
 
-        private static string Str(JObject o, string key)
+        private static string Str(JObject jsonObject, string key)
         {
-            JToken t;
-            return o != null && o.TryGetValue(key, out t) ? t.ToString() : string.Empty;
+            JToken token;
+            return jsonObject != null && jsonObject.TryGetValue(key, out token) ? token.ToString() : string.Empty;
         }
 
-        private static int ParseInt(string s, int def)
+        private static int ParseInt(string text, int defaultValue)
         {
-            int v;
-            return int.TryParse(s, out v) ? v : def;
+            int parsedValue;
+            return int.TryParse(text, out parsedValue) ? parsedValue : defaultValue;
         }
 
         private void WriteLog(string msg)

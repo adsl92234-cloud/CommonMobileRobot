@@ -1,0 +1,17 @@
+{
+  "broker": "127.0.0.1",
+  "port": 1883,
+  "topic_root": "mrmp",
+  "robot_id": "06bd4748-c983-11ef-80f9-43210b617fb8",
+  "missions": [
+    { "name": "burst1", "mission_id": "BURST1_{ts}", "timeout_sec": 300, "delay_after_sec": 1,
+      "mission_plan": [ { "type": "station", "station_id": "UUIDA", "action_list": [ { "action_id": "STATION_ACQUIRE", "parameters": { "carrier_id": "C-B1" } } ] },
+                        { "type": "station", "station_id": "UUIDB", "action_list": [ { "action_id": "STATION_DEPOSIT", "parameters": { "carrier_id": "C-B1" } } ] } ] },
+    { "name": "burst2", "mission_id": "BURST2_{ts}", "timeout_sec": 300, "delay_after_sec": 1,
+      "mission_plan": [ { "type": "station", "station_id": "UUIDB", "action_list": [ { "action_id": "STATION_ACQUIRE", "parameters": { "carrier_id": "C-B2" } } ] },
+                        { "type": "station", "station_id": "UUIDA", "action_list": [ { "action_id": "STATION_DEPOSIT", "parameters": { "carrier_id": "C-B2" } } ] } ] },
+    { "name": "burst3", "mission_id": "BURST3_{ts}", "timeout_sec": 300,
+      "mission_plan": [ { "type": "station", "station_id": "UUIDA", "action_list": [ { "action_id": "STATION_ACQUIRE", "parameters": { "carrier_id": "C-B3" } } ] },
+                        { "type": "station", "station_id": "UUIDB", "action_list": [ { "action_id": "STATION_DEPOSIT", "parameters": { "carrier_id": "C-B3" } } ] } ] }
+  ]
+}

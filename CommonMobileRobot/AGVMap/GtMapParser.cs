@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Drawing;
 using System.IO;
 using Newtonsoft.Json.Linq;
@@ -71,6 +73,10 @@ namespace AGVMap
                         TagNumber = virtualTag++,
                         StationType = stType.Contains("Rack") ? StationTypes.Rack : StationTypes.Normal,
                         StationTypeName = stType,
+                        InteractionPoint = string.IsNullOrWhiteSpace(st["interaction_point"]?.ToString()) ? null : st["interaction_point"].ToString(),
+                        Yaw = st["yaw"]?.Type == JTokenType.Null ? (double?)null : st["yaw"]?.Value<double?>(),
+                        InteractionPeers = (st["interaction_point_peers"] as JArray)?.Select(x => x.ToString()).Where(x => !string.IsNullOrWhiteSpace(x)).ToList() ?? new List<string>(),
+                        Gateway = st["gateway"]?.Type == JTokenType.Boolean ? st["gateway"].Value<bool>() : (st["gateway"]?.Type == JTokenType.String ? string.Equals(st["gateway"].ToString().Trim(), "true", StringComparison.OrdinalIgnoreCase) : (bool?)null),
                         Enable = true
                     });
                 }

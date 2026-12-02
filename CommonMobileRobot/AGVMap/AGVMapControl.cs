@@ -33,6 +33,8 @@ namespace AGVMap
 
         // ============ 事件 ============
         public event RoutePlanedEvent OnRoutePlaned;
+        /// <summary>路徑已交付派送給 MR (ShowDispatchedRoute) 時觸發</summary>
+        public event RoutePlanedEvent OnRouteDispatched;
         public event RoutePlanedEvent OnNavigationStarted;
         public event RouteProgressEvent OnRouteProgress;
         public event RouteCompletedEvent OnRouteCompleted;
@@ -70,11 +72,66 @@ namespace AGVMap
             my = MapMaxY - wy / MetersPerPixel;
         }
 
+        /// <summary>窄巷圖最短路徑 (含起終點)，lengthM 為公尺；不連通回傳 null</summary>
+        public List<MapPoint> FindLanePath(string fromId, string toId, out double lengthM)
+        {
+            double len = 0;
+            var path = _mapData?.FindLanePath(fromId, toId, out len);
+            lengthM = 0;
+            if (path != null) lengthM = len * MetersPerPixel;
+            return path;
+        }
+
+        /// <summary>點位是否屬於窄巷圖</summary>
+        public bool IsLaneNode(string id)
+        {
+            return _mapData != null && _mapData.IsLaneNode(id);
+        }
+
+        /// <summary>自由導航可直接抵達的窄巷節點 (gateway)</summary>
+        public List<MapPoint> GetLaneGateways()
+        {
+            return _mapData?.GetLaneGateways() ?? new List<MapPoint>();
+        }
+
+        /// <summary>檢查窄巷圖，回傳警告清單</summary>
+        public List<string> ValidateLaneGraph()
+        {
+            return _mapData?.ValidateLaneGraph() ?? new List<string>();
+        }
+
+        /// <summary>以世界座標 (m) 找出容許誤差內最近的窄巷節點；gateway 可使用較嚴格的到點誤差</summary>
+        public MapPoint FindLaneNodeByPosition(double worldX, double worldY, double toleranceM, double? gatewayToleranceM = null)
+        {
+            if (_mapData == null) return null;
+            WorldToMap(worldX, worldY, out double mx, out double my);
+            MapPoint best = null;
+            double bestDist = double.MaxValue;
+            var laneIds = _mapData.GetLaneNodeIds();
+            var gatewayIds = gatewayToleranceM.HasValue ? new HashSet<string>(_mapData.GetLaneGateways().Select(p => p.ID)) : null;
+            foreach (var p in _mapData.Points)
+            {
+                if (!p.Enable || !laneIds.Contains(p.ID)) continue;
+                double dx = p.X - mx, dy = p.Y - my;
+                double d = Math.Sqrt(dx * dx + dy * dy) * MetersPerPixel;
+                double limit = gatewayIds != null && gatewayIds.Contains(p.ID) ? Math.Min(toleranceM, gatewayToleranceM.Value) : toleranceM;
+                if (d <= limit && d < bestDist) { best = p; bestDist = d; }
+            }
+            return best;
+        }
+
         /// <summary>取得指定類型的站點 (例如 StationTypes.Rack 為橘色點)</summary>
         public List<MapPoint> GetStationsByType(int stationType)
         {
             if (_mapData == null) return new List<MapPoint>();
             return _mapData.Points.Where(p => p.Enable && !p.IsVirtualPoint && p.StationType == stationType).ToList();
+        }
+
+        /// <summary>所有可用、具名稱的地圖點位 (測試面板站點清單)</summary>
+        public List<MapPoint> GetNamedPoints()
+        {
+            if (_mapData == null) return new List<MapPoint>();
+            return _mapData.Points.Where(p => p.Enable && !p.IsVirtualPoint && !string.IsNullOrEmpty(p.Name)).ToList();
         }
 
         /// <summary>依站點名稱或 ID 取得地圖站點 (MRMP station 對應)</summary>
@@ -119,6 +176,28 @@ namespace AGVMap
         private bool _manualFreePlanning;
         private bool _panning;
         private Point _lastMouse;
+        private bool _compactView;
+        private bool FreeEditing => chkFreeMode.Checked && !_compactView;
+
+        /// <summary>精簡顯示：只留地圖 (隱藏工具列與左側面板)，僅能平移 / 縮放，不可編輯 Free 點位。</summary>
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public bool CompactView
+        {
+            get { return _compactView; }
+            set
+            {
+                if (_compactView == value) return;
+                _compactView = value;
+                panelToolbar.Visible = !value;
+                panelLeft.Visible = !value;
+                _freeDragging = false;
+                panelMap.Cursor = FreeEditing ? Cursors.Cross : Cursors.Default;
+                // 平移量以像素計，版面大小改變後需回到整張地圖
+                _renderer?.ResetView();
+                panelMap.Invalidate();
+            }
+        }
 
         public AGVMapControl()
         {
@@ -130,6 +209,7 @@ namespace AGVMap
             panelMap.MouseMove += PanelMap_MouseMove;
             panelMap.MouseUp += PanelMap_MouseUp;
             panelMap.MouseWheel += PanelMap_MouseWheel;
+            panelMap.MouseLeave += PanelMap_MouseLeave;
             panelMap.MouseEnter += (s, e) => panelMap.Focus();
             TryAutoLoad();
         }
@@ -188,6 +268,24 @@ namespace AGVMap
         {
             if (_renderer == null || !IsMapLoaded) return;
             _renderer.ZoomAt(e.Location, e.Delta > 0 ? 1.25f : 1 / 1.25f);
+            UpdateCursorInfo(e.Location);
+            panelMap.Invalidate();
+        }
+
+        /// <summary>依滑鼠位置更新左下角的世界座標 (m) 文字</summary>
+        private void UpdateCursorInfo(Point screen)
+        {
+            if (_renderer == null || !IsMapLoaded) return;
+            var m = _renderer.ScreenToMap(screen);
+            MapToWorld(m.X, m.Y, out double wx, out double wy);
+            _renderer.CursorInfo = $"X={wx:F2} m, Y={wy:F2} m";
+            panelMap.Invalidate();
+        }
+
+        private void PanelMap_MouseLeave(object sender, EventArgs e)
+        {
+            if (_renderer == null) return;
+            _renderer.CursorInfo = null;
             panelMap.Invalidate();
         }
 
@@ -211,9 +309,9 @@ namespace AGVMap
             AStarMaxNodes = (int)ReadSettingDouble("Setting/AGVMap/AStarMaxNodes", AStarMaxNodes, 0);
             bool MapSuccess = LoadMap(MapPath);
             if (MapSuccess)
-                Log.WriteSystemLog(ModuleName, "啟用 MR Path Finding Functn，預設地圖為 : " + MapPath);
+                Log.Write(ModuleName, "啟用路徑規劃，預設地圖：" + MapPath);
             else
-                Log.WriteSystemLog(ModuleName, "Map 載入 Fail，無法執行路徑規劃");
+                Log.WriteSystemLog(ModuleName, "地圖載入失敗，無法執行路徑規劃");
         }
 
         private static double ReadSettingDouble(string path, double defaultValue, double minValue)
@@ -255,7 +353,7 @@ namespace AGVMap
                     Footprint.MmPerPixel = MmPerPixel;
                     var gridPlanner = new GridAStarPlanner(_mapData, Footprint) { Log = Log, UnknownCostFactor = UnknownCostFactor, MaxExpandedNodes = AStarMaxNodes };
                     _pathPlanner = gridPlanner;
-                    Log.WriteSystemLog(ModuleName, gridPlanner.GetGridSummary());
+                    Log.Write(ModuleName, gridPlanner.GetGridSummary());
                 }
             else
                 _pathPlanner = new DijkstraPlanner(_mapData);
@@ -273,8 +371,10 @@ namespace AGVMap
         // ==========================================
         public void ShowDispatchedRoute(MapRouteData route)
         {
-            if (_renderer == null || route == null || !route.Success || route.PathCoordinates == null || route.PathCoordinates.Count < 2)
+            if (route == null || !route.Success || route.PathCoordinates == null || route.PathCoordinates.Count < 2)
                 return;
+            OnRouteDispatched?.Invoke(route);
+            if (_renderer == null) return;
 
             var coords = route.PathCoordinates;
             int last = coords.Count - 1;
@@ -293,13 +393,46 @@ namespace AGVMap
                 int a = i < last ? i : i - 1;
                 double theta = Math.Atan2(coords[a + 1].Y - coords[a].Y, coords[a + 1].X - coords[a].X);
                 if (hasEo && route.EdgeOrientations[a].HasValue) theta = route.EdgeOrientations[a].Value;
-                if (i == last && route.EndTheta.HasValue) theta = route.EndTheta.Value;
                 if (hasNodeTheta && route.NodeThetas[i].HasValue) theta = route.NodeThetas[i].Value;
+                if (i == last && route.EndTheta.HasValue) theta = route.EndTheta.Value;
 
-                nodes.Add(new DispatchNode { Id = id, Position = coords[i], Theta = theta });
+                MapToWorld(coords[i].X, coords[i].Y, out double wx, out double wy);
+                nodes.Add(new DispatchNode { Id = id, Label = $"{id} ({wx:F2}, {wy:F2})", Position = coords[i], Theta = theta });
             }
 
             _renderer.CurrentRouteCoordinates = coords;
+            _renderer.DispatchedNodes = nodes;
+            UpdateUI(() => panelMap.Invalidate());
+        }
+
+        /// <summary>translateKeepingYaw 送出的世界座標點 (m)，HeadingDeg 為實際送出的 head_yaw_deg</summary>
+        public class WorldPointInfo
+        {
+            public string Name;
+            public double X, Y;
+            public double? HeadingDeg;
+        }
+
+        /// <summary>在地圖上畫出已送出的 translate 路徑點 (世界座標 m)，節點標籤帶座標，箭頭為送出的 yaw</summary>
+        public void ShowTranslatePoints(IList<WorldPointInfo> points)
+        {
+            if (_renderer == null || points == null || points.Count == 0) return;
+            var nodes = new List<DispatchNode>();
+            for (int i = 0; i < points.Count; i++)
+            {
+                var p = points[i];
+                WorldToMap(p.X, p.Y, out double mx, out double my);
+                string heading = p.HeadingDeg.HasValue ? $", yaw={p.HeadingDeg.Value:F1}°" : "";
+                nodes.Add(new DispatchNode
+                {
+                    Id = p.Name,
+                    Label = $"{p.Name} ({p.X:F2}, {p.Y:F2}{heading})",
+                    Position = new PointF((float)mx, (float)my),
+                    // 世界 yaw (逆時針為正) 轉地圖角度 (Y 向下)，與 ToVdaPosition 相反轉換
+                    Theta = p.HeadingDeg.HasValue ? -p.HeadingDeg.Value * Math.PI / 180.0 : (double?)null
+                });
+            }
+            _renderer.CurrentRouteCoordinates = nodes.Select(n => n.Position).ToList();
             _renderer.DispatchedNodes = nodes;
             UpdateUI(() => panelMap.Invalidate());
         }
@@ -371,6 +504,9 @@ namespace AGVMap
 
                 if (route.Success)
                 {
+                    var endPoint = _mapData.PointDict[endId];
+                    if (endPoint.Yaw.HasValue) route.EndTheta = endPoint.Yaw;
+
                     _renderer.HighlightStart = startId;
                     _renderer.HighlightWaypoint = waypointId;
                     _renderer.HighlightEnd = endId;
@@ -382,7 +518,7 @@ namespace AGVMap
                         txtResult.Text = FormatRouteResult(route);
                         panelMap.Invalidate();
                     });
-                    Log.WriteSystemLog(ModuleName, $"路徑規劃成功: 起點 Tag {startTag} -> 終點 Tag {endTag}");
+                    Log.Write(ModuleName, $"路徑規劃成功: 起點 Tag {startTag} -> 終點 Tag {endTag}");
                     OnRoutePlaned?.Invoke(route);
                 }
                 else
@@ -443,7 +579,7 @@ namespace AGVMap
                         txtResult.Text = FormatRouteResult(route);
                         panelMap.Invalidate();
                     });
-                    Log.WriteSystemLog(ModuleName, $"Free 路徑規劃成功: 點數 {points.Count}");
+                    Log.Write(ModuleName, $"Free 路徑規劃成功: 點數 {points.Count}");
                     OnRoutePlaned?.Invoke(route);
                 }
                 else
@@ -479,7 +615,7 @@ namespace AGVMap
             _navigationRoute = null;
             _navigationIndex = 0;
             _isNavigating = false;
-            Log.WriteSystemLog(ModuleName, $"開始 Free 導航: 點數 {points.Count}");
+            Log.Write(ModuleName, $"開始 Free 導航: 點數 {points.Count}");
 
             OnNavigationStarted?.Invoke(response);
             return true;
@@ -493,7 +629,7 @@ namespace AGVMap
             _navigationRoute = response.FullPath;
             _navigationIndex = 0;
             _isNavigating = true;
-            Log.WriteSystemLog(ModuleName, $"開始導航: 起點 Tag {startTag} -> 終點 Tag {endTag}");
+            Log.Write(ModuleName, $"開始導航: 起點 Tag {startTag} -> 終點 Tag {endTag}");
 
             OnNavigationStarted?.Invoke(response);
             ReportNavigationProgress();
@@ -514,7 +650,7 @@ namespace AGVMap
             }
 
             _navigationIndex = expectedIndex;
-            Log.WriteSystemLog(ModuleName, $"到達 Tag {tagNumber}");
+            Log.Write(ModuleName, $"到達 Tag {tagNumber}");
             UpdateAGVPositionFallback(tagNumber);
             ReportNavigationProgress();
         }
@@ -654,7 +790,7 @@ namespace AGVMap
             if (_renderer == null || !IsMapLoaded) return;
 
             // 中鍵拖曳，或非 Free 模式時左鍵拖曳，平移地圖
-            if (e.Button == MouseButtons.Middle || (e.Button == MouseButtons.Left && !chkFreeMode.Checked))
+            if (e.Button == MouseButtons.Middle || (e.Button == MouseButtons.Left && !FreeEditing))
             {
                 _panning = true;
                 _lastMouse = e.Location;
@@ -662,7 +798,7 @@ namespace AGVMap
                 return;
             }
 
-            if (!chkFreeMode.Checked) return;
+            if (!FreeEditing) return;
 
             if (e.Button == MouseButtons.Right)
             {
@@ -681,6 +817,7 @@ namespace AGVMap
 
         private void PanelMap_MouseMove(object sender, MouseEventArgs e)
         {
+            UpdateCursorInfo(e.Location);
             if (_panning && _renderer != null)
             {
                 _renderer.PanBy(e.X - _lastMouse.X, e.Y - _lastMouse.Y);
@@ -706,7 +843,7 @@ namespace AGVMap
             if (_panning)
             {
                 _panning = false;
-                panelMap.Cursor = chkFreeMode.Checked ? Cursors.Cross : Cursors.Default;
+                panelMap.Cursor = FreeEditing ? Cursors.Cross : Cursors.Default;
             }
         }
 

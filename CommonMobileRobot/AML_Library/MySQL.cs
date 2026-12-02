@@ -226,8 +226,8 @@ namespace AML
                 using (MySqlCommand cmd = new MySqlCommand("SELECT " + Value_Name + " FROM " + table + " WHERE " + condition, conn))
                 {
                     if (parameters != null)
-                        foreach (var p in parameters)
-                            cmd.Parameters.AddWithValue(p.Key, p.Value);
+                        foreach (var parameter in parameters)
+                            cmd.Parameters.AddWithValue(parameter.Key, parameter.Value);
                     conn.Open();
                     DataTable ResultTable = new DataTable();
                     using (MySqlDataAdapter myAdapter = new MySqlDataAdapter(cmd))

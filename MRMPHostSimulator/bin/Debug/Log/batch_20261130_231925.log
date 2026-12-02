@@ -1,0 +1,79 @@
+﻿23:19:25.339 已連線 127.0.0.1:1883 robot=06bd4748-c983-11ef-80f9-43210b617fb8
+23:19:25.345 [1] 派送 acquire_deposit (ACQ_DEP_20261130231925_1)
+23:19:25.406     回應 return_code=0 command_type=MissionByPlan：Mission accepted and queued for execution.
+23:19:25.408     #1 Mission Status STARTED（target=UUIDA）  [不符 1]
+23:19:25.418     #2 Mission Status EXECUTING（target=UUIDA）  [提示 1]
+23:19:25.420     #3 Mission Status EXECUTING（target=UUIDA）  [不符 1 / 提示 1]
+23:19:25.701     #4 Mission Status PENDING（target=UUIDA）  [不符 1]
+23:19:26.454     #5 Event ROBOT_ARRIVED @ UUIDA
+23:19:27.496     #6 Event CARRIER_ACQUIRED (CARRIER-0001) @ UUIDA  [提示 1]
+23:19:27.507     #7 Event CARRIER_INSTALLED (CARRIER-0001) @ robot_buffer  [不符 1 / 提示 1]
+23:19:27.516     #8 Event ROBOT_DEPARTED @ UUIDA  [不符 2 / 提示 1]
+23:19:27.518     #9 Mission Status EXECUTING（target=UUIDB）  [不符 1 / 提示 1]
+23:19:28.545     #10 Event ROBOT_ARRIVED @ UUIDB
+23:19:28.567     #11 Event CARRIER_UNINSTALLED (CARRIER-0001) @ robot_buffer  [不符 1 / 提示 1]
+23:19:29.610     #12 Event CARRIER_DEPOSITED (CARRIER-0001) @ UUIDB  [提示 1]
+23:19:29.620     #13 Event ROBOT_DEPARTED @ UUIDB  [不符 1 / 提示 1]
+23:19:29.620     #14 Mission Status COMPLETED（target=UUIDB）  [提示 1]
+23:19:29.628     => PASS（規格檢查：不符 9、提示 10）
+23:19:29.628 [2] 派送 station_swap (SWAP_20261130231925_2)
+23:19:29.634     md 紀錄：C:\AML\code\CommonMobileRobot\MRMPHostSimulator\bin\Debug\Log\20261130_231925_req-0001_ACQ_DEP_20261130231925_1.md
+23:19:29.640     回應 return_code=0 command_type=MissionByPlan：Mission accepted and queued for execution.
+23:19:29.644     #1 Mission Status STARTED（target=UUIDA）  [不符 1]
+23:19:29.654     #2 Mission Status EXECUTING（target=UUIDA）  [提示 1]
+23:19:29.656     #3 Mission Status EXECUTING（target=UUIDA）  [不符 1 / 提示 1]
+23:19:29.946     #4 Mission Status PENDING（target=UUIDA）  [不符 1]
+23:19:30.699     #5 Event ROBOT_ARRIVED @ UUIDA
+23:19:31.737     #6 Event CARRIER_ACQUIRED (CARRIER-0001) @ UUIDA  [提示 1]
+23:19:31.747     #7 Event CARRIER_INSTALLED (CARRIER-0001) @ robot_buffer  [不符 1 / 提示 1]
+23:19:31.757     #8 Event ROBOT_DEPARTED @ UUIDA  [不符 2 / 提示 1]
+23:19:31.764     #9 Mission Status EXECUTING（target=UUIDB）  [不符 1 / 提示 1]
+23:19:31.996     #10 Location x=0 y=0 theta=0 map=  [提示 1]
+23:19:32.774     #11 Event ROBOT_ARRIVED @ UUIDB
+23:19:33.808     #12 Event CARRIER_ACQUIRED (CARRIER-0002) @ UUIDB  [提示 1]
+23:19:33.828     #13 Event CARRIER_INSTALLED (CARRIER-0002) @ robot_buffer  [不符 1 / 提示 1]
+23:19:33.839     #14 Event CARRIER_UNINSTALLED (CARRIER-0001) @ robot_buffer  [不符 1 / 提示 1]
+23:19:34.874     #15 Event CARRIER_DEPOSITED (CARRIER-0001) @ UUIDB  [不符 1 / 提示 1]
+23:19:34.883     #16 Event ROBOT_DEPARTED @ UUIDB  [不符 2 / 提示 1]
+23:19:34.883     #17 Mission Status EXECUTING（target=UUIDA）  [不符 1 / 提示 1]
+23:19:35.909     #18 Event ROBOT_ARRIVED @ UUIDA
+23:19:35.919     #19 Event CARRIER_UNINSTALLED (CARRIER-0002) @ robot_buffer  [不符 1 / 提示 1]
+23:19:36.957     #20 Event CARRIER_DEPOSITED (CARRIER-0002) @ UUIDA  [提示 1]
+23:19:36.973     #21 Event ROBOT_DEPARTED @ UUIDA  [不符 1 / 提示 1]
+23:19:36.981     #22 Mission Status COMPLETED（target=UUIDA）  [提示 1]
+23:19:36.983     => PASS（規格檢查：不符 15、提示 17）
+23:19:36.983 [3] 派送 transfer_swap_rejected (BAD_SWAP_20261130231925_3)
+23:19:36.983     md 紀錄：C:\AML\code\CommonMobileRobot\MRMPHostSimulator\bin\Debug\Log\20261130_231929_req-0002_SWAP_20261130231925_2.md
+23:19:36.983     回應 return_code=400 command_type=MissionByPlan：TRANSFER_SWAP requires 1~2 transfer_info.
+23:19:36.987     => PASS（規格檢查：不符 0、提示 0）
+23:19:36.988 [4] 派送 capacity_exceeded (BAD_CAP_20261130231925_4)
+23:19:36.988     md 紀錄：C:\AML\code\CommonMobileRobot\MRMPHostSimulator\bin\Debug\Log\20261130_231936_req-0003_BAD_SWAP_20261130231925_3.md
+23:19:36.988     回應 return_code=422 command_type=MissionByPlan：Carrier still on robot at end: CARRIER-0011,CARRIER-0012,CARRIER-0013
+23:19:36.988     => PASS（規格檢查：不符 0、提示 0）
+23:19:36.991 [5] 派送 deposit_without_acquire (BAD_DEP_20261130231925_5)
+23:19:36.991     md 紀錄：C:\AML\code\CommonMobileRobot\MRMPHostSimulator\bin\Debug\Log\20261130_231936_req-0004_BAD_CAP_20261130231925_4.md
+23:19:36.991     回應 return_code=422 command_type=MissionByPlan：Carrier not on robot at deposit: CARRIER-0021
+23:19:36.991     => PASS（規格檢查：不符 0、提示 0）
+23:19:36.997 [6] 派送 unsupported_action (BAD_ACT_20261130231925_6)
+23:19:36.997     md 紀錄：C:\AML\code\CommonMobileRobot\MRMPHostSimulator\bin\Debug\Log\20261130_231936_req-0005_BAD_DEP_20261130231925_5.md
+23:19:36.997     回應 return_code=400 command_type=MissionByPlan：Unsupported action_id: STATION_UNKNOWN
+23:19:36.997     => PASS（規格檢查：不符 0、提示 0）
+23:19:36.997     md 紀錄：C:\AML\code\CommonMobileRobot\MRMPHostSimulator\bin\Debug\Log\20261130_231936_req-0006_BAD_ACT_20261130231925_6.md
+23:19:36.997 [7] 先派送一次 (重複 mission_id 測試) DUP_20261130231925_7
+23:19:37.038     回應 return_code=0 command_type=MissionByPlan：Mission accepted and queued for execution.
+23:19:37.038 [7] 派送 duplicate_mission (DUP_20261130231925_7)
+23:19:37.038     回應 return_code=409 command_type=MissionByPlan：Duplicate mission_id.
+23:19:37.038     => PASS（規格檢查：不符 0、提示 0）
+23:19:37.048 [8] 派送 unknown_station (BAD_ST_20261130231925_8)
+23:19:37.048     md 紀錄：C:\AML\code\CommonMobileRobot\MRMPHostSimulator\bin\Debug\Log\20261130_231937_req-0008_DUP_20261130231925_7.md
+23:19:37.048     回應 return_code=404 command_type=MissionByPlan：Unknown station_id: NO_SUCH_STATION
+23:19:37.048     md 紀錄：C:\AML\code\CommonMobileRobot\MRMPHostSimulator\bin\Debug\Log\20261130_231937_req-0009_BAD_ST_20261130231925_8.md
+23:19:37.058     => PASS（規格檢查：不符 0、提示 0）
+23:19:37.058 [9] 派送 empty_plan (BAD_PLAN_20261130231925_9)
+23:19:37.060     回應 return_code=400 command_type=MissionByPlan：mission_plan is empty.
+23:19:37.060     => PASS（規格檢查：不符 0、提示 0）
+23:19:37.060 ===== 結果：PASS 9 / FAIL 0 / 共 9 =====
+23:19:37.060     md 紀錄：C:\AML\code\CommonMobileRobot\MRMPHostSimulator\bin\Debug\Log\20261130_231937_req-0010_BAD_PLAN_20261130231925_9.md
+23:19:37.343     #1 Mission Status PENDING（target=UUIDA）
+23:19:37.383 批次紀錄：C:\AML\code\CommonMobileRobot\MRMPHostSimulator\bin\Debug\Log\batch_20261130_231925.log
+23:19:37.383 已斷線 127.0.0.1:1883

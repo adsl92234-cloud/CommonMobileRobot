@@ -266,14 +266,14 @@ namespace AML
         private static void BuildObject(StringBuilder sb, Dictionary<string, object> dict, int indent)
         {
             string pad = new string(' ', indent * 4);
-            int i = 0;
+            int index = 0;
             foreach (var kv in dict)
             {
-                string comma = (i < dict.Count - 1) ? "," : "";
+                string comma = (index < dict.Count - 1) ? "," : "";
                 sb.Append($"{pad}\"{EscapeJson(kv.Key)}\": ");
                 AppendJsonValue(sb, kv.Value, indent);
                 sb.Append($"{comma}\n");
-                i++;
+                index++;
             }
         }
 
@@ -299,18 +299,18 @@ namespace AML
         {
             if (value == null)
                 sb.Append("null");
-            else if (value is string s)
-                sb.Append($"\"{EscapeJson(s)}\"");
-            else if (value is bool b)
-                sb.Append(b ? "true" : "false");
-            else if (value is Dictionary<string, object> d)
+            else if (value is string text)
+                sb.Append($"\"{EscapeJson(text)}\"");
+            else if (value is bool boolValue)
+                sb.Append(boolValue ? "true" : "false");
+            else if (value is Dictionary<string, object> dictionary)
             {
-                if (d.Count == 0)
+                if (dictionary.Count == 0)
                     sb.Append("{}");
                 else
                 {
                     sb.Append("{\n");
-                    BuildObject(sb, d, indent + 1);
+                    BuildObject(sb, dictionary, indent + 1);
                     sb.Append(new string(' ', indent * 4) + "}");
                 }
             }
@@ -325,12 +325,12 @@ namespace AML
                     sb.Append(new string(' ', indent * 4) + "]");
                 }
             }
-            else if (value is float f)
-                sb.Append(f.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
-            else if (value is double dd)
-                sb.Append(dd.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
-            else if (value is decimal dec)
-                sb.Append(dec.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            else if (value is float floatValue)
+                sb.Append(floatValue.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
+            else if (value is double doubleValue)
+                sb.Append(doubleValue.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
+            else if (value is decimal decimalValue)
+                sb.Append(decimalValue.ToString(System.Globalization.CultureInfo.InvariantCulture));
             else
                 sb.Append(value.ToString());
         }
@@ -341,11 +341,11 @@ namespace AML
         private static void AppendJsonValueInline(StringBuilder sb, object value, int indent, out bool isContainer)
         {
             isContainer = false;
-            if (value is Dictionary<string, object> d && d.Count > 0)
+            if (value is Dictionary<string, object> dictionary && dictionary.Count > 0)
             {
                 isContainer = true;
                 sb.Append("{\n");
-                BuildObject(sb, d, indent + 1);
+                BuildObject(sb, dictionary, indent + 1);
                 sb.Append(new string(' ', indent * 4) + "}");
             }
             else if (value is List<object> list && list.Count > 0)
@@ -361,10 +361,10 @@ namespace AML
             }
         }
 
-        private static string EscapeJson(string s)
+        EscapeJson(string text)
         {
-            if (s == null) return "";
-            return s.Replace("\\", "\\\\").Replace("\"", "\\\"")
+            if (text == null) return "";
+            return text.Replace(
                     .Replace("\n", "\\n").Replace("\r", "\\r").Replace("\t", "\\t");
         }
 

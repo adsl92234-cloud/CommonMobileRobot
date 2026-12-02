@@ -1,0 +1,211 @@
+{
+  "headerId": 22,
+  "timestamp": "2026-11-27T06:00:33Z",
+  "version": "2.0.0",
+  "manufacturer": "GreenTrans",
+  "serialNumber": "carter01",
+  "orderId": "carter01-d2-wp4-wp6-wp5-wp1-d1-20261127060033",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "6",
+      "sequenceId": 0,
+      "released": true,
+      "nodePosition": {
+        "x": 9.49819604616241,
+        "y": 3.671251452784791,
+        "theta": -1.572016876930096,
+        "mapId": "Building_B"
+      },
+      "actions": [
+        {
+          "actionType": "translateKeepingYaw",
+          "actionId": "carter01-20261127060033-to-wp4",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "9.50"
+            },
+            {
+              "key": "target_y",
+              "value": "1.26"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-90"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionType": "translateKeepingYaw",
+          "actionId": "carter01-20261127060033-to-wp6",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "1.1618667498685071"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-90"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            }
+          ]
+        },
+        {
+          "actionType": "translateKeepingYaw",
+          "actionId": "carter01-20261127060033-to-wp5",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "7.951"
+            },
+            {
+              "key": "target_y",
+              "value": "4.096321270816701"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-90"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "actionType": "translateKeepingYaw",
+          "actionId": "carter01-20261127060033-right-45cm",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "distance",
+              "value": "0.45"
+            },
+            {
+              "key": "direction_frame",
+              "value": "local"
+            },
+            {
+              "key": "move_direction_offset_deg",
+              "value": "-90"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "relative"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nodeId": "1",
+      "sequenceId": 2,
+      "released": true,
+      "nodePosition": {
+        "x": 6.92,
+        "y": 4.100051326160654,
+        "theta": -3.14,
+        "mapId": "Building_B",
+        "allowedDeviationXY": 0.1
+      },
+      "actions": [
+        {
+          "actionType": "translateKeepingYaw",
+          "actionId": "carter01-20261127060033-to-d1",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "target_x",
+              "value": "3.19"
+            },
+            {
+              "key": "target_y",
+              "value": "4.10"
+            },
+            {
+              "key": "position_frame",
+              "value": "global"
+            },
+            {
+              "key": "head_yaw_mode",
+              "value": "absolute"
+            },
+            {
+              "key": "head_yaw_deg",
+              "value": "-180"
+            },
+            {
+              "key": "map_id",
+              "value": "Building_B"
+            },
+            {
+              "key": "ignore_collision_detection",
+              "value": "true"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "wp5-right-to-wp1",
+      "sequenceId": 1,
+      "released": true,
+      "startNodeId": "6",
+      "endNodeId": "1",
+      "actions": []
+    }
+  ]
+}

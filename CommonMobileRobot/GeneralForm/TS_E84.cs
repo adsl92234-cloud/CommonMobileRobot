@@ -21,6 +21,9 @@ namespace AML
             Cmd_CarrierDone,
             ______________System_Action___________,
             Cmd_Reset,
+            ______________RS232_Action___________,
+            Cmd_SetChannel,
+            Cmd_SetChannelAll,
         }
         #endregion
 
@@ -59,6 +62,12 @@ namespace AML
         private void E84Command_SelectedIndexChanged(object sender, EventArgs e)
         {
             panGeneral.Enabled = false;
+            List<string> items = new List<string>();
+            int max = E84Command.Text == E84CommandList.Cmd_SetChannel.ToString()
+                ? (MR.E84Cantops != null ? MR.E84Cantops.E84Count : 1) : StationMax;
+            for (int i = StationMin; i <= max; i++)
+                items.Add(i.ToString());
+            CB_Station.DataSource = items;
             CB_Station.SelectedIndex = -1;
             CB_LoadStation.SelectedIndex = -1;
             labelLoad.Visible = false;
@@ -73,6 +82,12 @@ namespace AML
                 case E84CommandList.Cmd_TransferFinish:
                 case E84CommandList.Cmd_CarrierDone:
                 case E84CommandList.Cmd_Reset:
+                case E84CommandList.Cmd_SetChannelAll:
+                    SendE84Command.Enabled = true;
+                    break;
+                case E84CommandList.Cmd_SetChannel:
+                    panGeneral.Enabled = true;
+                    labelUnload.Text = "E84 No";
                     SendE84Command.Enabled = true;
                     break;
                 case E84CommandList.Cmd_Unload:
@@ -160,6 +175,12 @@ namespace AML
                             break;
                         case E84CommandList.Cmd_CarrierDone:
                             ok = MR.E84CarrierDone();
+                            break;
+                        case E84CommandList.Cmd_SetChannel:
+                            ok = await MR.E84SetChannelAsync(station - 1);
+                            break;
+                        case E84CommandList.Cmd_SetChannelAll:
+                            ok = await MR.E84SetChannelAllAsync();
                             break;
                         case E84CommandList.Cmd_Reset:
                             MR.E84Reset();

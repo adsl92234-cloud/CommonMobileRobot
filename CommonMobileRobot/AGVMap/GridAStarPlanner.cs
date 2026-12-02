@@ -958,11 +958,11 @@ namespace AGVMap
                 }
 
                 if (bestJ >= 0 && rejects.Count > 0)
-                    Log?.WriteSystemLog($"[路徑朝向] 段 ({cells[i].P.X},{cells[i].P.Y})->({cells[bestJ].P.X},{cells[bestJ].P.Y}) 採用 {bestH:F0}°，被拒絕: {string.Join(", ", rejects)}");
+                    Log?.Write($"[路徑朝向] 段 ({cells[i].P.X},{cells[i].P.Y})->({cells[bestJ].P.X},{cells[bestJ].P.Y}) 採用 {bestH:F0}°，被拒絕: {string.Join(", ", rejects)}");
 
                 if (bestJ < 0)
                 {
-                    Log?.WriteSystemLog($"[路徑朝向] 由 ({cells[i].P.X},{cells[i].P.Y}) 找不到安全直線段，退回 A* 朝向 {DirAngles[cells[i].H]}°");
+                    Log?.Write($"[路徑朝向] 由 ({cells[i].P.X},{cells[i].P.Y}) 找不到安全直線段，退回 A* 朝向 {DirAngles[cells[i].H]}°");
                     int hIdx = cells[i].H;
                     bestH = DirAngles[hIdx];
                     bestJ = i + 1;
