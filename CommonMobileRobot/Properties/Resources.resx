@@ -129,6 +129,12 @@
   <data name="UR_Green_Light" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\UR_Robot\Green_Light.png;System.Drawing.Bitmap, System.Drawing</value>
   </data>
+  <data name="UR_Home" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\UR_Robot\Home.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
+  <data name="UR_NotHome" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\UR_Robot\NotHome.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
   <data name="MR_Buffer" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\MR_Buffer\Buffer.png;System.Drawing.Bitmap, System.Drawing</value>
   </data>

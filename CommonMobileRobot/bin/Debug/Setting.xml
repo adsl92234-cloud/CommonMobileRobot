@@ -15,7 +15,7 @@
 
   </AlarmPage>
   <AGVMap>
-    <MapPath value="GT MAP Cycle 1125.txt" />    <!-- 預設地圖檔 -->
+    <MapPath value="GT MAP Cycle 1202.txt" />    <!-- 預設地圖檔 -->
     <MmPerPixel value="20" />             <!-- 地圖解析度 (mm/pixel) -->
     <SafeMargin value="50" />             <!-- 車體外擴安全距離 (mm) -->
     <MrLength value="940" />              <!-- 車體長度，前進方向 (mm) -->
@@ -81,8 +81,9 @@
     <UrTimeoutSec>120</UrTimeoutSec>
     <RetryCount>1</RetryCount>
     <!-- 對接後確認 charging 狀態，以當時電量決定充電時間 -->
-    <NormalChargeSec value="10" />          <!-- 電量 >= 30% 的充電時間（秒） -->
-    <LowChargeSec value="300" />           <!-- 電量 < 30% 的充電時間（秒） -->
+    <LowChargeThresholdPercent value="50" /> <!-- 低電量充電時間分界 (%)，可設為 30 或 50 -->
+    <NormalChargeSec value="10" />          <!-- 電量 >= LowChargeThresholdPercent 的充電時間（秒） -->
+    <LowChargeSec value="600" />           <!-- 電量 < LowChargeThresholdPercent 的充電時間（秒） -->
   </Cycle>
   <UR_Robot>
     <ListenIP value="0.0.0.0" />           <!-- Socket Server 監聽 IP -->

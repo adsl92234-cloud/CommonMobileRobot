@@ -392,7 +392,7 @@ namespace AML
             if (ms == null)
             {
                 LogOnce("找不到充電站 " + Mobile_Robot.ChargeStation);
-                SendAlarm(AlarmTable.MRChargeFail);
+                SendAlarm(AlarmTable.MRChargeBeforeFail);
                 SleepBreakable(10000);
                 return;
             }
@@ -400,7 +400,7 @@ namespace AML
             {
                 Mobile_Robot.Log.Write("Charge", "前往充電站失敗：" + reason);
                 Log.WriteSystemLog("Charge", "前往充電站失敗：" + DescribeFailure(reason));
-                SendAlarm(AlarmTable.MRChargeFail);
+                SendAlarm(AlarmTable.MRChargeBeforeFail);
                 SleepBreakable(10000);
                 return;
             }
@@ -411,7 +411,7 @@ namespace AML
                 if ((DateTime.Now - start).TotalSeconds > waitSec)
                 {
                     Log.WriteSystemLog("Charge", "充電逾時");
-                    SendAlarm(AlarmTable.MRChargeFail);
+                    SendAlarm(AlarmTable.MRChargingFail);
                     return;
                 }
                 SleepBreakable(2000);
@@ -754,6 +754,7 @@ namespace AML
 			var target = new RoutePoint { X = navTarget.X, Y = navTarget.Y, StationId = navTarget.ID.ToString(), Theta = navTarget.Yaw };
 			var route = MR_PathFinder.PlanFreeRoute(new List<RoutePoint> { start, target }, diagnoseOnFail: false);
 			if (route == null || !route.Success) { reason = "PlanFail:" + (pt.Name ?? pt.ID); return false; }
+			route.EndThetaIsVda = navTarget.Yaw.HasValue;
 			route.FinalMove = dock || afterLane != null
 				? VdaFinalMoveType.None
 				: VdaFinalMoveType.TranslateKeepingYaw;
@@ -845,15 +846,16 @@ namespace AML
         /// <summary>流程細節寫入 E84 log，異常另行通知操作人員。</summary>
         private void E84Log(string message, bool isError = false)
         {
-            if (isError) Log.WriteSystemLog("E84", message);
-            Mobile_Robot.E84Cantops?.WriteFlowLog(message);
+            string logMessage = isError ? "ERROR: " + message : message;
+            Log.WriteSystemLog("E84", logMessage);
+            Mobile_Robot.E84Cantops?.WriteFlowLog(logMessage);
         }
 
         /// <summary>E84 交握到 READY 後 TransferStart (CONT → BUSY)。cont=true 表示本輪後還有連續取放</summary>
         private bool E84Begin(int units, bool acquire, int stationSlot, bool cont, out string reason)
         {
             reason = null;
-            E84Log($"交握開始：{(acquire ? "Unload(取)" : "Load(放)")} slot {stationSlot}，CONT={(cont ? "ON" : "OFF")}");
+            E84Log($"交握開始：{(acquire ? "Unload(取)" : "Load(放)")} slot {stationSlot}，CONT={(cont ? "ON" : "OFF")}, 等待 E84 GO/HO_AV 後輸出 CS_0");
             bool ready = RunWithTimeout(() => RunAllE84(units, u => Mobile_Robot.E84StationStartAsync(u, acquire, stationSlot, cont)),
                 MrmpInt("E84TimeoutSec", 120) * 1000, "E84 交握");
             if (!ready) { reason = "E84Fail"; E84Log("交握失敗 (未到 READY)", true); return false; }
@@ -909,7 +911,7 @@ namespace AML
         {
             var position = Mobile_Robot.LastState?.agvPosition;
             if (position == null || !route.EndTheta.HasValue) return double.NaN;
-            double target = -route.EndTheta.Value;
+            double target = route.EndThetaIsVda ? route.EndTheta.Value : -route.EndTheta.Value;
             double yawDiff = position.theta - target;
             while (yawDiff > Math.PI) yawDiff -= 2 * Math.PI;
             while (yawDiff < -Math.PI) yawDiff += 2 * Math.PI;
@@ -968,7 +970,7 @@ namespace AML
 
         /// <summary>
         /// Cycle 依序經過的站點 (mr_station.station_id)，依資料表 type 決定動作：
-        /// WORK_STATION = 先放後取 slot 1~CycleSlotCount (E84 + UR，ur_stage 取自資料表)；CHARGE_STATION = Dock 充電。
+        /// TOOL 以 TOOL 槽 1~3 與 MR Buffer 交換 Feeder；STATION 先放後取，維持站內全空；CHARGE_STATION = Dock 充電。
         /// 可自由增減，允許沒有充電站或多個充電站。
         /// </summary>
         private static readonly string[] CycleStationIds = { "LWDA77", "LOHBM1", "dock_3" };
@@ -1000,42 +1002,112 @@ namespace AML
                 }
                 else
                 {
-                    if (!TryGetUrStage(st, out _)) throw new Exception($"站點 {id} ur_stage 無效：{st.UrStage}");
+                    if (!TryGetUrStage(st, out UR_Robot.RobotStageType stage)
+                        || (stage != UR_Robot.RobotStageType.TOOL && stage != UR_Robot.RobotStageType.STATION))
+                        throw new Exception($"站點 {id} Cycle ur_stage 僅支援 TOOL 或 STATION：{st.UrStage}");
                     if (Mobile_Robot.UR == null) throw new Exception("UR 未初始化");
                     if (e84Enable && st.UseE84 && Mobile_Robot.E84StationUnitCount == 0) throw new Exception($"站點 {id} 需要 E84，但 E84 未初始化");
                 }
                 list.Add(new CycleStation { Station = st, Point = pt });
             }
             Log.WriteSystemLog("Cycle", "Cycle 站點：" + string.Join(" → ", list.Select(c => $"{c.Station.StationId}({(c.Station.IsChargeStation ? "充電" : c.Station.UrStage + (e84Enable && c.Station.UseE84 ? "+E84" : ""))})")));
+            foreach (var cycleStation in list.Where(c => c.Station.IsWorkStation))
+            {
+                bool stationE84 = cycleStation.Station.UseE84;
+                string e84Status = !e84Enable ? "略過：Setting/MRMP/E84Enable=0"
+                    : !stationE84 ? "略過：mr_station.e84_enable=0"
+                    : "啟用，將執行 E84 交握";
+                Log.WriteSystemLog("Cycle", $"站點 {cycleStation.Station.StationId} E84 設定：全域={(e84Enable ? "ON" : "OFF")}, 站點={(cycleStation.Station.E84Enable ? "ON" : "OFF")}；{e84Status}");
+                E84Log($"Cycle 站點 {cycleStation.Station.StationId} E84 設定：全域={(e84Enable ? "ON" : "OFF")}, 站點={(cycleStation.Station.E84Enable ? "ON" : "OFF")}；{e84Status}");
+            }
             return list;
         }
 
-        /// <summary>工作站先放後取 slot 1~CycleSlotCount；每個 slot 一輪 E84 交握 (STN = slot)，CONT 保持到該站最後一輪 BUSY 前才解除</summary>
+        private void ValidateCycleBuffer()
+        {
+            if (Mobile_Robot?.Buffer == null) throw new Exception("MR Buffer 未初始化");
+            int loaded = 0, empty = 0;
+            for (int slot = 1; slot <= MR_Buffer.SlotCount; slot++)
+            {
+                if (Mobile_Robot.Buffer.IsTransferring(slot)) throw new Exception($"MR Buffer {slot} 正在搬運中，無法開始 Cycle");
+                MR_Buffer.BufferState state = Mobile_Robot.Buffer.GetState(slot);
+                if (state == MR_Buffer.BufferState.Loaded) loaded++;
+                else if (state == MR_Buffer.BufferState.Empty) empty++;
+                else throw new Exception($"MR Buffer {slot} 帳籍未知，請確認後再執行 Cycle");
+            }
+            if (loaded != CycleSlotCount || empty != MR_Buffer.SlotCount - CycleSlotCount)
+                throw new Exception($"Cycle 要求 MR Buffer 為 {CycleSlotCount} 格有料、{MR_Buffer.SlotCount - CycleSlotCount} 格空；目前有料 {loaded} 格、空 {empty} 格");
+        }
+
+        private int FindCycleBufferSlot(MR_Buffer.BufferState requiredState, int excludedSlot = 0)
+        {
+            for (int slot = 1; slot <= MR_Buffer.SlotCount; slot++)
+                if (slot != excludedSlot && Mobile_Robot.Buffer.GetState(slot) == requiredState)
+                    return slot;
+            throw new Exception($"MR Buffer 找不到狀態為 {requiredState} 的可用儲位");
+        }
+
+        private void CycleTransferOne(MrStation st, int stationSlot, int mrSlot, bool pick, bool e84, int units, bool cont)
+        {
+            if (BreakFlag) throw new OperationCanceledException();
+            string reason;
+            Log.WriteSystemLog("Cycle", $"站點 {st.StationId} {(pick ? "取料" : "放料")}，站點槽 {stationSlot}，MR 槽 {mrSlot}，E84={(e84 ? "ON" : "OFF")}");
+            Mobile_Robot.Log.Write("Cycle", $"{st.StationId} {(pick ? "Pick" : "Place")} station {stationSlot} ↔ MR {mrSlot}" + (e84 ? (cont ? " (E84 CONT)" : " (E84 最後一輪)") : " (E84 略過)"));
+            E84Log($"Cycle TransferOne {st.StationId} {(pick ? "取料" : "放料")} station slot {stationSlot}, MR slot {mrSlot}, E84={(e84 ? "ON" : "OFF")}");
+            if (e84 && !E84Begin(units, pick, stationSlot, cont, out reason)) throw new Exception("E84 交握失敗：" + reason);
+            if (!UrTransferAndWait(st, stationSlot, mrSlot, pick, out reason)) throw new Exception("Transfer 失敗：" + reason);
+            if (e84 && !E84End(units, out reason)) throw new Exception("E84 交握結束失敗：" + reason);
+            MR_Buffer.BufferState expected = pick ? MR_Buffer.BufferState.Loaded : MR_Buffer.BufferState.Empty;
+            if (Mobile_Robot.Buffer.GetState(mrSlot) != expected)
+                throw new Exception($"Transfer 完成後 MR{mrSlot} 帳籍不符，預期 {expected}，目前 {Mobile_Robot.Buffer.GetState(mrSlot)}");
+        }
+
+        /// <summary>TOOL 與 MR 交換三把 Feeder；STATION 先放後取並保持站內全空，MR 槽依帳籍動態選取。</summary>
         private void CycleTransferStation(MrStation st, bool e84Enable)
         {
             bool e84 = e84Enable && st.UseE84;
             int units = e84 ? Mobile_Robot.E84StationUnitCount : 0;
             string reason;
+            if (!e84)
+            {
+                string skipReason = !e84Enable ? "Setting/MRMP/E84Enable=0" : "mr_station.e84_enable=0";
+                E84Log($"站點 {st.StationId} Cycle 取放不執行 E84：{skipReason}");
+            }
             if (e84 && !E84PrepareStation(st, out reason)) throw new Exception("E84 切換 ID/CH 失敗：" + reason);
+            ValidateCycleBuffer();
             int total = CycleSlotCount * 2, round = 0;
             try
             {
-                for (int direction = 0; direction < 2; direction++)
+                if (string.Equals(st.UrStage, UR_Robot.RobotStageType.TOOL.ToString(), StringComparison.OrdinalIgnoreCase))
                 {
-                    bool pick = direction == 1; // 先放後取
                     for (int slot = 1; slot <= CycleSlotCount; slot++)
                     {
+                        int emptyMrSlot = FindCycleBufferSlot(MR_Buffer.BufferState.Empty);
                         round++;
-                        if (BreakFlag) throw new OperationCanceledException();
-                        //if (!(Mobile_Robot.UR?.IsReady ?? false)) throw new Exception("UR 未就緒");
-                        bool cont = round < total;
-                        Log.WriteSystemLog("Cycle", $"站點 {st.StationId} {(pick ? "取料" : "放料")}，儲位 {slot}");
-                        Mobile_Robot.Log.Write("Cycle", $"{st.StationId} {(pick ? "Pick" : "Place")} slot {slot}" + (e84 ? (cont ? " (E84 CONT)" : " (E84 最後一輪)") : ""));
-                        if (e84 && !E84Begin(units, pick, slot, cont, out reason)) throw new Exception("E84 交握失敗：" + reason);
-                        if (!UrTransferAndWait(st, slot, slot, pick, out reason)) throw new Exception("Transfer 失敗：" + reason);
-                        if (e84 && !E84End(units, out reason)) throw new Exception("E84 交握結束失敗：" + reason);
+                        CycleTransferOne(st, slot, emptyMrSlot, true, e84, units, round < total);
+
+                        int loadedMrSlot = FindCycleBufferSlot(MR_Buffer.BufferState.Loaded, emptyMrSlot);
+                        round++;
+                        CycleTransferOne(st, slot, loadedMrSlot, false, e84, units, round < total);
                     }
                 }
+                else
+                {
+                    for (int slot = 1; slot <= CycleSlotCount; slot++)
+                    {
+                        int loadedMrSlot = FindCycleBufferSlot(MR_Buffer.BufferState.Loaded);
+                        round++;
+                        CycleTransferOne(st, slot, loadedMrSlot, false, e84, units, round < total);
+                    }
+                    for (int slot = 1; slot <= CycleSlotCount; slot++)
+                    {
+                        int emptyMrSlot = FindCycleBufferSlot(MR_Buffer.BufferState.Empty);
+                        round++;
+                        CycleTransferOne(st, slot, emptyMrSlot, true, e84, units, round < total);
+                    }
+                }
+                ValidateCycleBuffer();
+                CycleMovePoseAndWait();
             }
             finally
             {
@@ -1055,10 +1127,13 @@ namespace AML
             {
                 int normalChargeSec = ReadCycleChargeSeconds("NormalChargeSec", 10);
                 int lowChargeSec = ReadCycleChargeSeconds("LowChargeSec", 300);
+                double lowChargeThresholdPercent = ReadCycleChargeThresholdPercent();
                 if (!MR_PathFinder.IsMapLoaded) throw new Exception("地圖尚未載入");
                 bool e84Enable = MrmpInt("E84Enable", 1) == 1;
                 var stations = LoadCycleStations(e84Enable);
                 CycleTime = 0;
+                CheckCycleReady();
+                CycleMovePoseAndWait();
                 while (!BreakFlag)
                 {
                     Log.WriteSystemLog("Cycle", $"開始 Cycle {CycleTime + 1}");
@@ -1076,7 +1151,10 @@ namespace AML
                         // 以所在站點的 e84_enable 決定離站時 SELECT 是否要 ON (充電站為 0)
                         Mobile_Robot.E84SelectStationEnabled = e84Enable && c.Station.UseE84;
                         if (c.Station.IsChargeStation)
-                            WaitCycleCharge(normalChargeSec, lowChargeSec);
+                        {
+                            WaitCycleCharge(normalChargeSec, lowChargeSec, lowChargeThresholdPercent);
+                            CycleMovePoseAndWait();
+                        }
                         else
                             CycleTransferStation(c.Station, e84Enable);
                     }
@@ -1145,12 +1223,31 @@ namespace AML
             RefreshSystem();
         }
         //=====Cycle Check=====
+        private void CycleMovePoseAndWait()
+        {
+            if (BreakFlag) throw new OperationCanceledException();
+            UR_Robot ur = Mobile_Robot.UR;
+            if (ur == null) throw new Exception("UR 未初始化，禁止 MR 移動");
+            Log.WriteSystemLog("Cycle", "MR 移動前執行 MovePose，等待安全點位完成");
+            if (!UrRunAndWait(UR_Robot.URCommand.MovePose, null, 0, Math.Max(1, ur.TimeOut) * 1000, out string reason))
+                throw new Exception("MovePose 失敗，禁止 MR 移動：" + reason);
+            Log.WriteSystemLog("Cycle", "MovePose 安全點位完成，允許 MR 移動");
+        }
+
         private static int ReadCycleChargeSeconds(string name, int defaultValue)
         {
             string value = XML.Read("Setting", "Setting/Cycle/" + name, defaultValue.ToString());
             if (!int.TryParse(value, out int seconds) || seconds <= 0 || seconds > int.MaxValue / 1000)
                 throw new Exception("充電時間設定無效：" + name + "=" + value);
             return seconds;
+        }
+
+        private static double ReadCycleChargeThresholdPercent()
+        {
+            string value = XML.Read("Setting", "Setting/Cycle/LowChargeThresholdPercent", "50");
+            if (!double.TryParse(value, out double threshold) || double.IsNaN(threshold) || double.IsInfinity(threshold) || threshold < 0 || threshold > 100)
+                throw new Exception("充電電量門檻設定無效：LowChargeThresholdPercent=" + value);
+            return threshold;
         }
 
         private void CheckCycleReady()
@@ -1160,34 +1257,34 @@ namespace AML
             if (reason != null) throw new Exception("MR 未就緒：" + reason);
         }
 
-        private void WaitCycleCharge(int normalSeconds, int lowSeconds)
+        private void WaitCycleCharge(int normalSeconds, int lowSeconds, double lowChargeThresholdPercent)
         {
             var start = Stopwatch.StartNew();
             while (!Mobile_Robot.IsCharging)
             {
                 if (BreakFlag) throw new OperationCanceledException();
-                if (!Mobile_Robot.IsConnected) throw new Exception("等待充電時 MQTT 斷線");
-                if (start.Elapsed >= TimeSpan.FromSeconds(60)) throw new Exception("充電站未回報充電中");
+                if (!Mobile_Robot.IsConnected) { SendAlarm(AlarmTable.MRChargeBeforeFail); break; } // 充電站未回
+                if (start.Elapsed >= TimeSpan.FromSeconds(60)) { SendAlarm(AlarmTable.MRChargeBeforeFail); break; } //充電站未回報充電中
                 SleepBreakable(100);
             }
             double battery = Mobile_Robot.BatteryPercent;
             if (double.IsNaN(battery) || double.IsInfinity(battery) || battery < 0 || battery > 100)
                 throw new Exception("充電電量無效：" + battery);
-            int seconds = CycleChargeSeconds(battery, normalSeconds, lowSeconds);
-            Log.WriteSystemLog("Cycle", $"電量 {battery:F1}%，充電 {seconds} 秒");
+            int seconds = CycleChargeSeconds(battery, normalSeconds, lowSeconds, lowChargeThresholdPercent);
+            Log.WriteSystemLog("Cycle", $"電量 {battery:F1}%，門檻 {lowChargeThresholdPercent:F1}%，充電 {seconds} 秒");
             start.Restart();
             while (start.Elapsed < TimeSpan.FromSeconds(seconds))
             {
                 if (BreakFlag) throw new OperationCanceledException();
-                if (!Mobile_Robot.IsConnected || !Mobile_Robot.IsCharging) throw new Exception("充電中斷或 MQTT 斷線");
+                if (!Mobile_Robot.IsConnected || !Mobile_Robot.IsCharging) { SendAlarm(AlarmTable.MRChargingFail); break; } // 充電站未回
                 SleepBreakable(100);
             }
             if (BreakFlag) throw new OperationCanceledException();
         }
 
-        private static int CycleChargeSeconds(double battery, int normalSeconds, int lowSeconds)
+        private static int CycleChargeSeconds(double battery, int normalSeconds, int lowSeconds, double lowChargeThresholdPercent)
         {
-            return battery < 30 ? lowSeconds : normalSeconds;
+            return battery < lowChargeThresholdPercent ? lowSeconds : normalSeconds;
         }
 
         private string CycleMoveFailReason()
@@ -1475,7 +1572,7 @@ namespace AML
             if (ur.IsHome != true)
             {
                 if (BreakFlag) { reason = "Break"; return false; }
-                Log.WriteSystemLog(ModuleName, "UR 不在 Home (" + (ur.IsHome == null ? "Unknown" : "Not Home") + ")，先執行 Home");
+                Log.WriteSystemLog(ModuleName, "UR 不在 Home (" + (ur.IsHome == null ? "Unknown" : "NoHome") + ")，先執行 Home");
                 if (!UrRunAndWait(UR_Robot.URCommand.Home, null, 0, Math.Max(1, ur.TimeOut) * 1000, out reason))
                 {
                     reason = "UrHomeFail:" + (reason ?? "");

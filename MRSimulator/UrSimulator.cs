@@ -119,6 +119,9 @@ namespace MRSimulator
                 case "Home":
                     Task.Run(() => Motion(action, args, fail, null, "20000"));
                     break;
+                case "MovePose":
+                    Task.Run(() => Motion(action, args, fail, null, "20003"));
+                    break;
                 case "Transfer":
                     Task.Run(() => Motion(action, args, fail, "20020", "20021"));
                     break;
@@ -139,7 +142,7 @@ namespace MRSimulator
             }
         }
 
-        private static readonly string[] KnownActions = { "Remote", "Local", "Home", "Transfer", "GoBarcode", "Clamp", "Unclamp" };
+        private static readonly string[] KnownActions = { "Remote", "Local", "Home", "MovePose", "Transfer", "GoBarcode", "Clamp", "Unclamp" };
 
         private static string NormalizeAction(string action)
         {

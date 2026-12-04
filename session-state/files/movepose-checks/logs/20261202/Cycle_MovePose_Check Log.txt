@@ -1,0 +1,22 @@
+2026/12/02 22:51:48:320 [Cycle_MovePose_Check]:Home : NoHome
+2026/12/02 22:51:48:336 [UR_Robot]:正在執行 Robot MovePose
+2026/12/02 22:51:48:383 [Cycle_MovePose_Check]:MovePose Ack OK, wait Evt 20003
+2026/12/02 22:51:48:383 [Cycle_MovePose_Check]:UR Robot End: Transfer,End,None,0
+2026/12/02 22:51:48:547 [Cycle_MovePose_Check]:MovePose complete
+2026/12/02 22:51:48:557 [Cycle_MovePose_Check]:Evt 20003 MovePose
+2026/12/02 22:51:48:636 [UR_Robot]:正在執行 Robot MovePose
+2026/12/02 22:51:48:652 [Cycle_MovePose_Check]:MovePose Ack OK, wait Evt 20003
+2026/12/02 22:51:49:715 [UR_Robot]:正在執行 Robot MovePose
+2026/12/02 22:51:49:729 [Cycle_MovePose_Check]:MovePose fail: UrAckFail
+2026/12/02 22:51:49:745 [Cycle_MovePose_Check]:Alarm 3000011: UR_Robot MovePose Ack fail
+2026/12/02 23:08:32:456 [Cycle_MovePose_Check]:Home : NoHome
+2026/12/02 23:08:32:456 [UR_Robot]:正在執行 Robot MovePose
+2026/12/02 23:08:32:520 [Cycle_MovePose_Check]:MovePose Ack OK, wait Evt 20003
+2026/12/02 23:08:32:520 [Cycle_MovePose_Check]:UR Robot End: Transfer,End,None,0
+2026/12/02 23:08:32:684 [Cycle_MovePose_Check]:MovePose complete
+2026/12/02 23:08:32:710 [Cycle_MovePose_Check]:Evt 20003 MovePose
+2026/12/02 23:08:32:789 [UR_Robot]:正在執行 Robot MovePose
+2026/12/02 23:08:32:804 [Cycle_MovePose_Check]:MovePose Ack OK, wait Evt 20003
+2026/12/02 23:08:33:834 [UR_Robot]:正在執行 Robot MovePose
+2026/12/02 23:08:33:850 [Cycle_MovePose_Check]:MovePose fail: UrAckFail
+2026/12/02 23:08:33:865 [Cycle_MovePose_Check]:Alarm 3000011: UR_Robot MovePose Ack fail

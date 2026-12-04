@@ -463,12 +463,15 @@ namespace MobileRobot
                 if (hasNodeTheta && route.NodeThetas[i].HasValue) theta = route.NodeThetas[i].Value;
                 if (i == coords.Count - 1 && route.EndTheta.HasValue) theta = route.EndTheta.Value;
 
+                var nodePosition = ToVdaPosition(coords[i], theta, metersPerUnit);
+                if (i == coords.Count - 1 && route.EndThetaIsVda && route.EndTheta.HasValue)
+                    nodePosition.theta = NormalizeAngle(route.EndTheta.Value);
                 var node = new VdaNode
                 {
                     nodeId = nodeIds[i],
                     sequenceId = seqId++,
                     released = true,
-                    nodePosition = ToVdaPosition(coords[i], theta, metersPerUnit)
+                    nodePosition = nodePosition
                 };
                 if (i == 0) ApplyCurrentPose(node.nodePosition);
                 // 中間點非 0 → CMC 併入同一導航段，不停車

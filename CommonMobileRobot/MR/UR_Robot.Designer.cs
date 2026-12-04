@@ -29,10 +29,11 @@ namespace MobileRobot
             this.lblRobotTitle = new System.Windows.Forms.Label();
             this.lblRobotState = new System.Windows.Forms.Label();
             this.lblRobotGripper = new System.Windows.Forms.Label();
-            this.lblRobotHome = new System.Windows.Forms.Label();
+            this.picRobotHome = new System.Windows.Forms.PictureBox();
             ((System.ComponentModel.ISupportInitialize)(this.picRobot)).BeginInit();
             this.picRobot.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picLight)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picRobotHome)).BeginInit();
             this.SuspendLayout();
             // 
             // lblConnect
@@ -60,9 +61,9 @@ namespace MobileRobot
             // lblAction
             // 
             this.lblAction.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.lblAction.Location = new System.Drawing.Point(205, 5);
+            this.lblAction.Location = new System.Drawing.Point(206, 5);
             this.lblAction.Name = "lblAction";
-            this.lblAction.Size = new System.Drawing.Size(300, 28);
+            this.lblAction.Size = new System.Drawing.Size(299, 28);
             this.lblAction.TabIndex = 2;
             this.lblAction.Text = "Idle";
             this.lblAction.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -158,15 +159,14 @@ namespace MobileRobot
             this.lblRobotGripper.Text = "Gripper : Unknown";
             this.lblRobotGripper.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblRobotHome
+            // picRobotHome
             // 
-            this.lblRobotHome.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.lblRobotHome.Location = new System.Drawing.Point(340, 322);
-            this.lblRobotHome.Name = "lblRobotHome";
-            this.lblRobotHome.Size = new System.Drawing.Size(165, 22);
-            this.lblRobotHome.TabIndex = 14;
-            this.lblRobotHome.Text = "Home : Unknown";
-            this.lblRobotHome.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.picRobotHome.Location = new System.Drawing.Point(356, 109);
+            this.picRobotHome.Name = "picRobotHome";
+            this.picRobotHome.Size = new System.Drawing.Size(120, 104);
+            this.picRobotHome.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picRobotHome.TabIndex = 14;
+            this.picRobotHome.TabStop = false;
             // 
             // UR_Robot
             // 
@@ -181,7 +181,7 @@ namespace MobileRobot
             this.Controls.Add(this.lblRobotTitle);
             this.Controls.Add(this.lblRobotState);
             this.Controls.Add(this.lblRobotGripper);
-            this.Controls.Add(this.lblRobotHome);
+            this.Controls.Add(this.picRobotHome);
             this.Controls.Add(this.picRobot);
             this.Font = new System.Drawing.Font("微軟正黑體", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.Name = "UR_Robot";
@@ -189,6 +189,7 @@ namespace MobileRobot
             ((System.ComponentModel.ISupportInitialize)(this.picRobot)).EndInit();
             this.picRobot.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.picLight)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picRobotHome)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -207,6 +208,6 @@ namespace MobileRobot
         private System.Windows.Forms.Label lblRobotTitle;
         private System.Windows.Forms.Label lblRobotState;
         private System.Windows.Forms.Label lblRobotGripper;
-        private System.Windows.Forms.Label lblRobotHome;
+        private System.Windows.Forms.PictureBox picRobotHome;
     }
 }

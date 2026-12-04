@@ -28,7 +28,7 @@ namespace AML
 
 
         //===== 變數 =====
-        private string AML_Version = "V1.0.20261202.16"; // 版本號
+        private string AML_Version = "V1.0.20261204.10"; // 版本號
 
         public UI()
         {

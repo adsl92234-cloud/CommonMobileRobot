@@ -93,6 +93,16 @@ namespace CommonMobileRobot.Properties
             get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("UR_Green_Light", resourceCulture))); }
         }
 
+        internal static global::System.Drawing.Bitmap UR_Home
+        {
+            get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("UR_Home", resourceCulture))); }
+        }
+
+        internal static global::System.Drawing.Bitmap UR_NotHome
+        {
+            get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("UR_NotHome", resourceCulture))); }
+        }
+
         internal static global::System.Drawing.Bitmap MR_Buffer
         {
             get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("MR_Buffer", resourceCulture))); }

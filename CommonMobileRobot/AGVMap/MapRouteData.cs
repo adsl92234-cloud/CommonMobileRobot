@@ -25,8 +25,11 @@ namespace AML
         /// <summary>與 PathCoordinates 一一對應的 VDA nodeId，null 表示使用預設命名 (Free 模式使用)。</summary>
         public List<string> PathNodeIds { get; set; }
 
-        /// <summary>操作者指定的終點朝向 (弧度)，未指定為 null。</summary>
+        /// <summary>指定的終點朝向 (弧度)，未指定為 null。</summary>
         public double? EndTheta { get; set; }
+
+        /// <summary>EndTheta 是否已是 VDA 世界座標角度；站點 yaw 是，其餘路徑角度依地圖座標轉換。</summary>
+        public bool EndThetaIsVda { get; set; }
 
         /// <summary>每段 edge 的車頭朝向 (弧度，地圖座標 GLOBAL)，長度為 PathCoordinates.Count-1；null 表示不指定。倒車時朝向與行進方向相反。</summary>
         public List<double?> EdgeOrientations { get; set; }

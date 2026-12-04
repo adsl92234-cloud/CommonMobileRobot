@@ -394,7 +394,8 @@ namespace AGVMap
                 double theta = Math.Atan2(coords[a + 1].Y - coords[a].Y, coords[a + 1].X - coords[a].X);
                 if (hasEo && route.EdgeOrientations[a].HasValue) theta = route.EdgeOrientations[a].Value;
                 if (hasNodeTheta && route.NodeThetas[i].HasValue) theta = route.NodeThetas[i].Value;
-                if (i == last && route.EndTheta.HasValue) theta = route.EndTheta.Value;
+                if (i == last && route.EndTheta.HasValue)
+                    theta = route.EndThetaIsVda ? -route.EndTheta.Value : route.EndTheta.Value;
 
                 MapToWorld(coords[i].X, coords[i].Y, out double wx, out double wy);
                 nodes.Add(new DispatchNode { Id = id, Label = $"{id} ({wx:F2}, {wy:F2})", Position = coords[i], Theta = theta });
@@ -505,7 +506,11 @@ namespace AGVMap
                 if (route.Success)
                 {
                     var endPoint = _mapData.PointDict[endId];
-                    if (endPoint.Yaw.HasValue) route.EndTheta = endPoint.Yaw;
+                    if (endPoint.Yaw.HasValue)
+                    {
+                        route.EndTheta = endPoint.Yaw;
+                        route.EndThetaIsVda = true;
+                    }
 
                     _renderer.HighlightStart = startId;
                     _renderer.HighlightWaypoint = waypointId;

@@ -21,7 +21,9 @@ namespace AML
         public const int MRUndockTimeout = 5000004;
         public const int MRDisconnect = 5000005;
         public const int MRLowBattery = 5000006;
-        public const int MRChargeFail = 5000007;
+        public const int MRChargeFail = 5000007; // Legacy: retained for existing alarm history
+        public const int MRChargeBeforeFail = 5000008;
+        public const int MRChargingFail = 5000009;
 
         //=====E84 (ALID = E84Base + E84 錯誤碼)=====
         public const int E84Base = 80000000;
@@ -71,6 +73,8 @@ namespace AML
                 { MRDisconnect, "MR MQTT disconnect" },
                 { MRLowBattery, "MR battery low" },
                 { MRChargeFail, "MR charge fail" },
+                { MRChargeBeforeFail, "MR charge failed before charging" },
+                { MRChargingFail, "MR charging interrupted or timed out" },
                 { CoreAutoRunSequenceError, "Core auto run sequence error" },
                 { CoreCycleRunFail, "Core cycle run fail" },
                 { CoreMissionFail, "Core MRMP mission fail" },

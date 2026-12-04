@@ -1,0 +1,9 @@
+2026/12/02 23:08:31:788 [Home_End_Check]:Home : NoHome
+2026/12/02 23:08:31:804 [UR_Robot]:¥¿¦b°õ¦æ Robot Home
+2026/12/02 23:08:31:804 [Home_End_Check]:Home Ack OK, wait Evt 20001
+2026/12/02 23:08:31:804 [Home_End_Check]:UR Robot End: Home,End
+2026/12/02 23:08:31:804 [Home_End_Check]:UR Robot End: Transfer,End
+2026/12/02 23:08:31:804 [Home_End_Check]:Evt 20003 MovePose
+2026/12/02 23:08:31:804 [Home_End_Check]:Home : Home
+2026/12/02 23:08:31:820 [Home_End_Check]:Home complete
+2026/12/02 23:08:31:835 [Home_End_Check]:Evt 20001 Home

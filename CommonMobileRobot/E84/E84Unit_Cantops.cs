@@ -923,6 +923,7 @@ namespace AML.E84
                     }
                     if (Go && Ho_Av)
                     {
+                        WriteLog(1, "Initiate: GO and HO_AV ON; requesting " + (DoorMovingFlag ? "CS_1" : "CS_0") + " ON");
                         if (DoorMovingFlag)
                             SetE84DO(e84output.Cs1, true);  //開關門交握
                         else
@@ -1637,16 +1638,18 @@ namespace AML.E84
                 }
                 if (changed && WriteLog != null)
                     WriteLog(1, "Command output " + target.ToString() + " -> " + (OnOff ? "ON" : "OFF"));
-                if (E84DOCtrl != null)
-                    E84DOCtrl(DO_E84out_index[(int)target], OnOff);
+                if (E84DOCtrl == null)
+                    throw new InvalidOperationException("E84 DO control handler is not initialized");
+                E84DOCtrl(DO_E84out_index[(int)target], OnOff);
             }
-            catch
+            catch (Exception ex)
             {
-
+                if (WriteLog != null)
+                    WriteLog(2, "Command output " + target + " -> " + (OnOff ? "ON" : "OFF") + " failed: " + ex.Message);
             }
         }
 
-        //===== User Control Function =====
+        //===== User Control Function=====
         public void SetE84Enable(bool OnOff)
         {
             SetE84DO(e84output.Select, !OnOff);

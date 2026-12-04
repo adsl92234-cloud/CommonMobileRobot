@@ -98,11 +98,11 @@ namespace MobileRobot
         private const int HomeYes = 1;
 
         #region Tool EventID
-        private const string EVT_HomeEnd = "20000";
+        private const string EVT_HomeEnd = "20001";
         private const string EVT_AlmClearAll = "10001";
-        private const string EVT_GoBarcodeStart = "20001";
+        private const string EVT_GoBarcodeStart = "20000";
         private const string EVT_GoBarcodeEnd = "20002";
-        private const string EVT_GetStart = "20003";
+        private const string EVT_MovePoseEnd = "20003";
         private const string EVT_GetEnd = "20004";
         private const string EVT_PutStart = "20005";
         private const string EVT_PutEnd = "20006";
@@ -515,7 +515,6 @@ namespace MobileRobot
                     Log.Write("UR Robot End: " + string.Join(",", Received.Skip(2)));
                     break;
                 case EVT_GoBarcodeStart:
-                case EVT_GetStart:
                 case EVT_PutStart:
                     CurrentAction = Received[2] + " Start";
                     Log.Write(Received[2] + " Start");
@@ -534,6 +533,7 @@ namespace MobileRobot
                     }
                     break;
                 case EVT_HomeEnd:
+                case EVT_MovePoseEnd:
                 case EVT_PutEnd:
                 case EVT_ClampOpen:
                 case EVT_ClampClose:
@@ -576,6 +576,7 @@ namespace MobileRobot
 
             foreach (PendingCmd pending in motionCommands)
             {
+                if (pending.Cmd == URCommand.MovePose || pending.Cmd == URCommand.Home) continue;
                 if (pending.Cmd != URCommand.Transfer || transferEnded) CompletePending(pending);
             }
         }
@@ -1089,6 +1090,7 @@ namespace MobileRobot
             Log.Write(ModuleName, "正在執行 Robot " + URCommand.Home.ToString());
             return true;
         }
+        /// <summary>移至 MR 移動前的安全點位，收到 20003 END 才完成。</summary>
         public bool CmdMovePose()
         {
             if (!Connect)
@@ -1096,9 +1098,15 @@ namespace MobileRobot
                 Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
                 return false;
             }
+            if (Busy || Lock)
+            {
+                Log.WriteSystemLog(ModuleName, ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作");
+                return false;
+            }
             SetHome(false);
+            Busy = true;
             lock (CmdLock)
-                PendingCmds.Add(new PendingCmd { Cmd = URCommand.MovePose });
+                PendingCmds.Add(new PendingCmd { Cmd = URCommand.MovePose, EndEvtId = EVT_MovePoseEnd });
             SendCmdQueue.EnQueue("Cmd," + URCommand.MovePose.ToString());
             Log.Write(ModuleName, "正在執行 Robot " + URCommand.MovePose.ToString());
             return true;
@@ -1314,7 +1322,7 @@ namespace MobileRobot
         private string HomeText()
         {
             bool? home = IsHome;
-            return home == null ? "Unknown" : home == true ? "Home" : "Not Home";
+            return home == null ? "Unknown" : home == true ? "Home" : "NoHome";
         }
         private void SetBarcodeLabel(string barcode1, string barcode2)
         {
@@ -1340,8 +1348,9 @@ namespace MobileRobot
 
             lblRobotState.Text = "State : " + (!_connect ? "Offline" : _busy ? _currentAction : "Ready");
             lblRobotGripper.Text = "Gripper : " + (_gripperClosed == null ? "Unknown" : _gripperClosed == true ? "Clamp" : "Unclamp");
-            lblRobotHome.Text = "Home : " + HomeText();
-            lblRobotHome.ForeColor = IsHome == true ? Color.Green : IsHome == false ? Color.Red : SystemColors.ControlText;
+            picRobotHome.Image = IsHome == true
+                ? CommonMobileRobot.Properties.Resources.UR_Home
+                : CommonMobileRobot.Properties.Resources.UR_NotHome;
         }
 
         private TS_UR CommandForm;

@@ -500,8 +500,15 @@ namespace AML.E84
         //DO Control
         void E84ActiveUnit1_E84DOCtrl(int index, bool OnOff)
         {
-            if (Adam6350 != null && Adam6350.IsConnect)
-                Adam6350.SetDO(index, OnOff);
+            if (Adam6350 == null || !Adam6350.IsConnect)
+            {
+                E84ActiveUnit1_WriteLog(2, "E84 DO" + index + (OnOff ? " ON" : " OFF") + " 寫入失敗: ADAM 未連線");
+                return;
+            }
+
+            bool ok = Adam6350.SetDO(index, OnOff);
+            E84ActiveUnit1_WriteLog(ok ? 1 : 2,
+                "E84 DO" + index + (OnOff ? " ON" : " OFF") + (ok ? " 寫入成功" : " 寫入失敗"));
         }
 
         //User Control
