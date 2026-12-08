@@ -53,6 +53,7 @@ namespace AML.E84
         private bool go2 = false;
         private bool stationOutputOn = false;
         private bool valid2On = false;
+        private volatile bool outputClearInterrupted;
         public bool HasStation { get { return StationDO != null && Valid2DO >= 0 && Go2DI >= 0; } }
         /// <summary>取料(Unload)輪的儲位 (以 STN_1~7 二進位輸出，1~127)</summary>
         public int UnloadStationNo = 0;
@@ -68,6 +69,7 @@ namespace AML.E84
         private static object stateLock = new object();
         private bool SwapFlag = false;
         private bool StateChanging = false;
+        private bool initiateRequestLogged;
         /// <summary>本輪交握後還有下一輪連續取放：CONT 由本輪 BUSY 前 ON 起保持，直到最後一輪 BUSY 前才 OFF</summary>
         private volatile bool ContinueNext = false;
         private bool ExpectCont { get { return SwapFlag || ContinueNext; } }
@@ -736,7 +738,7 @@ namespace AML.E84
         public event E84HandoffEvent E84Event;
         public delegate void ErrorEvent(int index, int errcode, string Description);
         public event ErrorEvent ErrorTrigger;
-        public delegate void E84_DO_Ctrl_Event(int index, bool OnOff);
+        public delegate bool E84_DO_Ctrl_Event(int index, bool OnOff);
         public event E84_DO_Ctrl_Event E84DOCtrl;
         //Level0:Trace   Level1:Debug    Level2:Info 
         public delegate void LogEvent(int LogLevel, string Description);
@@ -752,6 +754,8 @@ namespace AML.E84
 
         private void SetRawDO(int doIndex, bool onOff)
         {
+            if (onOff && outputClearInterrupted)
+                return;
             try
             {
                 if (E84DOCtrl != null)
@@ -837,6 +841,8 @@ namespace AML.E84
                     CurrentState.state = NextState.state;
                     CurrentState.state_start_time = NextState.state_start_time;
                     StateChanging = false;
+                    if (CurrentState.state == E84State.Initiate)
+                        initiateRequestLogged = false;
                     switch (CurrentState.state)
                     {
                         //case E84State.Cs_On:
@@ -923,7 +929,11 @@ namespace AML.E84
                     }
                     if (Go && Ho_Av)
                     {
-                        WriteLog(1, "Initiate: GO and HO_AV ON; requesting " + (DoorMovingFlag ? "CS_1" : "CS_0") + " ON");
+                        if (!initiateRequestLogged)
+                        {
+                            WriteLog(1, "Initiate: GO and HO_AV ON; requesting " + (DoorMovingFlag ? "CS_1" : "CS_0") + " ON");
+                            initiateRequestLogged = true;
+                        }
                         if (DoorMovingFlag)
                             SetE84DO(e84output.Cs1, true);  //開關門交握
                         else
@@ -1532,120 +1542,131 @@ namespace AML.E84
         }
 
         //===== DIO Event =====
-        public void DAQ_DO_Change(string ModuleName, int Index, bool Result)
-        {
+        private readonly Dictionary<int, bool> lastDIState = new Dictionary<int, bool>();
+        private readonly Dictionary<int, bool> lastDOState = new Dictionary<int, bool>();
+        private readonly Dictionary<e84output, bool> lastDOCmd = new Dictionary<e84output, bool>();
+        private readonly Dictionary<e84output, bool> lastDOLoggedCmd = new Dictionary<e84output, bool>();
+        private readonly object doCommandLock = new object();
 
-            //if ((Index >= DOstartindex) & (Index < (DOstartindex + 8)))
-            //{
-            //    Changed_DO = (e84output)(Index - (IOcard_index - 1) * 16);
-            if (DO_E84out_index.Contains(Index))
+        private static bool UpdateSignalState(Dictionary<int, bool> states, int index, bool value)
+        {
+            lock (states)
             {
-                Changed_DO = (e84output)Array.IndexOf(DO_E84out_index, Index);
-                WriteLog(0, "Output " + Changed_DO.ToString() + " changed to: " + Result.ToString());
-                switch (Changed_DO)
-                {
-                    case e84output.Busy:
-                        Busy = Result;
-                        WriteLog(1, "Output signal " + Changed_DO.ToString() + (Result ? " ON" : " OFF"));
-                        break;
-                    case e84output.Compt:
-                        Compt = Result;
-                        WriteLog(1, "Output signal " + Changed_DO.ToString() + (Result ? " ON" : " OFF"));
-                        break;
-                    case e84output.Cs0:
-                        Cs0 = Result;
-                        WriteLog(1, "Output signal " + Changed_DO.ToString() + (Result ? " ON" : " OFF"));
-                        break;
-                    case e84output.Select:
-                        Sel_Enable = Result;
-                        WriteLog(1, "Output signal " + Changed_DO.ToString() + (Result ? " ON" : " OFF"));
-                        break;
-                    case e84output.Tr_req:
-                        Tr_req = Result;
-                        WriteLog(1, "Output signal " + Changed_DO.ToString() + (Result ? " ON" : " OFF"));
-                        break;
-                    case e84output.Valid:
-                        Valid = Result;
-                        WriteLog(1, "Output signal " + Changed_DO.ToString() + (Result ? " ON" : " OFF"));
-                        break;
-                    case e84output.Cont:
-                        Cont = Result;
-                        WriteLog(1, "Output signal " + Changed_DO.ToString() + (Result ? " ON" : " OFF"));
-                        break;
-                    case e84output.Cs1:
-                        Cs1 = Result;
-                        WriteLog(1, "Output signal " + Changed_DO.ToString() + (Result ? " ON" : " OFF"));
-                        break;
-                    default:
-                        break;
-                }
+                bool previous;
+                bool changed = !states.TryGetValue(index, out previous) || previous != value;
+                states[index] = value;
+                return changed;
             }
         }
+
+        public void DAQ_DO_Change(string ModuleName, int Index, bool Result)
+        {
+            if (!DO_E84out_index.Contains(Index))
+                return;
+
+            Changed_DO = (e84output)Array.IndexOf(DO_E84out_index, Index);
+            bool changed = UpdateSignalState(lastDOState, Index, Result);
+            switch (Changed_DO)
+            {
+                case e84output.Busy:
+                    Busy = Result;
+                    break;
+                case e84output.Compt:
+                    Compt = Result;
+                    break;
+                case e84output.Cs0:
+                    Cs0 = Result;
+                    break;
+                case e84output.Select:
+                    Sel_Enable = Result;
+                    break;
+                case e84output.Tr_req:
+                    Tr_req = Result;
+                    break;
+                case e84output.Valid:
+                    Valid = Result;
+                    break;
+                case e84output.Cont:
+                    Cont = Result;
+                    break;
+                case e84output.Cs1:
+                    Cs1 = Result;
+                    break;
+            }
+            if (changed)
+                WriteLog(1, "Output signal " + Changed_DO.ToString() + (Result ? " ON" : " OFF"));
+        }
+
         public void DAQ_DI_Change(string ModuleName, int Index, bool Result)
         {
             if (HasStation && Index == Go2DI)
             {
                 go2 = Result;
-                WriteLog(1, "Input signal GO2" + (Result ? " ON" : " OFF"));
+                if (UpdateSignalState(lastDIState, Index, Result))
+                    WriteLog(1, "Input signal GO2" + (Result ? " ON" : " OFF"));
             }
-            if (DI_E84in_index.Contains(Index))
+            if (!DI_E84in_index.Contains(Index))
+                return;
+
+            Changed_DI = (e84input)Array.IndexOf(DI_E84in_index, Index);
+            bool changed = UpdateSignalState(lastDIState, Index, Result);
+            switch (Changed_DI)
             {
-                Changed_DI = (e84input)Array.IndexOf(DI_E84in_index, Index);
-                WriteLog(0, "Input " + Changed_DI.ToString() + " changed to: " + Result.ToString());
-                switch (Changed_DI)
-                {
-                    case e84input.ES:
-                        ES = Result;
-                        WriteLog(1, "Input signal " + Changed_DI.ToString() + (Result ? " ON" : " OFF"));
-                        break;
-                    case e84input.Go:
-                        Go = Result;
-                        WriteLog(1, "Input signal " + Changed_DI.ToString() + (Result ? " ON" : " OFF"));
-                        break;
-                    case e84input.Ho_Av:
-                        Ho_Av = Result;
-                        WriteLog(1, "Input signal " + Changed_DI.ToString() + (Result ? " ON" : " OFF"));
-                        break;
-                    case e84input.L_req:
-                        L_req = Result;
-                        WriteLog(1, "Input signal " + Changed_DI.ToString() + (Result ? " ON" : " OFF"));
-                        break;
-                    case e84input.Ready:
-                        Ready = Result;
-                        WriteLog(1, "Input signal " + Changed_DI.ToString() + (Result ? " ON" : " OFF"));
-                        break;
-                    case e84input.U_req:
-                        U_req = Result;
-                        WriteLog(1, "Input signal " + Changed_DI.ToString() + (Result ? " ON" : " OFF"));
-                        break;
-                    default:
-                        break;
-                }
+                case e84input.ES:
+                    ES = Result;
+                    break;
+                case e84input.Go:
+                    Go = Result;
+                    break;
+                case e84input.Ho_Av:
+                    Ho_Av = Result;
+                    break;
+                case e84input.L_req:
+                    L_req = Result;
+                    break;
+                case e84input.Ready:
+                    Ready = Result;
+                    break;
+                case e84input.U_req:
+                    U_req = Result;
+                    break;
             }
+            if (changed)
+                WriteLog(1, "Input signal " + Changed_DI.ToString() + (Result ? " ON" : " OFF"));
         }
-        private readonly Dictionary<e84output, bool> lastDOCmd = new Dictionary<e84output, bool>();
-        public void SetE84DO(e84output target, bool OnOff)
+
+        public bool SetE84DO(e84output target, bool OnOff)
         {
+            if (OnOff && target != e84output.Select && outputClearInterrupted)
+                return false;
             try
             {
-                // 指令端也寫 log (模擬/Adam 未回讀時仍能追蹤)，同一個值連續下達只記錄第一次
-                bool changed;
-                lock (lastDOCmd)
+                lock (doCommandLock)
                 {
                     bool last;
-                    changed = !lastDOCmd.TryGetValue(target, out last) || last != OnOff;
+                    if (lastDOCmd.TryGetValue(target, out last) && last == OnOff)
+                        return true;
+
+                    bool lastLogged;
+                    if (!lastDOLoggedCmd.TryGetValue(target, out lastLogged) || lastLogged != OnOff)
+                    {
+                        WriteLog(1, "Command output " + target.ToString() + " -> " + (OnOff ? "ON" : "OFF"));
+                        lastDOLoggedCmd[target] = OnOff;
+                    }
+
+                    if (E84DOCtrl == null)
+                        throw new InvalidOperationException("E84 DO control handler is not initialized");
+                    if (!E84DOCtrl(DO_E84out_index[(int)target], OnOff))
+                        return false;
                     lastDOCmd[target] = OnOff;
+                    return true;
                 }
-                if (changed && WriteLog != null)
-                    WriteLog(1, "Command output " + target.ToString() + " -> " + (OnOff ? "ON" : "OFF"));
-                if (E84DOCtrl == null)
-                    throw new InvalidOperationException("E84 DO control handler is not initialized");
-                E84DOCtrl(DO_E84out_index[(int)target], OnOff);
             }
             catch (Exception ex)
             {
                 if (WriteLog != null)
                     WriteLog(2, "Command output " + target + " -> " + (OnOff ? "ON" : "OFF") + " failed: " + ex.Message);
+                return false;
             }
         }
 
@@ -1789,6 +1810,57 @@ namespace AML.E84
             get { return CurrentState.state == E84State.Error || NextState.state == E84State.Error; }
         }
 
+        public int SelectOutputIndex { get { return DO_E84out_index[(int)e84output.Select]; } }
+
+        //===== 以下為供顯示面板(E84Panel)唯讀使用的訊號/儲位讀取，不影響既有交握邏輯 =====
+        /// <summary>讀取指定 Active/DO 訊號目前狀態 (僅供顯示使用)</summary>
+        public bool GetOutputState(e84output output)
+        {
+            switch (output)
+            {
+                case e84output.Valid: return valid;
+                case e84output.Cs0: return cs0;
+                case e84output.Cs1: return cs1;
+                case e84output.Tr_req: return trreq;
+                case e84output.Busy: return busy;
+                case e84output.Compt: return compt;
+                case e84output.Cont: return cont;
+                case e84output.Select: return select;
+                default: return false;
+            }
+        }
+        /// <summary>E84 #2 儲位 (STN1~7) 輸出目前是否為 ON</summary>
+        public bool StationOutputOn { get { return stationOutputOn; } }
+        /// <summary>E84 #2 儲位 VALID2 目前是否為 ON</summary>
+        public bool Valid2On { get { return valid2On; } }
+        /// <summary>E84 #2 儲位 STN 輸出點數 (通常為 7)</summary>
+        public int StationBitCount { get { return StationDO == null ? 0 : StationDO.Length; } }
+        /// <summary>E84 #2 儲位目前輸出的十進位值 (STN 未 ON 時為 0)</summary>
+        public int StationValue
+        {
+            get
+            {
+                if (!HasStation || !stationOutputOn) return 0;
+                return (E84Handoff == E84HandoffType.Load) ? LoadStationNo : UnloadStationNo;
+            }
+        }
+
+        public void InterruptForOutputClear()
+        {
+            if (!IsHandoverIdle)
+            {
+                outputClearInterrupted = true;
+                NextState.state = E84State.Error;
+                WriteLog(2, "E84 DO 清除，中斷目前交握，state=" + CurrentState.state);
+            }
+        }
+
+        public void StationOutputsCleared()
+        {
+            stationOutputOn = false;
+            valid2On = false;
+        }
+
         /// <summary>連續取放中斷時解除 CONT；只在 Idle (兩輪之間) 關閉 DO，交握中不動，交由 Reset 復歸</summary>
         public bool ReleaseCont()
         {
@@ -1821,6 +1893,7 @@ namespace AML.E84
                     SetE84DO(e84output.Select, false);
                     SetE84DO(e84output.Cont, false);
                     NextState.state = E84State.Idle;
+                    outputClearInterrupted = false;
                     WriteLog(2, "Host RESET E84, disable E84 and reset all signal !!!");
                     return;
                 }
@@ -1835,6 +1908,7 @@ namespace AML.E84
             SetE84DO(e84output.Select, false);
             SetE84DO(e84output.Cont, false);
             NextState.state = E84State.Idle;
+            outputClearInterrupted = false;
             WriteLog(2, "Host RESET E84, wait Error state force disable E84 and reset all signal !!!");
             return;
         }

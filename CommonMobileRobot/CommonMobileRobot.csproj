@@ -56,7 +56,7 @@
       <HintPath>..\packages\MQTTnet.4.3.3.952\lib\net48\MQTTnet.dll</HintPath>
     </Reference>
     <Reference Include="MySql.Data">
-      <HintPath>..\..\..\Foupcart\[C#] FoupCart_20260714.13_1.2.5.6 Robot retry 拿掉\AML_Auto\bin\Debug\MySql.Data.dll</HintPath>
+      <HintPath>..\..\..\Foupcart\[C#] FoupCart_20260714.13_1.2.5.6 Robot retry ?��?\AML_Auto\bin\Debug\MySql.Data.dll</HintPath>
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
@@ -139,7 +139,7 @@
     <Compile Include="GeneralForm\TS_MR_Buffer.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="GeneralForm\TS_MR_Buffer.designer.cs" />
+    <Compile Include="GeneralForm\TS_MR_Buffer.designer.cs"><DependentUpon>TS_MR_Buffer.cs</DependentUpon></Compile>
     <Compile Include="GeneralForm\TS_UR.designer.cs">
       <DependentUpon>TS_UR.cs</DependentUpon>
     </Compile>
@@ -166,6 +166,12 @@
     <Compile Include="MRMP\MrmpReportSchedule.cs" />
     <Compile Include="MRMP\StationEditControl.cs">
       <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="MR\E84Panel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="MR\E84Panel.Designer.cs">
+      <DependentUpon>E84Panel.cs</DependentUpon>
     </Compile>
     <Compile Include="MR\MRControl.cs">
       <SubType>UserControl</SubType>
@@ -270,6 +276,8 @@
     <None Include="Resources\MR_Buffer\Buffer.png" />
     <None Include="Resources\MR_Buffer\FeederWithBuffer.png" />
     <None Include="Resources\MR_Buffer\BufferUnknown.png" />
+    <None Include="Resources\E84\Green_On.png" />
+    <None Include="Resources\E84\Green_Off.png" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />

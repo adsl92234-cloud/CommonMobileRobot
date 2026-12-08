@@ -27,6 +27,8 @@ namespace AML
 
         /// <summary>寫入 Operation Log 的回呼 (由 UI 指定)</summary>
         public Action<string> OperationLogger;
+        public bool HasUnsavedChanges { get { return dirty; } }
+        public string LastError { get; private set; }
 
         /// <summary>取得目前地圖點位 (由 UI 指定)，地圖未載入回傳 null</summary>
         public Func<IEnumerable<MapPoint>> MapPointProvider;
@@ -56,7 +58,7 @@ namespace AML
             };
 
             grid.Dock = DockStyle.Fill;
-            grid.AllowUserToAddRows = true;
+            grid.AllowUserToAddRows = false;
             grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             grid.MultiSelect = false;
@@ -151,12 +153,24 @@ namespace AML
         /// <summary>將地圖上的 WORK_STATION / CHARGE_STATION 加入表格 (已存在的 station_id 不覆蓋)</summary>
         private void ImportFromMap()
         {
+            ImportMapPoints();
+        }
+
+        /// <summary>載入資料庫站點並匯入地圖缺少的站點；回傳 -1 代表載入或地圖失敗</summary>
+        public int PrepareMissingStations()
+        {
+            if (!LoadData()) return -1;
+            return ImportMapPoints();
+        }
+
+        private int ImportMapPoints()
+        {
             grid.EndEdit();
             var points = MapPointProvider == null ? null : MapPointProvider();
             if (points == null)
             {
-                MessageBox.Show("地圖尚未載入");
-                return;
+                lblInfo.Text = "地圖尚未載入";
+                return -1;
             }
             var ids = new HashSet<string>(table.Rows.Cast<DataRow>()
                 .Where(row => row.RowState != DataRowState.Deleted)
@@ -175,6 +189,7 @@ namespace AML
             if (added > 0) dirty = true;
             lblInfo.Text = "從地圖新增 " + added + " 筆，已存在略過 " + skipped + " 筆" + (added > 0 ? "，請確認後按「儲存」" : "");
             Log("Station import from map: added " + added + ", skipped " + skipped);
+            return added;
         }
 
         private void Reload()
@@ -185,31 +200,36 @@ namespace AML
             Log("Station reload");
         }
 
-        private void LoadData()
+        private bool LoadData()
         {
             try
             {
                 table.Clear();
                 var dt = MrmpDb.GetStationList();
-                if (dt != null)
+                if (dt == null) throw new InvalidOperationException("讀取 mr_station 失敗");
+                foreach (DataRow row in dt.Rows)
                 {
-                    foreach (DataRow row in dt.Rows)
-                    {
-                        string type = MrStationType.Normalize(Str(row["type"]));
-                        string stage = NormalizeStage(Str(row["ur_stage"]));
-                        EnsureComboItem(colType, type);
-                        if (stage != "") EnsureComboItem(colStage, stage);
-                        table.Rows.Add(Str(row["station_id"]), Str(row["name"]), type, Str(row["map_name"]),
-                            Str(row["e84_1_id"]), Str(row["e84_1_ch"]), Str(row["e84_2_id"]), Str(row["e84_2_ch"]), Convert.ToInt32(row["e84_enable"]) != 0, stage,
-                            Convert.ToInt32(row["enable"]) != 0,
-                            row["update_time"] == DBNull.Value ? "" : Convert.ToDateTime(row["update_time"]).ToString("yyyy-MM-dd HH:mm:ss"));
-                    }
+                    string type = MrStationType.Normalize(Str(row["type"]));
+                    string stage = NormalizeStage(Str(row["ur_stage"]));
+                    EnsureComboItem(colType, type);
+                    if (stage != "") EnsureComboItem(colStage, stage);
+                    table.Rows.Add(Str(row["station_id"]), Str(row["name"]), type, Str(row["map_name"]),
+                        Str(row["e84_1_id"]), Str(row["e84_1_ch"]), Str(row["e84_2_id"]), Str(row["e84_2_ch"]), Convert.ToInt32(row["e84_enable"]) != 0, stage,
+                        Convert.ToInt32(row["enable"]) != 0,
+                        row["update_time"] == DBNull.Value ? "" : Convert.ToDateTime(row["update_time"]).ToString("yyyy-MM-dd HH:mm:ss"));
                 }
                 table.AcceptChanges();
                 dirty = false;
+                LastError = null;
                 lblInfo.Text = "共 " + table.Rows.Count + " 筆";
+                return true;
             }
-            catch (Exception ex) { lblInfo.Text = "載入失敗：" + ex.Message; }
+            catch (Exception ex)
+            {
+                LastError = ex.Message;
+                lblInfo.Text = "載入失敗：" + ex.Message;
+                return false;
+            }
         }
 
         private static string Str(object value) { return value == null || value == DBNull.Value ? "" : value.ToString(); }

@@ -117,7 +117,7 @@ namespace MRSimulator
                     SetState(_idleState);
                     break;
                 case "Home":
-                    Task.Run(() => Motion(action, args, fail, null, "20000"));
+                    Task.Run(() => Motion(action, args, fail, null, "20001"));
                     break;
                 case "MovePose":
                     Task.Run(() => Motion(action, args, fail, null, "20003"));
@@ -126,7 +126,7 @@ namespace MRSimulator
                     Task.Run(() => Motion(action, args, fail, "20020", "20021"));
                     break;
                 case "GoBarcode":
-                    Task.Run(() => Motion(action, args, fail, "20001", "20002"));
+                    Task.Run(() => Motion(action, args, fail, "20000", "20002"));
                     break;
                 case "Clamp":
                     Send($"Ack,{action}{args},0");
@@ -166,7 +166,7 @@ namespace MRSimulator
                 : $"Evt,{startEvt},{action}{args}");
             Thread.Sleep(Math.Max(0, MotionDelayMs));
             // 實機 Transfer 回到原點後，先送 HomeEnd 再送 RobotEnd
-            if (action == "Transfer") Send("Evt,20000,Home");
+            if (action == "Transfer") Send("Evt,20001,Home");
             Send(action == "GoBarcode"
                 ? $"Evt,{endEvt},{action}{args},SIM{_rnd.Next(1000, 9999)},"
                 : action == "Transfer" ? $"Evt,{endEvt},{action},End,None,0{args}"

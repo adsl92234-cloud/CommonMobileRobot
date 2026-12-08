@@ -18,23 +18,18 @@
         private void InitializeComponent()
         {
             this.gbRobotInfo = new System.Windows.Forms.GroupBox();
-            this.lblIpTitle = new System.Windows.Forms.Label();
-            this.lblIpVal = new System.Windows.Forms.Label();
             this.lblMrNumberTitle = new System.Windows.Forms.Label();
             this.lblMrNumberVal = new System.Windows.Forms.Label();
             this.lblFirmwareTitle = new System.Windows.Forms.Label();
             this.lblFirmwareVal = new System.Windows.Forms.Label();
-            this.lblOdometerTitle = new System.Windows.Forms.Label();
-            this.lblOdometerVal = new System.Windows.Forms.Label();
             this.lblErrorCodeTitle = new System.Windows.Forms.Label();
             this.lblErrorCodeVal = new System.Windows.Forms.Label();
             this.gbRobotControl = new System.Windows.Forms.GroupBox();
+            this.BT_InstantTest = new System.Windows.Forms.Button();
+            this.BT_OrderTest = new System.Windows.Forms.Button();
             this.mrBuffer1 = new MobileRobot.MR_Buffer();
             this.gbMotorStatus = new System.Windows.Forms.GroupBox();
-            this.lblLeftMotorTitle = new System.Windows.Forms.Label();
-            this.lblLeftMotorVal = new System.Windows.Forms.Label();
-            this.lblRightMotorTitle = new System.Windows.Forms.Label();
-            this.lblRightMotorVal = new System.Windows.Forms.Label();
+            this.e84Panel1 = new MobileRobot.E84Panel();
             this.lblTemperatureTitle = new System.Windows.Forms.Label();
             this.lblTemperatureVal = new System.Windows.Forms.Label();
             this.lblBatteryTitle = new System.Windows.Forms.Label();
@@ -69,9 +64,6 @@
             this.lblMapIdVal = new System.Windows.Forms.Label();
             this.lblCurrentPointTitle = new System.Windows.Forms.Label();
             this.lblCurrentPointVal = new System.Windows.Forms.Label();
-            this.BT_OrderTest = new System.Windows.Forms.Button();
-            this.BT_InstantTest = new System.Windows.Forms.Button();
-            this.BT_E84Test = new System.Windows.Forms.Button();
             this.gbRobotInfo.SuspendLayout();
             this.gbRobotControl.SuspendLayout();
             this.gbMotorStatus.SuspendLayout();
@@ -81,44 +73,30 @@
             this.gbLocation.SuspendLayout();
             this.SuspendLayout();
             // 
-            // gbRobotInfo
+            // gbRobotInfo (合併 MR Information + MR Status，僅保留 MR Number/Firmware/Error Code/Temperature/Battery/Charging)
             // 
-            this.gbRobotInfo.Controls.Add(this.lblIpTitle);
-            this.gbRobotInfo.Controls.Add(this.lblIpVal);
             this.gbRobotInfo.Controls.Add(this.lblMrNumberTitle);
             this.gbRobotInfo.Controls.Add(this.lblMrNumberVal);
             this.gbRobotInfo.Controls.Add(this.lblFirmwareTitle);
             this.gbRobotInfo.Controls.Add(this.lblFirmwareVal);
-            this.gbRobotInfo.Controls.Add(this.lblOdometerTitle);
-            this.gbRobotInfo.Controls.Add(this.lblOdometerVal);
             this.gbRobotInfo.Controls.Add(this.lblErrorCodeTitle);
             this.gbRobotInfo.Controls.Add(this.lblErrorCodeVal);
+            this.gbRobotInfo.Controls.Add(this.lblTemperatureTitle);
+            this.gbRobotInfo.Controls.Add(this.lblTemperatureVal);
+            this.gbRobotInfo.Controls.Add(this.lblBatteryTitle);
+            this.gbRobotInfo.Controls.Add(this.lblBatteryVal);
+            this.gbRobotInfo.Controls.Add(this.lblChargingTitle);
+            this.gbRobotInfo.Controls.Add(this.lblChargingVal);
             this.gbRobotInfo.Location = new System.Drawing.Point(30, 20);
             this.gbRobotInfo.Name = "gbRobotInfo";
             this.gbRobotInfo.Size = new System.Drawing.Size(520, 380);
             this.gbRobotInfo.TabIndex = 0;
             this.gbRobotInfo.TabStop = false;
-            this.gbRobotInfo.Text = "MR Information";
-            // 
-            // lblIpTitle
-            // 
-            this.lblIpTitle.Location = new System.Drawing.Point(30, 45);
-            this.lblIpTitle.Name = "lblIpTitle";
-            this.lblIpTitle.Size = new System.Drawing.Size(150, 30);
-            this.lblIpTitle.TabIndex = 0;
-            this.lblIpTitle.Text = "IP Address :";
-            // 
-            // lblIpVal
-            // 
-            this.lblIpVal.Location = new System.Drawing.Point(200, 45);
-            this.lblIpVal.Name = "lblIpVal";
-            this.lblIpVal.Size = new System.Drawing.Size(300, 30);
-            this.lblIpVal.TabIndex = 1;
-            this.lblIpVal.Text = "192.168.1.100";
+            this.gbRobotInfo.Text = "MR Status";
             // 
             // lblMrNumberTitle
             // 
-            this.lblMrNumberTitle.Location = new System.Drawing.Point(30, 105);
+            this.lblMrNumberTitle.Location = new System.Drawing.Point(30, 45);
             this.lblMrNumberTitle.Name = "lblMrNumberTitle";
             this.lblMrNumberTitle.Size = new System.Drawing.Size(150, 30);
             this.lblMrNumberTitle.TabIndex = 2;
@@ -126,7 +104,7 @@
             // 
             // lblMrNumberVal
             // 
-            this.lblMrNumberVal.Location = new System.Drawing.Point(200, 105);
+            this.lblMrNumberVal.Location = new System.Drawing.Point(200, 45);
             this.lblMrNumberVal.Name = "lblMrNumberVal";
             this.lblMrNumberVal.Size = new System.Drawing.Size(300, 30);
             this.lblMrNumberVal.TabIndex = 3;
@@ -134,7 +112,7 @@
             // 
             // lblFirmwareTitle
             // 
-            this.lblFirmwareTitle.Location = new System.Drawing.Point(30, 165);
+            this.lblFirmwareTitle.Location = new System.Drawing.Point(30, 105);
             this.lblFirmwareTitle.Name = "lblFirmwareTitle";
             this.lblFirmwareTitle.Size = new System.Drawing.Size(150, 30);
             this.lblFirmwareTitle.TabIndex = 4;
@@ -142,31 +120,15 @@
             // 
             // lblFirmwareVal
             // 
-            this.lblFirmwareVal.Location = new System.Drawing.Point(200, 165);
+            this.lblFirmwareVal.Location = new System.Drawing.Point(200, 105);
             this.lblFirmwareVal.Name = "lblFirmwareVal";
             this.lblFirmwareVal.Size = new System.Drawing.Size(300, 30);
             this.lblFirmwareVal.TabIndex = 5;
             this.lblFirmwareVal.Text = "v3.2.1";
             // 
-            // lblOdometerTitle
-            // 
-            this.lblOdometerTitle.Location = new System.Drawing.Point(30, 225);
-            this.lblOdometerTitle.Name = "lblOdometerTitle";
-            this.lblOdometerTitle.Size = new System.Drawing.Size(150, 30);
-            this.lblOdometerTitle.TabIndex = 6;
-            this.lblOdometerTitle.Text = "Odometer :";
-            // 
-            // lblOdometerVal
-            // 
-            this.lblOdometerVal.Location = new System.Drawing.Point(200, 225);
-            this.lblOdometerVal.Name = "lblOdometerVal";
-            this.lblOdometerVal.Size = new System.Drawing.Size(300, 30);
-            this.lblOdometerVal.TabIndex = 7;
-            this.lblOdometerVal.Text = "12,345 m";
-            // 
             // lblErrorCodeTitle
             // 
-            this.lblErrorCodeTitle.Location = new System.Drawing.Point(30, 285);
+            this.lblErrorCodeTitle.Location = new System.Drawing.Point(30, 165);
             this.lblErrorCodeTitle.Name = "lblErrorCodeTitle";
             this.lblErrorCodeTitle.Size = new System.Drawing.Size(150, 30);
             this.lblErrorCodeTitle.TabIndex = 8;
@@ -175,131 +137,118 @@
             // lblErrorCodeVal
             // 
             this.lblErrorCodeVal.ForeColor = System.Drawing.Color.ForestGreen;
-            this.lblErrorCodeVal.Location = new System.Drawing.Point(200, 285);
+            this.lblErrorCodeVal.Location = new System.Drawing.Point(200, 165);
             this.lblErrorCodeVal.Name = "lblErrorCodeVal";
             this.lblErrorCodeVal.Size = new System.Drawing.Size(300, 30);
             this.lblErrorCodeVal.TabIndex = 9;
             this.lblErrorCodeVal.Text = "None";
             // 
+            // lblTemperatureTitle
+            // 
+            this.lblTemperatureTitle.Location = new System.Drawing.Point(30, 225);
+            this.lblTemperatureTitle.Name = "lblTemperatureTitle";
+            this.lblTemperatureTitle.Size = new System.Drawing.Size(150, 30);
+            this.lblTemperatureTitle.TabIndex = 10;
+            this.lblTemperatureTitle.Text = "Temperature :";
+            // 
+            // lblTemperatureVal
+            // 
+            this.lblTemperatureVal.Location = new System.Drawing.Point(200, 225);
+            this.lblTemperatureVal.Name = "lblTemperatureVal";
+            this.lblTemperatureVal.Size = new System.Drawing.Size(300, 30);
+            this.lblTemperatureVal.TabIndex = 11;
+            this.lblTemperatureVal.Text = "35.2 °C";
+            // 
+            // lblBatteryTitle
+            // 
+            this.lblBatteryTitle.Location = new System.Drawing.Point(30, 285);
+            this.lblBatteryTitle.Name = "lblBatteryTitle";
+            this.lblBatteryTitle.Size = new System.Drawing.Size(150, 30);
+            this.lblBatteryTitle.TabIndex = 12;
+            this.lblBatteryTitle.Text = "Battery :";
+            // 
+            // lblBatteryVal
+            // 
+            this.lblBatteryVal.Location = new System.Drawing.Point(200, 285);
+            this.lblBatteryVal.Name = "lblBatteryVal";
+            this.lblBatteryVal.Size = new System.Drawing.Size(300, 30);
+            this.lblBatteryVal.TabIndex = 13;
+            this.lblBatteryVal.Text = "- %";
+            // 
+            // lblChargingTitle
+            // 
+            this.lblChargingTitle.Location = new System.Drawing.Point(30, 345);
+            this.lblChargingTitle.Name = "lblChargingTitle";
+            this.lblChargingTitle.Size = new System.Drawing.Size(150, 30);
+            this.lblChargingTitle.TabIndex = 14;
+            this.lblChargingTitle.Text = "Charging :";
+            // 
+            // lblChargingVal
+            // 
+            this.lblChargingVal.Location = new System.Drawing.Point(200, 345);
+            this.lblChargingVal.Name = "lblChargingVal";
+            this.lblChargingVal.Size = new System.Drawing.Size(300, 30);
+            this.lblChargingVal.TabIndex = 15;
+            this.lblChargingVal.Text = "-";
+            // 
             // gbRobotControl
             // 
-            this.gbRobotControl.Controls.Add(this.BT_E84Test);
-            this.gbRobotControl.Controls.Add(this.BT_InstantTest);
-            this.gbRobotControl.Controls.Add(this.BT_OrderTest);
             this.gbRobotControl.Controls.Add(this.mrBuffer1);
             this.gbRobotControl.Location = new System.Drawing.Point(580, 20);
             this.gbRobotControl.Name = "gbRobotControl";
-            this.gbRobotControl.Size = new System.Drawing.Size(520, 380);
+            this.gbRobotControl.Size = new System.Drawing.Size(520, 305);
             this.gbRobotControl.TabIndex = 1;
             this.gbRobotControl.TabStop = false;
             this.gbRobotControl.Text = "MR Buffer";
             // 
+            // BT_InstantTest
+            // 
+            this.BT_InstantTest.Font = new System.Drawing.Font("微軟正黑體", 10F);
+            this.BT_InstantTest.Location = new System.Drawing.Point(580, 342);
+            this.BT_InstantTest.Name = "BT_InstantTest";
+            this.BT_InstantTest.Size = new System.Drawing.Size(115, 30);
+            this.BT_InstantTest.TabIndex = 15;
+            this.BT_InstantTest.Text = "InstantTest";
+            this.BT_InstantTest.UseVisualStyleBackColor = true;
+            this.BT_InstantTest.Click += new System.EventHandler(this.BT_InstantTest_Click);
+            // 
+            // BT_OrderTest
+            // 
+            this.BT_OrderTest.Font = new System.Drawing.Font("微軟正黑體", 10F);
+            this.BT_OrderTest.Location = new System.Drawing.Point(715, 342);
+            this.BT_OrderTest.Name = "BT_OrderTest";
+            this.BT_OrderTest.Size = new System.Drawing.Size(115, 30);
+            this.BT_OrderTest.TabIndex = 14;
+            this.BT_OrderTest.Text = "OrderTest";
+            this.BT_OrderTest.UseVisualStyleBackColor = true;
+            this.BT_OrderTest.Click += new System.EventHandler(this.BT_OrderTest_Click);
+            // 
             // mrBuffer1
             // 
             this.mrBuffer1.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.mrBuffer1.Location = new System.Drawing.Point(14, 102);
+            this.mrBuffer1.Location = new System.Drawing.Point(6, 23);
             this.mrBuffer1.Name = "mrBuffer1";
             this.mrBuffer1.Size = new System.Drawing.Size(492, 272);
             this.mrBuffer1.TabIndex = 17;
             // 
-            // gbMotorStatus
+            // gbMotorStatus (左下角：E84 Monitor，單一 E84 整合面板入口)
             // 
-            this.gbMotorStatus.Controls.Add(this.lblLeftMotorTitle);
-            this.gbMotorStatus.Controls.Add(this.lblLeftMotorVal);
-            this.gbMotorStatus.Controls.Add(this.lblRightMotorTitle);
-            this.gbMotorStatus.Controls.Add(this.lblRightMotorVal);
-            this.gbMotorStatus.Controls.Add(this.lblTemperatureTitle);
-            this.gbMotorStatus.Controls.Add(this.lblTemperatureVal);
-            this.gbMotorStatus.Controls.Add(this.lblBatteryTitle);
-            this.gbMotorStatus.Controls.Add(this.lblBatteryVal);
-            this.gbMotorStatus.Controls.Add(this.lblChargingTitle);
-            this.gbMotorStatus.Controls.Add(this.lblChargingVal);
+            this.gbMotorStatus.Controls.Add(this.e84Panel1);
             this.gbMotorStatus.Location = new System.Drawing.Point(30, 420);
             this.gbMotorStatus.Name = "gbMotorStatus";
             this.gbMotorStatus.Size = new System.Drawing.Size(520, 390);
             this.gbMotorStatus.TabIndex = 2;
             this.gbMotorStatus.TabStop = false;
-            this.gbMotorStatus.Text = "MR Status";
+            this.gbMotorStatus.Text = "E84 Monitor";
             // 
-            // lblLeftMotorTitle
+            // e84Panel1
             // 
-            this.lblLeftMotorTitle.Location = new System.Drawing.Point(30, 60);
-            this.lblLeftMotorTitle.Name = "lblLeftMotorTitle";
-            this.lblLeftMotorTitle.Size = new System.Drawing.Size(150, 30);
-            this.lblLeftMotorTitle.TabIndex = 0;
-            this.lblLeftMotorTitle.Text = "Left Motor :";
-            // 
-            // lblLeftMotorVal
-            // 
-            this.lblLeftMotorVal.Location = new System.Drawing.Point(200, 60);
-            this.lblLeftMotorVal.Name = "lblLeftMotorVal";
-            this.lblLeftMotorVal.Size = new System.Drawing.Size(300, 30);
-            this.lblLeftMotorVal.TabIndex = 1;
-            this.lblLeftMotorVal.Text = "0 RPM";
-            // 
-            // lblRightMotorTitle
-            // 
-            this.lblRightMotorTitle.Location = new System.Drawing.Point(30, 130);
-            this.lblRightMotorTitle.Name = "lblRightMotorTitle";
-            this.lblRightMotorTitle.Size = new System.Drawing.Size(150, 30);
-            this.lblRightMotorTitle.TabIndex = 2;
-            this.lblRightMotorTitle.Text = "Right Motor :";
-            // 
-            // lblRightMotorVal
-            // 
-            this.lblRightMotorVal.Location = new System.Drawing.Point(200, 130);
-            this.lblRightMotorVal.Name = "lblRightMotorVal";
-            this.lblRightMotorVal.Size = new System.Drawing.Size(300, 30);
-            this.lblRightMotorVal.TabIndex = 3;
-            this.lblRightMotorVal.Text = "0 RPM";
-            // 
-            // lblTemperatureTitle
-            // 
-            this.lblTemperatureTitle.Location = new System.Drawing.Point(30, 200);
-            this.lblTemperatureTitle.Name = "lblTemperatureTitle";
-            this.lblTemperatureTitle.Size = new System.Drawing.Size(150, 30);
-            this.lblTemperatureTitle.TabIndex = 4;
-            this.lblTemperatureTitle.Text = "Temperature :";
-            // 
-            // lblTemperatureVal
-            // 
-            this.lblTemperatureVal.Location = new System.Drawing.Point(200, 200);
-            this.lblTemperatureVal.Name = "lblTemperatureVal";
-            this.lblTemperatureVal.Size = new System.Drawing.Size(300, 30);
-            this.lblTemperatureVal.TabIndex = 5;
-            this.lblTemperatureVal.Text = "35.2 °C";
-            // 
-            // lblBatteryTitle
-            // 
-            this.lblBatteryTitle.Location = new System.Drawing.Point(30, 270);
-            this.lblBatteryTitle.Name = "lblBatteryTitle";
-            this.lblBatteryTitle.Size = new System.Drawing.Size(150, 30);
-            this.lblBatteryTitle.TabIndex = 6;
-            this.lblBatteryTitle.Text = "Battery :";
-            // 
-            // lblBatteryVal
-            // 
-            this.lblBatteryVal.Location = new System.Drawing.Point(200, 270);
-            this.lblBatteryVal.Name = "lblBatteryVal";
-            this.lblBatteryVal.Size = new System.Drawing.Size(300, 30);
-            this.lblBatteryVal.TabIndex = 7;
-            this.lblBatteryVal.Text = "- %";
-            // 
-            // lblChargingTitle
-            // 
-            this.lblChargingTitle.Location = new System.Drawing.Point(30, 330);
-            this.lblChargingTitle.Name = "lblChargingTitle";
-            this.lblChargingTitle.Size = new System.Drawing.Size(150, 30);
-            this.lblChargingTitle.TabIndex = 8;
-            this.lblChargingTitle.Text = "Charging :";
-            // 
-            // lblChargingVal
-            // 
-            this.lblChargingVal.Location = new System.Drawing.Point(200, 330);
-            this.lblChargingVal.Name = "lblChargingVal";
-            this.lblChargingVal.Size = new System.Drawing.Size(300, 30);
-            this.lblChargingVal.TabIndex = 9;
-            this.lblChargingVal.Text = "-";
+            this.e84Panel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.e84Panel1.Font = new System.Drawing.Font("微軟正黑體", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
+            this.e84Panel1.Location = new System.Drawing.Point(3, 23);
+            this.e84Panel1.Name = "e84Panel1";
+            this.e84Panel1.Size = new System.Drawing.Size(514, 362);
+            this.e84Panel1.TabIndex = 0;
             // 
             // gbSensorStatus
             // 
@@ -313,9 +262,16 @@
             // 
             // urRobot1
             // 
+            this.urRobot1.Busy = false;
+            this.urRobot1.Connect = false;
+            this.urRobot1.ControlState = MobileRobot.UR_Robot.ToolControlState.Offline;
+            this.urRobot1.CurrentAction = "Idle";
             this.urRobot1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.urRobot1.Font = new System.Drawing.Font("微軟正黑體", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
+            this.urRobot1.Location = new System.Drawing.Point(3, 25);
+            this.urRobot1.Lock = false;
             this.urRobot1.Name = "urRobot1";
+            this.urRobot1.Size = new System.Drawing.Size(514, 362);
             this.urRobot1.TabIndex = 0;
             // 
             // gbMqttAndMission
@@ -559,45 +515,14 @@
             this.lblCurrentPointVal.TabIndex = 9;
             this.lblCurrentPointVal.Text = "-";
             // 
-            // BT_OrderTest
-            // 
-            this.BT_OrderTest.Font = new System.Drawing.Font("微軟正黑體", 10F);
-            this.BT_OrderTest.Location = new System.Drawing.Point(34, 66);
-            this.BT_OrderTest.Name = "BT_OrderTest";
-            this.BT_OrderTest.Size = new System.Drawing.Size(115, 30);
-            this.BT_OrderTest.TabIndex = 14;
-            this.BT_OrderTest.Text = "OrderTest";
-            this.BT_OrderTest.UseVisualStyleBackColor = true;
-            this.BT_OrderTest.Click += new System.EventHandler(this.BT_OrderTest_Click);
-            // 
-            // BT_InstantTest
-            // 
-            this.BT_InstantTest.Font = new System.Drawing.Font("微軟正黑體", 10F);
-            this.BT_InstantTest.Location = new System.Drawing.Point(204, 66);
-            this.BT_InstantTest.Name = "BT_InstantTest";
-            this.BT_InstantTest.Size = new System.Drawing.Size(115, 30);
-            this.BT_InstantTest.TabIndex = 15;
-            this.BT_InstantTest.Text = "InstantTest";
-            this.BT_InstantTest.UseVisualStyleBackColor = true;
-            this.BT_InstantTest.Click += new System.EventHandler(this.BT_InstantTest_Click);
-            // 
-            // BT_E84Test
-            // 
-            this.BT_E84Test.Font = new System.Drawing.Font("微軟正黑體", 10F);
-            this.BT_E84Test.Location = new System.Drawing.Point(374, 66);
-            this.BT_E84Test.Name = "BT_E84Test";
-            this.BT_E84Test.Size = new System.Drawing.Size(115, 30);
-            this.BT_E84Test.TabIndex = 16;
-            this.BT_E84Test.Text = "E84 TS";
-            this.BT_E84Test.UseVisualStyleBackColor = true;
-            this.BT_E84Test.Click += new System.EventHandler(this.BT_E84Test_Click);
-            // 
             // MRControl
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
             this.Controls.Add(this.gbRobotInfo);
             this.Controls.Add(this.gbRobotControl);
+            this.Controls.Add(this.BT_InstantTest);
+            this.Controls.Add(this.BT_OrderTest);
             this.Controls.Add(this.gbMotorStatus);
             this.Controls.Add(this.gbSensorStatus);
             this.Controls.Add(this.gbMqttAndMission);
@@ -634,31 +559,24 @@
 
         // UI 元件宣告
         private System.Windows.Forms.GroupBox gbRobotInfo;
-        private System.Windows.Forms.Label lblIpTitle;
-        private System.Windows.Forms.Label lblIpVal;
         private System.Windows.Forms.Label lblMrNumberTitle;
         private System.Windows.Forms.Label lblMrNumberVal;
         private System.Windows.Forms.Label lblFirmwareTitle;
         private System.Windows.Forms.Label lblFirmwareVal;
-        private System.Windows.Forms.Label lblOdometerTitle;
-        private System.Windows.Forms.Label lblOdometerVal;
         private System.Windows.Forms.Label lblErrorCodeTitle;
         private System.Windows.Forms.Label lblErrorCodeVal;
-
-        private System.Windows.Forms.GroupBox gbRobotControl;
-        public MobileRobot.MR_Buffer mrBuffer1;
-
-        private System.Windows.Forms.GroupBox gbMotorStatus;
-        private System.Windows.Forms.Label lblLeftMotorTitle;
-        private System.Windows.Forms.Label lblLeftMotorVal;
-        private System.Windows.Forms.Label lblRightMotorTitle;
-        private System.Windows.Forms.Label lblRightMotorVal;
         private System.Windows.Forms.Label lblTemperatureTitle;
         private System.Windows.Forms.Label lblTemperatureVal;
         private System.Windows.Forms.Label lblBatteryTitle;
         private System.Windows.Forms.Label lblBatteryVal;
         private System.Windows.Forms.Label lblChargingTitle;
         private System.Windows.Forms.Label lblChargingVal;
+
+        private System.Windows.Forms.GroupBox gbRobotControl;
+        public MobileRobot.MR_Buffer mrBuffer1;
+
+        private System.Windows.Forms.GroupBox gbMotorStatus;
+        public MobileRobot.E84Panel e84Panel1;
 
         private System.Windows.Forms.GroupBox gbSensorStatus;
         public MobileRobot.UR_Robot urRobot1;
@@ -692,6 +610,5 @@
         public System.Windows.Forms.Button BT_MqttDisconnect;
         public System.Windows.Forms.Button BT_InstantTest;
         public System.Windows.Forms.Button BT_OrderTest;
-        public System.Windows.Forms.Button BT_E84Test;
     }
 }

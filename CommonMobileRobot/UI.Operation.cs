@@ -266,7 +266,11 @@ namespace AML
             SetOp(lblOpUrLink, ur.Connect ? "Connected" : "Offline", ur.Connect ? OpColorOk : OpColorNg);
             SetOp(lblOpUrControl, ur.ControlState.ToString(),
                 ur.ControlState == UR_Robot.ToolControlState.Remote ? OpColorOk : ur.ControlState == UR_Robot.ToolControlState.Local ? OpColorWarn : OpColorNg);
-            SetOp(lblOpUrState, !ur.Connect ? "Offline" : ur.Busy ? ur.CurrentAction : "Ready",
+            string urState = !ur.Connect ? "Offline"
+                : !ur.Busy ? "Ready"
+                : string.IsNullOrWhiteSpace(ur.CurrentAction) || ur.CurrentAction == "Idle" ? "Busy"
+                : ur.CurrentAction;
+            SetOp(lblOpUrState, urState,
                 !ur.Connect ? OpColorNg : ur.Busy ? Color.DodgerBlue : OpColorOk);
             SetOp(lblOpUrGripper, ur.GripperClosed == null ? "Unknown" : ur.GripperClosed == true ? "Clamp" : "Unclamp", OpColorText);
 

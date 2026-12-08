@@ -33,6 +33,7 @@ namespace AML.E84
 
         public E84Unit_Cantops[] E84_Unit;
         private int E84Count;
+        private bool simulationMode;
 
         //一台 Adam6350 (18DI/18DO) 同時控制兩個 RF E84
         public Adam6000s Adam6350;
@@ -50,10 +51,11 @@ namespace AML.E84
         //每個 E84: Setting/E84/E84_N/DIStart、DOStart (DI 取 6 點、DO 取 8 點，預設 #1=0/0)
         //E84 #2 (儲位資訊): Setting/E84/Station/Enable、StnDOStart(預設8，STN_1~7 以二進位表示 slot)、Valid2DO(預設15)、Go2DI(預設6)
         //Station 模式 (預設): 只有 E84 #1 做標準交握；E84 #2 不初始化交握狀態機/DIO (DO8~15 為 STN/VALID2)，只保留 RS232 ID/CH 設定
-        public void Initial(int e84Count = -1)
+        public void Initial(int e84Count = -1, bool simulation = false)
         {
             try
             {
+                simulationMode = simulation;
                 string LogPath = XML.Read("Setting", "Setting/Form1/Logfolder", "C:\\AML");
                 int LogCounterLimit = Convert.ToUInt16(XML.Read("Setting", "Setting/Form1/LogCountLimit", "200"));
                 int LogFolderLimit = Convert.ToUInt16(XML.Read("Setting", "Setting/Form1/LogFolderLimit", "30"));
@@ -119,9 +121,15 @@ namespace AML.E84
                 InitialRS232(node);
                 Task.Run(() =>
                 {
-                    System.Threading.Thread.Sleep(1000);
-                    //SELECT ON -> 設定 #1 -> 設定 #2 -> SELECT OFF
-                    SetAllE84Channels();
+                    lock (channelLock)
+                    {
+                        for (int i = 0; i < E84Count; i++)
+                            if (E84_Com[i] != null)
+                                OpenSerialPort(i);
+                        System.Threading.Thread.Sleep(1000);
+                        //SELECT ON -> 設定 #1 -> 設定 #2 -> SELECT OFF
+                        SetAllE84Channels();
+                    }
                 });
             }
             catch (Exception ex)
@@ -175,10 +183,7 @@ namespace AML.E84
                 c.SelectDO = Convert.ToInt32(XML.Read("Setting", n + "SelectDO", (Convert.ToInt32(XML.Read("Setting", n + "DOStart", (i * 8).ToString())) + 7).ToString()));
                 E84_RS232Cfg[i] = c;
                 if (c.ComPort != "")
-                {
                     E84_Com[i] = new SerialPort();
-                    OpenSerialPort(i);
-                }
                 WriteSystemLog(E84_Unit[i].Unitname + " RS232 " + c.ComPort + " " + c.BaudRate + " SELECT DO:" + c.SelectDO);
             }
         }
@@ -203,11 +208,20 @@ namespace AML.E84
                 com.StopBits = StopBits.One;
                 com.Open();
                 E84ActiveUnit1_WriteLog(2, name + " E84 RS232 連線成功 (" + c.ComPort + ")");
+                if (!simulationMode && !ClearOutputsExceptSelect())
+                {
+                    com.Close();
+                    E84ActiveUnit1_WriteLog(2, name + " RS232 已關閉：連線後 DO 清除失敗");
+                    E84ActiveControl_ErrorTrigger(index, 910, "RS232 連線後 DO 清除失敗");
+                    return false;
+                }
                 return true;
             }
             catch (Exception ex)
             {
                 E84ActiveUnit1_WriteLog(2, name + " 與 E84 RS232 連線失敗 (" + c.ComPort + "): " + ex.Message);
+                if (com.IsOpen)
+                    CloseSerialPort(index);
                 return false;
             }
         }
@@ -263,6 +277,62 @@ namespace AML.E84
             //回應: BC=2:569A-ID:CH:N:OHT ; 命令: BC=2:ID:CH:N:OHT
             string echo = data.Replace(":569A-", ":");
             return echo == cmd.Substring(1, cmd.Length - 4) ? 0 : 5;
+        }
+
+        public bool ClearOutputsExceptSelect()
+        {
+            lock (channelLock)
+            {
+                if (Adam6350 == null || !Adam6350.IsConnect || E84_RS232Cfg == null)
+                {
+                    E84ActiveUnit1_WriteLog(2, "E84 DO 清除失敗：ADAM 未連線或 E84 設定未完成");
+                    return false;
+                }
+
+                var selectDOs = new HashSet<int>(E84_RS232Cfg.Take(E84Count)
+                    .Where(c => c != null).Select(c => c.SelectDO));
+                for (int i = 0; i < HandshakeCount; i++)
+                    selectDOs.Add(E84_Unit[i].SelectOutputIndex);
+                if (E84Count == 0 || selectDOs.Count == 0 || selectDOs.Any(i => i < 0 || i >= Adam6350.DigitalOutputCount))
+                {
+                    E84ActiveUnit1_WriteLog(2, "E84 DO 清除失敗：SELECT DO 設定無效");
+                    return false;
+                }
+
+                for (int i = 0; i < HandshakeCount; i++)
+                    E84_Unit[i].InterruptForOutputClear();
+
+                bool success = ClearOutputChannels(Adam6350.DigitalOutputCount, selectDOs, i =>
+                {
+                    try
+                    {
+                        bool written = Adam6350.SetDO(i, false);
+                        E84ActiveUnit1_WriteLog(written ? 1 : 2,
+                            "E84 DO" + i + " OFF" + (written ? " 寫入成功" : " 寫入失敗"));
+                        return written;
+                    }
+                    catch (Exception ex)
+                    {
+                        E84ActiveUnit1_WriteLog(2, "E84 DO" + i + " OFF 寫入例外: " + ex.Message);
+                        return false;
+                    }
+                });
+                if (success)
+                    for (int i = 0; i < HandshakeCount; i++)
+                        E84_Unit[i].StationOutputsCleared();
+                E84ActiveUnit1_WriteLog(success ? 1 : 2,
+                    "E84 DO 清除" + (success ? "完成" : "失敗") + "，保留 SELECT DO:" + string.Join(",", selectDOs));
+                return success;
+            }
+        }
+
+        internal static bool ClearOutputChannels(int count, ISet<int> selectDOs, Func<int, bool> clearOutput)
+        {
+            bool success = true;
+            for (int i = 0; i < count; i++)
+                if (!selectDOs.Contains(i))
+                    success = clearOutput(i) && success;
+            return success;
         }
 
         //[修改] 直接指定 DO 編號，回傳是否寫入成功
@@ -498,17 +568,18 @@ namespace AML.E84
         }
 
         //DO Control
-        void E84ActiveUnit1_E84DOCtrl(int index, bool OnOff)
+        bool E84ActiveUnit1_E84DOCtrl(int index, bool OnOff)
         {
             if (Adam6350 == null || !Adam6350.IsConnect)
             {
                 E84ActiveUnit1_WriteLog(2, "E84 DO" + index + (OnOff ? " ON" : " OFF") + " 寫入失敗: ADAM 未連線");
-                return;
+                return false;
             }
 
             bool ok = Adam6350.SetDO(index, OnOff);
             E84ActiveUnit1_WriteLog(ok ? 1 : 2,
                 "E84 DO" + index + (OnOff ? " ON" : " OFF") + (ok ? " 寫入成功" : " 寫入失敗"));
+            return ok;
         }
 
         //User Control

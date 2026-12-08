@@ -141,6 +141,11 @@ namespace AML
             MR_PathFinder = Ref_MR_PathFinder;
             Mobile_Robot = Ref_Mobile_Robot;
 
+            if (MrmpLog != null)
+                MrmpLog.Dispose();
+            MrmpLog = new AML_LogPage();
+            _ = MrmpLog.Handle;
+
             MR_PathFinder.Initial();
             Mobile_Robot.Initial();
 
@@ -148,7 +153,7 @@ namespace AML
             int LogCounterLimit = Convert.ToUInt16(XML.Read("Setting/Form1/LogCountLimit", "200"));
             int LogFolderLimit = Convert.ToUInt16(XML.Read("Setting/Form1/LogFolderLimit", "30"));
             MrmpLog.Initial("MRMP", false, true, LogPath, LogCounterLimit, LogFolderLimit);
-
+            Log.Add(MrmpLog);
 
             //===== 事件註冊 =====
 
@@ -832,9 +837,9 @@ namespace AML
             {
                 string id = st.GetE84Id(u);
                 int? ch = st.GetE84Ch(u);
-                if (string.IsNullOrWhiteSpace(id) || !ch.HasValue) continue;
-                ids[u] = id.Trim();
-                chs[u] = ch;
+                if (string.IsNullOrWhiteSpace(id) && !ch.HasValue) continue;
+                if (!string.IsNullOrWhiteSpace(id)) ids[u] = id.Trim();
+                if (ch.HasValue) chs[u] = ch;
             }
             E84Log($"站點 {st.StationId} 切換 ID/CH：E84_1={ids[0]}/{chs[0]}，E84_2={ids[1]}/{chs[1]}");
             if (!RunWithTimeout(() => Mobile_Robot.E84SetStationChannelsAsync(ids, chs), E84ChannelTimeoutMs, "E84 切換 ID/CH"))
@@ -856,7 +861,8 @@ namespace AML
         {
             reason = null;
             E84Log($"交握開始：{(acquire ? "Unload(取)" : "Load(放)")} slot {stationSlot}，CONT={(cont ? "ON" : "OFF")}, 等待 E84 GO/HO_AV 後輸出 CS_0");
-            bool ready = RunWithTimeout(() => RunAllE84(units, u => Mobile_Robot.E84StationStartAsync(u, acquire, stationSlot, cont)),
+            bool cycle_acquire = true;  // 交握流程中，預設 E84 request 均為 uload
+            bool ready = RunWithTimeout(() => RunAllE84(units, u => Mobile_Robot.E84StationStartAsync(u, cycle_acquire, stationSlot, cont)),
                 MrmpInt("E84TimeoutSec", 120) * 1000, "E84 交握");
             if (!ready) { reason = "E84Fail"; E84Log("交握失敗 (未到 READY)", true); return false; }
             if (!RunWithTimeout(() => RunAllE84(units, u => Mobile_Robot.E84TransferStartAsync(u)), SendTimeoutMs, "E84 TransferStart")) { reason = "E84TransferStartFail"; E84Log("交握開始取放失敗", true); return false; }
@@ -1107,7 +1113,7 @@ namespace AML
                     }
                 }
                 ValidateCycleBuffer();
-                CycleMovePoseAndWait();
+                CycleHomeAndWait();
             }
             finally
             {
@@ -1133,7 +1139,7 @@ namespace AML
                 var stations = LoadCycleStations(e84Enable);
                 CycleTime = 0;
                 CheckCycleReady();
-                CycleMovePoseAndWait();
+                CycleHomeAndWait();
                 while (!BreakFlag)
                 {
                     Log.WriteSystemLog("Cycle", $"開始 Cycle {CycleTime + 1}");
@@ -1153,7 +1159,7 @@ namespace AML
                         if (c.Station.IsChargeStation)
                         {
                             WaitCycleCharge(normalChargeSec, lowChargeSec, lowChargeThresholdPercent);
-                            CycleMovePoseAndWait();
+                            CycleHomeAndWait();
                         }
                         else
                             CycleTransferStation(c.Station, e84Enable);
@@ -1223,15 +1229,15 @@ namespace AML
             RefreshSystem();
         }
         //=====Cycle Check=====
-        private void CycleMovePoseAndWait()
+        private void CycleHomeAndWait()
         {
             if (BreakFlag) throw new OperationCanceledException();
             UR_Robot ur = Mobile_Robot.UR;
             if (ur == null) throw new Exception("UR 未初始化，禁止 MR 移動");
-            Log.WriteSystemLog("Cycle", "MR 移動前執行 MovePose，等待安全點位完成");
-            if (!UrRunAndWait(UR_Robot.URCommand.MovePose, null, 0, Math.Max(1, ur.TimeOut) * 1000, out string reason))
-                throw new Exception("MovePose 失敗，禁止 MR 移動：" + reason);
-            Log.WriteSystemLog("Cycle", "MovePose 安全點位完成，允許 MR 移動");
+            Log.WriteSystemLog("Cycle", "MR 移動前執行 Home，等待安全點位完成");
+            if (!UrRunAndWait(UR_Robot.URCommand.Home, null, 0, Math.Max(1, ur.TimeOut) * 1000, out string reason))
+                throw new Exception("Home 失敗，禁止 MR 移動：" + reason);
+            Log.WriteSystemLog("Cycle", "Home 安全點位完成，允許 MR 移動");
         }
 
         private static int ReadCycleChargeSeconds(string name, int defaultValue)
@@ -1569,17 +1575,17 @@ namespace AML
             if (ur == null) { reason = "UrNotReady"; return false; }
             UR_Robot.RobotStageType stage;
             if (!TryGetUrStage(st, out stage)) { reason = "UrStageInvalid:" + (st?.UrStage ?? ""); return false; }
-            if (ur.IsHome != true)
+            if (ur.IsStandby != true)
             {
                 if (BreakFlag) { reason = "Break"; return false; }
-                Log.WriteSystemLog(ModuleName, "UR 不在 Home (" + (ur.IsHome == null ? "Unknown" : "NoHome") + ")，先執行 Home");
-                if (!UrRunAndWait(UR_Robot.URCommand.Home, null, 0, Math.Max(1, ur.TimeOut) * 1000, out reason))
+                Log.WriteSystemLog(ModuleName, "UR 不在 Standby (" + (ur.IsStandby == null ? "Unknown" : "NoStandby") + ")，先執行 Standby");
+                if (!UrRunAndWait(UR_Robot.URCommand.Standby, null, 0, Math.Max(1, ur.TimeOut) * 1000, out reason))
                 {
-                    reason = "UrHomeFail:" + (reason ?? "");
+                    reason = "UrStandbyFail:" + (reason ?? "");
                     return false;
                 }
-                if (ur.IsHome != true) { reason = "UrNotHome"; return false; }
-                Log.WriteSystemLog(ModuleName, "UR Home 完成，開始 Transfer");
+                if (ur.IsStandby != true) { reason = "UrNotStandby"; return false; }
+                Log.WriteSystemLog(ModuleName, "UR Standby 完成，開始 Transfer");
             }
             bool sent = false;
             MethodInvoker send = delegate ()

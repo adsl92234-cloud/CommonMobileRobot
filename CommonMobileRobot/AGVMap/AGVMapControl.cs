@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Windows.Forms;
 using AML;
 
@@ -166,6 +167,7 @@ namespace AGVMap
         }
         /// <summary>MR 外形 (mm)，讀取 Setting/AGVMap/MrLength、MrWidth、SafeMargin、RefOffsetX、RefOffsetY。</summary>
         public MrFootprint Footprint { get; } = new MrFootprint();
+        private MrDisplayBasePosition _displayBasePosition = MrDisplayBasePosition.Center;
 
         // ============ Free 模式 ============
         private readonly List<RoutePoint> _freePoints = new List<RoutePoint>();
@@ -291,7 +293,9 @@ namespace AGVMap
 
         public void Initial()
         {
-            string MapPath = XML.Read("Setting", "Setting/AGVMap/MapPath", "GT_Map1104.txt");
+            string MapUrl = XML.Read("Setting", "Setting/AGVMap/MapUrl", "http://192.168.68.68/api/get_map_tsm");
+            string MapPath = XML.Read("Setting", "Setting/AGVMap/MapPath", "TSMCMAP.txt");
+            string MapSource = string.IsNullOrWhiteSpace(MapUrl) ? MapPath : MapUrl.Trim();
             string LogPath = XML.Read("Setting", "Setting/Form1/Logfolder", "D:\\AML");
             int LogCounterLimit = Convert.ToUInt16(XML.Read("Setting", "Setting/Form1/LogCountLimit", "200"));
             int LogFolderLimit = Convert.ToUInt16(XML.Read("Setting", "Setting/Form1/LogFolderLimit", "30"));
@@ -305,11 +309,19 @@ namespace AGVMap
             Footprint.MarginMm = ReadSettingDouble("Setting/AGVMap/SafeMargin", Footprint.MarginMm, 0);
             Footprint.RefOffsetXMm = ReadSettingDouble("Setting/AGVMap/RefOffsetX", Footprint.RefOffsetXMm, double.MinValue);
             Footprint.RefOffsetYMm = ReadSettingDouble("Setting/AGVMap/RefOffsetY", Footprint.RefOffsetYMm, double.MinValue);
+            string basePosition = XML.Read("Setting", "Setting/AGVMap/MrDisplayBasePosition", "Center").Trim();
+            if (!Enum.TryParse(basePosition, true, out _displayBasePosition) ||
+                !Enum.IsDefined(typeof(MrDisplayBasePosition), _displayBasePosition) ||
+                !string.Equals(basePosition, _displayBasePosition.ToString(), StringComparison.OrdinalIgnoreCase))
+            {
+                Log.WriteSystemLog(ModuleName, "MrDisplayBasePosition 設定無效：" + basePosition + "，基座顯示於中心。");
+                _displayBasePosition = MrDisplayBasePosition.Center;
+            }
             UnknownCostFactor = ReadSettingDouble("Setting/AGVMap/UnknownCostFactor", UnknownCostFactor, 1);
             AStarMaxNodes = (int)ReadSettingDouble("Setting/AGVMap/AStarMaxNodes", AStarMaxNodes, 0);
-            bool MapSuccess = LoadMap(MapPath);
+            bool MapSuccess = LoadMap(MapSource);
             if (MapSuccess)
-                Log.Write(ModuleName, "啟用路徑規劃，預設地圖：" + MapPath);
+                Log.Write(ModuleName, "啟用路徑規劃，地圖來源：" + MapSource);
             else
                 Log.WriteSystemLog(ModuleName, "地圖載入失敗，無法執行路徑規劃");
         }
@@ -327,7 +339,20 @@ namespace AGVMap
         {
             try
             {
-                if (File.Exists(jsonOrFilePath))
+                Uri mapUri;
+                if (Uri.TryCreate(jsonOrFilePath, UriKind.Absolute, out mapUri) &&
+                    (mapUri.Scheme == Uri.UriSchemeHttp || mapUri.Scheme == Uri.UriSchemeHttps))
+                {
+                    var request = (HttpWebRequest)WebRequest.Create(mapUri);
+                    request.Method = "GET";
+                    request.Timeout = 10000;
+                    request.ReadWriteTimeout = 10000;
+                    using (var response = (HttpWebResponse)request.GetResponse())
+                    using (var stream = response.GetResponseStream())
+                    using (var reader = new StreamReader(stream))
+                        jsonOrFilePath = reader.ReadToEnd();
+                }
+                else if (File.Exists(jsonOrFilePath))
                     jsonOrFilePath = File.ReadAllText(jsonOrFilePath);
                 LoadMapInternal(jsonOrFilePath);
                 Log.WriteSystemLog(ModuleName, "地圖載入成功");
@@ -346,7 +371,12 @@ namespace AGVMap
             _mapData = new MapDataManager();
             _mapData.LoadFromJson(json);
 
-            _renderer = new MapRenderer(_mapData);
+            _renderer = new MapRenderer(_mapData)
+            {
+                Footprint = Footprint,
+                MmPerMapUnit = MmPerPixel,
+                DisplayBasePosition = _displayBasePosition
+            };
 
             if (_mapData.Format == "GT Map Format")
                 {

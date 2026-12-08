@@ -15,13 +15,19 @@
 
   </AlarmPage>
   <AGVMap>
-    <MapPath value="GT MAP Cycle 1202.txt" />    <!-- 預設地圖檔 -->
+    <MapUrl value="http://192.168.68.68/api/get_map_tsm" /> <!-- 地圖 API 網址；空白時使用 MapPath，GT : http://192.168.68.68/api/get_map_tsm -->
+    <MapPath value="1208 GT MAP.txt" />    <!-- 預設地圖檔 -->
     <MmPerPixel value="20" />             <!-- 地圖解析度 (mm/pixel) -->
     <SafeMargin value="50" />             <!-- 車體外擴安全距離 (mm) -->
     <MrLength value="940" />              <!-- 車體長度，前進方向 (mm) -->
-    <MrWidth value="605" />               <!-- 車體寬度，側向 (mm) -->
+    <MrWidth value="510" />               <!-- 車體寬度，側向 (mm) -->
     <RefOffsetX value="100" />              <!-- 參考點相對車體中心偏移 (mm)，+ = 車頭前方 -->
     <RefOffsetY value="0" />              <!-- 參考點相對車體中心偏移 (mm)，+ = 車頭右側 -->
+    <!-- 地圖上 Robot 基座深灰色圓點的位置，僅影響顯示，不影響 MR 定位或避障：
+         FrontRight / FrontCenter / FrontLeft：右前 / 中前 / 左前
+         MiddleRight / Center / MiddleLeft：右中 / 中心 / 左中
+         RearRight / RearCenter / RearLeft：右後 / 中後 / 左後 --> 
+    <MrDisplayBasePosition value="FrontRight" />
     <!--
       AStarMaxNodes：A* 最大展開節點數 (位置 × 8 朝向 狀態)，超過即判定規劃失敗；0 = 不限制。
       點位距離與節點數關係：
@@ -89,9 +95,9 @@
     <ListenIP value="0.0.0.0" />           <!-- Socket Server 監聽 IP -->
     <Port value="3001" />                  <!-- Socket Server Port -->
     <TimeOut value="600" />                 <!-- 指令逾時 (秒)，從送出 Cmd 開始計時 -->
-    <DashboardIP value="" />               <!-- UR 控制器 IP (Dashboard Server)，空白不連線 -->
+    <DashboardIP value="192.168.8.138" />               <!-- UR 控制器 IP (Dashboard Server)，空白不連線 -->
     <DashboardPort value="29999" />        <!-- Dashboard Server Port -->
-    <DashboardProgram value="Main.urp" />  <!-- 主程式，子資料夾填 MR/Main.urp -->
+    <DashboardProgram value="\GT\1204\1204.urp" />  <!-- 主程式，子資料夾填 MR/Main.urp -->
     <DashboardTimeOut value="60" />        <!-- 等待上電/解煞車/程式狀態逾時 (秒) -->
   </UR_Robot>
   <E84>
@@ -99,12 +105,12 @@
     <AdamPort value="502" />              <!-- Modbus TCP Port -->
     <Count value="2" />                   <!-- E84 數量 (最多 2) -->
     <Simulation value="1" />              <!-- 1 = E84 模擬 (不連 Adam，只寫 Active 訊號 Log) -->
-    <TD0 value="1000" />                  <!-- ms -->
-    <TA1 value="2000" />                  <!-- ms -->
-    <TA2 value="2000" />                  <!-- ms -->
-    <TA3 value="2000" />                  <!-- ms -->
-    <TA6 value="60000" />                 <!-- ms -->
-    <WaitHOon value="3000" />             <!-- ms -->
+    <TD0 value="100000" />                  <!-- ms -->
+    <TA1 value="200000" />                  <!-- ms -->
+    <TA2 value="200000" />                  <!-- ms -->
+    <TA3 value="200000" />                  <!-- ms -->
+    <TA6 value="600000" />                 <!-- ms -->
+    <WaitHOon value="300000" />             <!-- ms -->
     <E84_1>
       <DIStart value="0" />               <!-- DI 0~5: L_REQ,U_REQ,READY,HO_AVBL,ES,GO -->
       <DOStart value="0" />               <!-- DO 0~7: VALID,CS0,TR_REQ,BUSY,COMPT,SELECT,CONT,CS1 -->

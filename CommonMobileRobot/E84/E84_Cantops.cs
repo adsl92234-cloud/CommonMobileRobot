@@ -52,7 +52,7 @@ namespace AML.E84
             SimulationMode = simulation;
             _E84Count = E84_count;
 
-            e84Control_Cantops1.Initial(E84_count);
+            e84Control_Cantops1.Initial(E84_count, simulation);
             e84Control_Cantops1.WriteLogEvt += E84ActiveControl1_WriteLogEvt;
             e84Control_Cantops1.E84ActiveEvent += E84ActiveControl1_E84ActiveEvent;
             e84Control_Cantops1.E84ActiveErrorTrigger += E84ActiveControl1_E84ActiveErrorTrigger;
@@ -209,6 +209,13 @@ namespace AML.E84
             if (SimulationMode)
                 return SimOk("SetChannel", index);
             return e84Control_Cantops1.SetE84Channel(index);
+        }
+
+        public bool ClearOutputsExceptSelect()
+        {
+            if (SimulationMode)
+                return SimOk("ClearOutputsExceptSelect", 0);
+            return e84Control_Cantops1.ClearOutputsExceptSelect();
         }
 
         /// <summary>依站點切換各 E84 的 ID/CH，共用 SELECT 所以一次 SELECT ON 內整組設定</summary>
@@ -410,5 +417,8 @@ namespace AML.E84
             //_result = e84ActiveControl1.E84_Unit[index].Ho_Av;
             return e84Control_Cantops1.E84_Unit[index].Ho_Av;
         }
+
+        /// <summary>供 E84Panel 顯示用：底層各 E84 Unit (僅供讀取訊號狀態，不應由外部直接操作)</summary>
+        public E84Unit_Cantops[] E84_Unit { get { return e84Control_Cantops1.E84_Unit; } }
     }
 }

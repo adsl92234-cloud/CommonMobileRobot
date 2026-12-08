@@ -22,13 +22,17 @@ namespace AML
 
         private WT_MsgBox MsgBox = new WT_MsgBox();
         private AML_LogPage OperationLog = new AML_LogPage();
+        private StationEditControl stationEdit;
+        private bool mrStationTableReady;
+        private bool stationPromptPending;
+        private bool stationPromptScheduled;
         //=====Setting=====
         private int Idle_time = 900;
         private int UserLevel = 0;
 
 
         //===== 變數 =====
-        private string AML_Version = "V1.0.20261204.10"; // 版本號
+        private string AML_Version = "V1.0.20261208.22"; // 版本號
 
         public UI()
         {
@@ -41,6 +45,7 @@ namespace AML
         private void MobileRobotUI_Load(object sender, EventArgs e)
         {
             MsgBox.Owner = this;
+            ALM_Page.Owner = this;
             if (Check_ExeOpen())
             {
                 MessageBox.Show("AML UI已開啟，請確認右下角Icon");
@@ -68,9 +73,9 @@ namespace AML
             Core.Initial(Log, agvMapControl1, mrControl1);
             Log.Add(mrControl1.Log);
             Log.Add(agvMapControl1.Log);
-            Log.Add(Core.MrmpLog);
             Log.Add(mrControl1.urRobot1.Log);
             Log.Add(mrControl1.E84Cantops.Log);
+            Log.Add(ALM_Page.Log);
             InitialOperationPage();
 
             ALM_Page.VisibleChanged += new EventHandler(ALM_Page_VisibleChanged);
@@ -83,6 +88,8 @@ namespace AML
             Log.WriteSystemLog("System", "=================================================");
             Log.WriteSystemLog("System", "操作介面已啟動（" + VersionLabel.Text + "）");
             AutoLogIn(sender, e);
+            stationPromptPending = true;
+            ScheduleStationPrompt();
         }
 
         private bool Check_ExeOpen()
@@ -142,13 +149,81 @@ namespace AML
 
         private void BuildStationSetting()
         {
-            var stationEdit = new StationEditControl
+            stationEdit = new StationEditControl
             {
                 OperationLogger = msg => WriteLog("Operation", msg),
                 MapPointProvider = () => agvMapControl1.IsMapLoaded ? agvMapControl1.GetNamedPoints() : null
             };
             SettingSplit.Panel1.Controls.Add(stationEdit);
             SettingSplit.SplitterDistance = 400;
+        }
+
+        private void ScheduleStationPrompt()
+        {
+            if (!stationPromptPending || stationPromptScheduled || ALM_Page.Visible || IsDisposed || Disposing) return;
+
+            stationPromptScheduled = true;
+            BeginInvoke(new MethodInvoker(() =>
+            {
+                stationPromptScheduled = false;
+                if (!stationPromptPending || ALM_Page.Visible || IsDisposed || Disposing) return;
+                stationPromptPending = false;
+                PromptForMissingStations();
+            }));
+        }
+
+        private void PromptForMissingStations()
+        {
+            if (!mrStationTableReady || !agvMapControl1.IsMapLoaded || stationEdit == null) return;
+
+            IWin32Window messageOwner = this;
+            int missing = stationEdit.PrepareMissingStations();
+            if (missing < 0)
+            {
+                Log.WriteSystemLog("MRMP", "地圖站點比對失敗：" + stationEdit.LastError);
+                MessageBox.Show(messageOwner, "無法比對地圖站點與 mr_station：" + stationEdit.LastError, "站點設定", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            if (missing == 0) return;
+
+            Log.WriteSystemLog("MRMP", "地圖有 " + missing + " 個站點尚未建立於 mr_station");
+            MessageBox.Show(messageOwner, "地圖中有 " + missing + " 個站點尚未建立於 mr_station。請補齊 E84 / UR 等資料並按「儲存」。", "缺少站點設定", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            Control originalParent = stationEdit.Parent;
+            if (originalParent != null) originalParent.Controls.Remove(stationEdit);
+            try
+            {
+                using (var dialog = new Form
+                {
+                    Text = "新增地圖站點設定",
+                    StartPosition = FormStartPosition.CenterParent,
+                    Width = 1280,
+                    Height = 520,
+                    MinimumSize = new Size(900, 400),
+                    MaximizeBox = true,
+                    MinimizeBox = false
+                })
+                {
+                    var buttons = new Panel { Dock = DockStyle.Bottom, Height = 42 };
+                    var close = new Button { Text = "關閉", DialogResult = DialogResult.Cancel, Anchor = AnchorStyles.Right | AnchorStyles.Top, Width = 90, Height = 30, Left = 1165, Top = 6 };
+                    buttons.Controls.Add(close);
+                    dialog.CancelButton = close;
+                    dialog.FormClosing += (sender, e) =>
+                    {
+                        if (stationEdit.HasUnsavedChanges && MessageBox.Show(dialog, "尚有未儲存的站點設定，確定放棄？", "確認", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                            e.Cancel = true;
+                    };
+                    dialog.Controls.Add(stationEdit);
+                    dialog.Controls.Add(buttons);
+                    stationEdit.Dock = DockStyle.Fill;
+                    dialog.ShowDialog(this);
+                    dialog.Controls.Remove(stationEdit);
+                }
+            }
+            finally
+            {
+                if (originalParent != null) originalParent.Controls.Add(stationEdit);
+            }
         }
 
         private void Initial_config()
@@ -161,8 +236,16 @@ namespace AML
             string dbName = XML.Read("Setting/Form1/DB_Name", "amldb");
             MySQL.Initial(dbHost, dbUser, dbPass, dbName, Log.SystemPage);
             SyncAlarmTable();
-            try { MrmpDb.EnsureTables(); }
-            catch (Exception ex) { WriteLog("ERROR", "MrmpDb.EnsureTables fail: " + ex.Message); }
+            try
+            {
+                MrmpDb.EnsureTables();
+                mrStationTableReady = true;
+            }
+            catch (Exception ex)
+            {
+                mrStationTableReady = false;
+                WriteLog("ERROR", "MrmpDb.EnsureTables fail: " + ex.Message);
+            }
 
             string AMLSoftRev = VersionLabel.Text;
             string AMLMdln = "AML_Auto";
@@ -322,7 +405,8 @@ namespace AML
             {
                 //MLPa.SetBuzzer(false);
                 //MLPa.SetRed(false);
-                //MLPa.SetGreen(true);              
+                //MLPa.SetGreen(true);
+                ScheduleStationPrompt();
             }
         }
         private void ALM_Page_Clear_Click(object sender, EventArgs e)

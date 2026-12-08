@@ -72,15 +72,15 @@ namespace MobileRobot
             // 
             this.btnSend.Location = new System.Drawing.Point(5, 42);
             this.btnSend.Name = "btnSend";
-            this.btnSend.Size = new System.Drawing.Size(130, 32);
+            this.btnSend.Size = new System.Drawing.Size(136, 56);
             this.btnSend.TabIndex = 6;
-            this.btnSend.Text = "Command";
+            this.btnSend.Text = "Robot\r\nCommand";
             this.btnSend.UseVisualStyleBackColor = true;
             this.btnSend.Click += new System.EventHandler(this.btnSend_Click);
             // 
             // lblBarcode
             // 
-            this.lblBarcode.Location = new System.Drawing.Point(5, 82);
+            this.lblBarcode.Location = new System.Drawing.Point(3, 119);
             this.lblBarcode.Name = "lblBarcode";
             this.lblBarcode.Size = new System.Drawing.Size(500, 24);
             this.lblBarcode.TabIndex = 7;
@@ -89,9 +89,9 @@ namespace MobileRobot
             // 
             // lblListenIp
             // 
-            this.lblListenIp.Location = new System.Drawing.Point(145, 42);
+            this.lblListenIp.Location = new System.Drawing.Point(171, 42);
             this.lblListenIp.Name = "lblListenIp";
-            this.lblListenIp.Size = new System.Drawing.Size(220, 32);
+            this.lblListenIp.Size = new System.Drawing.Size(188, 32);
             this.lblListenIp.TabIndex = 9;
             this.lblListenIp.Text = "Listen IP : -";
             this.lblListenIp.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -111,7 +111,7 @@ namespace MobileRobot
             this.picRobot.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
             this.picRobot.Controls.Add(this.picLight);
             this.picRobot.InitialImage = global::CommonMobileRobot.Properties.Resources.UR_Robot;
-            this.picRobot.Location = new System.Drawing.Point(25, 120);
+            this.picRobot.Location = new System.Drawing.Point(18, 159);
             this.picRobot.Name = "picRobot";
             this.picRobot.Size = new System.Drawing.Size(290, 185);
             this.picRobot.TabIndex = 8;
@@ -132,7 +132,7 @@ namespace MobileRobot
             // 
             this.lblRobotTitle.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.lblRobotTitle.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.lblRobotTitle.Location = new System.Drawing.Point(340, 253);
+            this.lblRobotTitle.Location = new System.Drawing.Point(340, 272);
             this.lblRobotTitle.Name = "lblRobotTitle";
             this.lblRobotTitle.Size = new System.Drawing.Size(150, 25);
             this.lblRobotTitle.TabIndex = 11;
@@ -142,7 +142,7 @@ namespace MobileRobot
             // lblRobotState
             // 
             this.lblRobotState.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.lblRobotState.Location = new System.Drawing.Point(340, 278);
+            this.lblRobotState.Location = new System.Drawing.Point(340, 297);
             this.lblRobotState.Name = "lblRobotState";
             this.lblRobotState.Size = new System.Drawing.Size(165, 22);
             this.lblRobotState.TabIndex = 12;
@@ -152,7 +152,7 @@ namespace MobileRobot
             // lblRobotGripper
             // 
             this.lblRobotGripper.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.lblRobotGripper.Location = new System.Drawing.Point(340, 300);
+            this.lblRobotGripper.Location = new System.Drawing.Point(340, 319);
             this.lblRobotGripper.Name = "lblRobotGripper";
             this.lblRobotGripper.Size = new System.Drawing.Size(165, 22);
             this.lblRobotGripper.TabIndex = 13;
@@ -161,7 +161,7 @@ namespace MobileRobot
             // 
             // picRobotHome
             // 
-            this.picRobotHome.Location = new System.Drawing.Point(356, 109);
+            this.picRobotHome.Location = new System.Drawing.Point(354, 159);
             this.picRobotHome.Name = "picRobotHome";
             this.picRobotHome.Size = new System.Drawing.Size(120, 104);
             this.picRobotHome.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;

@@ -50,11 +50,7 @@ namespace MobileRobot
         }
         private string BrokerIP
         {
-            set
-            {
-                _brokerip = value;
-                RunOnUI(() => lblIpVal.Text = value);
-            }
+            set { _brokerip = value; }
             get { return _brokerip; }
         }
         private int BrokerPort
@@ -227,18 +223,14 @@ namespace MobileRobot
 
             urRobot1.Alarm += ForwardAlarm;
             urRobot1.BarcodeReport += URRobot_BarcodeReport;
+            urRobot1.BufferPresentReceived += URRobot_BufferPresentReceived;
             mrBuffer1.Initial();
             urRobot1.RobotBeforeAction += URRobot_BeforeTransfer;
             urRobot1.RobotAfterAction += URRobot_AfterTransfer;
             urRobot1.Initial();
 
-            E84Cantops = new E84_Cantops();
-            // E84 未加入可視控制樹；啟動背景 I/O 前先於 UI 執行緒建立 Handle。
-            E84Cantops.CreateControl();
-            E84Cantops.Handle.ToInt64();
-            E84Cantops.Log.Handle.ToInt64();
-            E84Cantops.Alarm += ForwardAlarm;
-            E84Cantops.Init(Convert.ToInt32(XML.Read("Setting/E84/Count", "2")), XML.Read("Setting/E84/Simulation", "0") == "1");
+            e84Panel1.Alarm += ForwardAlarm;
+            e84Panel1.Init();
             LoadBatterySettings();
         }
 
@@ -246,6 +238,12 @@ namespace MobileRobot
         {
             Log.Write(ModuleName, $"UR {Action} {Target},{Slot} Barcode1={Barcode1}, Barcode2={Barcode2}");
             OnURBarcodeReported?.Invoke(Action, Target, Slot, Barcode1, Barcode2);
+        }
+
+        private void URRobot_BufferPresentReceived(MR_Buffer.BufferState[] states)
+        {
+            for (int slot = 1; slot <= states.Length && slot <= MR_Buffer.SlotCount; slot++)
+                mrBuffer1.SetState(slot, states[slot - 1], "UR QRY PRESENT");
         }
 
         private async Task MQTTClientConnectAsync(string brokerIP, int brokerPort, string clientId)
@@ -1085,14 +1083,7 @@ namespace MobileRobot
             var nextNode = stateMsg.nodeStates != null && stateMsg.nodeStates.Count > 0 ? stateMsg.nodeStates[stateMsg.nodeStates.Count - 1] : null;
             lblCurrentTargetVal.Text = nextNode != null ? nextNode.nodeId : "-";
 
-            // Velocity
-            if (stateMsg.velocity != null)
-            {
-                lblLeftMotorTitle.Text = "Velocity :";
-                lblLeftMotorVal.Text = $"vx {stateMsg.velocity.vx:F2} / vy {stateMsg.velocity.vy:F2} m/s";
-                lblRightMotorTitle.Text = "Omega :";
-                lblRightMotorVal.Text = $"{stateMsg.velocity.omega:F3} rad/s";
-            }
+            // Temperature 欄位沿用既有行為顯示 Distance (既存命名與實際用途不符，暫不在此次調整範圍內修正)
             lblTemperatureTitle.Text = "Distance :";
             lblTemperatureVal.Text = $"{stateMsg.distanceSinceLastNode:F2} m (since last node)";
 
@@ -1416,66 +1407,71 @@ namespace MobileRobot
         // ==========================================
         // E84 交握 (Robot 動作前先完成交握)
         // ==========================================
-        /// <summary>E84 模組 (#1 為標準交握，#2 為儲位 STN/VALID2/GO2)</summary>
-        public E84_Cantops E84Cantops { get; private set; }
+        /// <summary>E84 模組 (#1 為標準交握，#2 為儲位 STN/VALID2/GO2)；所有操作統一由 e84Panel1 進入，本屬性僅轉傳底層唯一實例供既有外部呼叫端 (CoreControl 等) 讀取使用</summary>
+        public E84_Cantops E84Cantops { get { return e84Panel1.E84Cantops; } }
         private const int E84Index = 0;
 
         /// <summary>取料(Unload)交握：回傳 true 表示 E84 Ready (L/U_REQ、READY 已完成)，可開始 Robot 動作</summary>
         public Task<bool> E84UnloadStartAsync(int station)
         {
-            return Task.Run(() => E84Cantops != null && E84Cantops.UnloadStart(E84Index, station));
+            return e84Panel1.UnloadStartAsync(E84Index, station);
         }
 
         /// <summary>放料(Load)交握：回傳 true 表示 E84 Ready</summary>
         public Task<bool> E84LoadStartAsync(int station)
         {
-            return Task.Run(() => E84Cantops != null && E84Cantops.LoadStart(E84Index, station));
+            return e84Panel1.LoadStartAsync(E84Index, station);
         }
 
         /// <summary>連續取放(Swap)：先取料再放料，CONT 由 E84 狀態機管理。回傳 true 表示取料輪 E84 Ready</summary>
         public Task<bool> E84SwapStartAsync(int unloadStation, int loadStation)
         {
-            return Task.Run(() => E84Cantops != null && E84Cantops.SwapStart(E84Index, unloadStation, loadStation));
+            return e84Panel1.SwapStartAsync(E84Index, unloadStation, loadStation);
         }
 
         /// <summary>Robot 要開始動作時呼叫 (BUSY ON)</summary>
         public Task<bool> E84TransferStartAsync()
         {
-            return Task.Run(() => E84Cantops != null && E84Cantops.TransferStart(E84Index));
+            return e84Panel1.TransferStartAsync(E84Index);
         }
 
         /// <summary>Robot 動作完成後呼叫 (BUSY OFF、COMPT ON)</summary>
         public Task<bool> E84TransferFinishAsync()
         {
-            return Task.Run(() => E84Cantops != null && E84Cantops.TransferFinsih(E84Index));
+            return e84Panel1.TransferFinishAsync(E84Index);
         }
 
         /// <summary>已完成 Carrier 偵測 (Present Sensor 變化，L/U_REQ OFF)</summary>
         public bool E84CarrierDone()
         {
-            return E84Cantops != null && E84Cantops.TransferCarrierCheck(E84Index);
+            return e84Panel1.TransferCarrierCheck(E84Index);
         }
 
         /// <summary>E84 RS232 設定。SELECT 共用，一律 SELECT ON -> 設定全部 E84 -> SELECT OFF</summary>
         public Task<bool> E84SetChannelAsync(int index)
         {
-            return Task.Run(() => E84Cantops != null && E84Cantops.SetChannel(index));
+            return e84Panel1.SetChannelAsync(index);
         }
 
         public Task<bool> E84SetChannelAllAsync()
         {
-            return Task.Run(() => E84Cantops != null && E84Cantops.SetChannelAll());
+            return e84Panel1.SetChannelAllAsync();
+        }
+
+        public Task<bool> E84ClearOutputsExceptSelectAsync()
+        {
+            return e84Panel1.ClearOutputsExceptSelectAsync();
         }
 
         /// <summary>依站點切換各 E84 的 RS232 ID/CH (mr_station.e84_1_id / e84_1_ch、e84_2_id / e84_2_ch)，同一次 SELECT ON 內整組設定</summary>
         public Task<bool> E84SetStationChannelsAsync(string[] ids, int?[] chs)
         {
-            return Task.Run(() => E84Cantops != null && E84Cantops.SetStationChannels(ids, chs));
+            return e84Panel1.SetStationChannelsAsync(ids, chs);
         }
 
         public Task<bool> E84SetSelectAllAsync(bool on)
         {
-            return Task.Run(() => E84Cantops != null && E84Cantops.SetSelectAll(on));
+            return e84Panel1.SetSelectAllAsync(on);
         }
 
         // ==========================================
@@ -1516,7 +1512,7 @@ namespace MobileRobot
         /// <summary>Order 進行中 (已送出且未到站/失敗/取消) 或人員操作時 SELECT ON；到站且回到 AUTOMATIC 才 OFF。只在需求變化時才寫 ADAM</summary>
         private void UpdateE84Select(string reason)
         {
-            if (!E84SelectFollowMove || E84Cantops == null) return;
+            if (!E84SelectFollowMove || e84Panel1.E84Cantops == null) return;
             bool orderTravel = !string.IsNullOrEmpty(_trackOrderId) && !_orderCompleted;
             var state = LastState;
             bool manual = IsManualOperation(state);
@@ -1556,7 +1552,7 @@ namespace MobileRobot
                 bool ok;
                 try
                 {
-                    ok = E84Cantops.SetSelectAll(on);
+                    ok = e84Panel1.SetSelectAll(on);
                 }
                 catch (Exception ex)
                 {
@@ -1586,59 +1582,45 @@ namespace MobileRobot
         /// <summary>站點取放要跑標準交握的 E84 數量 (Station 模式只有 #1，#2 為 STN/VALID2 儲位輸出)</summary>
         public int E84StationUnitCount
         {
-            get { return E84Cantops == null ? 0 : E84Cantops.HandshakeCount; }
+            get { return e84Panel1.HandshakeCount; }
         }
 
         /// <summary>指定 E84 的取/放交握；#1 (index 0) 另輸出 STN。cont=true 表示後面還有連續取放 (CONT 保持 ON)</summary>
         public Task<bool> E84StationStartAsync(int index, bool unload, int station, bool cont = false)
         {
-            return Task.Run(() =>
-            {
-                if (E84Cantops == null) return false;
-                if (index == 0) return unload ? E84Cantops.UnloadStart(index, station, cont) : E84Cantops.LoadStart(index, station, cont);
-                return unload ? E84Cantops.UnloadStart(index) : E84Cantops.LoadStart(index);
-            });
+            if (index == 0)
+                return unload ? e84Panel1.UnloadStartAsync(index, station, cont) : e84Panel1.LoadStartAsync(index, station, cont);
+            return unload ? e84Panel1.UnloadStartAsync(index) : e84Panel1.LoadStartAsync(index);
         }
 
         public Task<bool> E84TransferStartAsync(int index)
         {
-            return Task.Run(() => E84Cantops != null && E84Cantops.TransferStart(index));
+            return e84Panel1.TransferStartAsync(index);
         }
 
         public Task<bool> E84TransferFinishAsync(int index)
         {
-            return Task.Run(() => E84Cantops != null && E84Cantops.TransferFinsih(index));
+            return e84Panel1.TransferFinishAsync(index);
         }
 
         /// <summary>等待本輪交握完整結束 (回到 Idle)</summary>
         public Task<bool> E84WaitHandoverAsync(int index, int timeoutMs)
         {
-            return Task.Run(() => E84Cantops != null && E84Cantops.WaitHandoverFinish(index, timeoutMs));
+            return e84Panel1.WaitHandoverFinishAsync(index, timeoutMs);
         }
 
         /// <summary>連續取放結束/中斷：解除所有交握單元的 CONT</summary>
         public void E84ReleaseCont()
         {
-            if (E84Cantops == null) return;
-            for (int i = 0; i < E84Cantops.HandshakeCount; i++)
-                E84Cantops.ReleaseCont(i);
-        }
-
-        private TS_E84 E84CommandForm;
-        private void BT_E84Test_Click(object sender, EventArgs e)
-        {
-            if (E84CommandForm == null || E84CommandForm.IsDisposed)
-                E84CommandForm = new TS_E84(this);
-            E84CommandForm.Show();
-            E84CommandForm.BringToFront();
+            for (int i = 0; i < e84Panel1.HandshakeCount; i++)
+                e84Panel1.ReleaseCont(i);
         }
 
         /// <summary>人工復歸：所有 E84 DO 歸零</summary>
         public void E84Reset()
         {
-            if (E84Cantops == null) return;
-            for (int i = 0; i < E84Cantops.E84Count; i++)
-                E84Cantops.Reset(i);
+            for (int i = 0; i < e84Panel1.E84Count; i++)
+                e84Panel1.Reset(i);
         }
 
         // ==========================================
@@ -1680,9 +1662,9 @@ namespace MobileRobot
             if (state.safetyState != null && (state.safetyState.fieldViolation
                 || (!string.IsNullOrEmpty(state.safetyState.eStop)
                     && !string.Equals(state.safetyState.eStop, "NONE", StringComparison.OrdinalIgnoreCase))))
-                return "安全狀態異常 eStop=" + state.safetyState.eStop;
-            if (state.errors != null && state.errors.Exists(e => e != null && string.Equals(e.errorLevel, "FATAL", StringComparison.OrdinalIgnoreCase)))
-                return "MR 有 FATAL 錯誤";
+            //    return "安全狀態異常 eStop=" + state.safetyState.eStop;
+            //if (state.errors != null && state.errors.Exists(e => e != null && string.Equals(e.errorLevel, "FATAL", StringComparison.OrdinalIgnoreCase)))
+            //    return "MR 有 FATAL 錯誤";
             if (state.driving) return "MR 行駛中";
             if (state.paused) return "MR 暫停中";
             return null;

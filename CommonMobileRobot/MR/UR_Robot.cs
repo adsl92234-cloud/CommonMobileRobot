@@ -13,13 +13,14 @@ namespace MobileRobot
     public partial class UR_Robot : UserControl
     {
         public enum ToolControlState { Offline, Remote, Local };
-        public enum URCommand { Remote = 1, Local, Home, AlmClear, GoBarcode, Get, Put, Clamp, Unclamp, Transfer, MovePose};
+        public enum URCommand { Remote = 1, Local, Standby, AlmClear, GoBarcode, Get, Put, Clamp, Unclamp, Transfer, Home};
         public enum RobotProcessState { Busy, Idle, Alarm };
         public enum RobotStageType { MR, STATION, Tool1, Buffer1 ,TOOL};
 
         public delegate void BarcodeReportEvent(string Action, string Target, string Slot, string Barcode1, string Barcode2);
         public event AlarmEvent Alarm;
         public event BarcodeReportEvent BarcodeReport;
+        public event Action<MR_Buffer.BufferState[]> BufferPresentReceived;
 
         public AML_LogPage Log = new AML_LogPage();
         public string ModuleName = "UR_Robot";
@@ -93,16 +94,17 @@ namespace MobileRobot
         private ToolControlState _controlState = ToolControlState.Offline;
         private bool? _gripperClosed;
         private volatile int _homeState = HomeUnknown;
+        private volatile int _standbyState = HomeUnknown;
         private const int HomeUnknown = -1;
         private const int HomeNo = 0;
         private const int HomeYes = 1;
 
         #region Tool EventID
-        private const string EVT_HomeEnd = "20001";
+        private const string EVT_StandbyEnd = "20001";
         private const string EVT_AlmClearAll = "10001";
         private const string EVT_GoBarcodeStart = "20000";
         private const string EVT_GoBarcodeEnd = "20002";
-        private const string EVT_MovePoseEnd = "20003";
+        private const string EVT_HomeEnd = "20003";
         private const string EVT_GetEnd = "20004";
         private const string EVT_PutStart = "20005";
         private const string EVT_PutEnd = "20006";
@@ -117,6 +119,8 @@ namespace MobileRobot
         public bool? GripperClosed => _gripperClosed;
         /// <summary>手臂是否在 Home 點，尚未確認 (剛連線/斷線/UR 回報 Unknown) 為 null</summary>
         public bool? IsHome => _homeState == HomeUnknown ? (bool?)null : _homeState == HomeYes;
+        /// <summary>手臂是否在 Standby 點，尚未確認 (剛連線/斷線/UR 回報 Unknown) 為 null</summary>
+        public bool? IsStandby => _standbyState == HomeUnknown ? (bool?)null : _standbyState == HomeYes;
 
         public static readonly string[] Targets = { "Tool", "MR", "Station", "Buffer" };
         public const int SlotMin = 1;
@@ -131,7 +135,6 @@ namespace MobileRobot
                 RunOnUI(() =>
                 {
                     lblConnect.BackColor = value ? Color.LightGreen : Color.Red;
-                    UpdateButtons();
                     UpdateRobotDisplay();
                 });
             }
@@ -144,7 +147,6 @@ namespace MobileRobot
                 _busy = value;
                 RunOnUI(() =>
                 {
-                    UpdateButtons();
                     UpdateRobotDisplay();
                 });
             }
@@ -215,7 +217,6 @@ namespace MobileRobot
         public UR_Robot()
         {
             InitializeComponent();
-            UpdateButtons();
             UpdateRobotDisplay();
         }
 
@@ -320,6 +321,7 @@ namespace MobileRobot
             lock (RecvLock)
                 RecvBuffer.Clear();
             Connect = true;
+            QryBufferStatus();
             Log.WriteSystemLog(ModuleName, "UR 手臂已連線");
             CmdRemote();
         }
@@ -351,7 +353,7 @@ namespace MobileRobot
         {
             Connect = false;
             ControlState = ToolControlState.Offline;
-            SetHome(null);
+            SetRobotPosition(null, null);
             ClearPending();
             SendCmdQueue.Clear();
             lock (RecvLock)
@@ -479,14 +481,37 @@ namespace MobileRobot
         {
             if (Received.Length >= 6 && string.Equals(Received[1], "RobotStatus", StringComparison.OrdinalIgnoreCase))
             {
-                // ~Ans,RobotStatus,Ready,100,Unclamp,Home@；最後一欄 Home / Unknown
+                // ~Ans,RobotStatus,Ready,100,Unclamp,Home@；狀態欄沿用舊協定的 Home / Unknown
                 string home = Received[5];
-                SetHome(string.Equals(home, "Home", StringComparison.OrdinalIgnoreCase) ? true
+                bool? standby = string.Equals(home, "Home", StringComparison.OrdinalIgnoreCase) ? true
                     : string.Equals(home, "Unknown", StringComparison.OrdinalIgnoreCase) ? (bool?)null
-                    : false);
+                    : false;
+                SetStandby(standby);
                 Log.Write("RobotStatus: " + string.Join(",", Received.Skip(2)));
                 return;
             }
+
+            if (Received.Length == MR_Buffer.SlotCount + 1)
+            {
+                var states = new MR_Buffer.BufferState[MR_Buffer.SlotCount];
+                for (int i = 0; i < states.Length; i++)
+                {
+                    switch (Received[i + 1])
+                    {
+                        case "0": states[i] = MR_Buffer.BufferState.Empty; break;
+                        case "1": states[i] = MR_Buffer.BufferState.Loaded; break;
+                        case "2": states[i] = MR_Buffer.BufferState.Unknown; break;
+                        default:
+                            Log.WriteSystemLog(ModuleName + " PRESENT 回覆格式錯誤: " + string.Join(",", Received));
+                            return;
+                    }
+                }
+
+                Log.Write("PRESENT: " + string.Join(",", states));
+                BufferPresentReceived?.Invoke(states);
+                return;
+            }
+
             Log.WriteSystemLog(ModuleName + " 回報 Unknown Answer: " + string.Join(",", Received));
         }
         private void EvtHandler(string[] Received)
@@ -500,7 +525,7 @@ namespace MobileRobot
             switch (evtId)
             {
                 case EVT_RobotStart:
-                    SetHome(false);
+                    SetRobotPosition(false, false);
                     Busy = true;
                     CurrentAction = Received.Length > 2 && !string.IsNullOrEmpty(Received[2])
                         ? Received[2] + " Start"
@@ -532,13 +557,15 @@ namespace MobileRobot
                             BarcodeReport(cmd.ToString(), pending?.Target ?? string.Empty, pending?.Slot ?? string.Empty, barcode1, barcode2);
                     }
                     break;
+                case EVT_StandbyEnd:
                 case EVT_HomeEnd:
-                case EVT_MovePoseEnd:
                 case EVT_PutEnd:
                 case EVT_ClampOpen:
                 case EVT_ClampClose:
-                    if (evtId == EVT_HomeEnd)
-                        SetHome(true);
+                    if (evtId == EVT_StandbyEnd)
+                        SetStandby(true);
+                    else if (evtId == EVT_HomeEnd)
+                        SetRobotPosition(true, false);
                     if (evtId == EVT_ClampOpen || evtId == EVT_ClampClose)
                     {
                         _gripperClosed = evtId == EVT_ClampClose;
@@ -576,7 +603,7 @@ namespace MobileRobot
 
             foreach (PendingCmd pending in motionCommands)
             {
-                if (pending.Cmd == URCommand.MovePose || pending.Cmd == URCommand.Home) continue;
+                if (pending.Cmd == URCommand.Home || pending.Cmd == URCommand.Standby) continue;
                 if (pending.Cmd != URCommand.Transfer || transferEnded) CompletePending(pending);
             }
         }
@@ -614,7 +641,9 @@ namespace MobileRobot
                 motionLeft = PendingCmds.Any(p => IsMotionCommand(p.Cmd));
             }
             if (cmd == URCommand.Home && success)
-                SetHome(true);
+                SetRobotPosition(true, false);
+            else if (cmd == URCommand.Standby && success)
+                SetStandby(true);
             if (IsMotionCommand(cmd) && !motionLeft)
             {
                 Busy = false;
@@ -658,12 +687,12 @@ namespace MobileRobot
             switch (cmd)
             {
                 case URCommand.Home:
+                case URCommand.Standby:
                 case URCommand.GoBarcode:
                 case URCommand.Get:
                 case URCommand.Put:
                 case URCommand.Transfer:
                 case URCommand.Clamp:
-                case URCommand.MovePose:
                 case URCommand.Unclamp:
                     return true;
                 default:
@@ -1062,6 +1091,19 @@ namespace MobileRobot
             SendCmdQueue.EnQueue("Qry,RobotStatus");
             Log.Write(ModuleName, "正在取得 Robot 目前狀態");
         }
+
+        /// <summary>查詢 UR 回報的 Feeder Buffer 1~4 有無槍狀態。</summary>
+        public void QryBufferStatus()
+        {
+            if (!Connect)
+            {
+                Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
+                throw new Exception(ModuleName + " is Disconnect 無法接受指令");
+            }
+            SendCmdQueue.EnQueue("Qry,PRESENT");
+            Log.Write(ModuleName, "正在取得 Feeder Buffer 狀態");
+        }
+
         public bool CmdRemote()
         {
             if (!Connect)
@@ -1075,23 +1117,23 @@ namespace MobileRobot
             Log.Write(ModuleName, "正在執行 Robot " + URCommand.Remote.ToString());
             return true;
         }
-        public bool CmdHome()
+        public bool CmdStandby()
         {
             if (!Connect)
             {
                 Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
                 return false;
             }
-            SetHome(false);
+            SetStandby(false);
             Busy = true;
             lock (CmdLock)
-                PendingCmds.Add(new PendingCmd { Cmd = URCommand.Home, EndEvtId = EVT_HomeEnd });
-            SendCmdQueue.EnQueue("Cmd," + URCommand.Home.ToString());
-            Log.Write(ModuleName, "正在執行 Robot " + URCommand.Home.ToString());
+                PendingCmds.Add(new PendingCmd { Cmd = URCommand.Standby, EndEvtId = EVT_StandbyEnd });
+            SendCmdQueue.EnQueue("Cmd," + URCommand.Standby.ToString());
+            Log.Write(ModuleName, "正在執行 Robot " + URCommand.Standby.ToString());
             return true;
         }
         /// <summary>移至 MR 移動前的安全點位，收到 20003 END 才完成。</summary>
-        public bool CmdMovePose()
+        public bool CmdHome()
         {
             if (!Connect)
             {
@@ -1103,15 +1145,15 @@ namespace MobileRobot
                 Log.WriteSystemLog(ModuleName, ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作");
                 return false;
             }
-            SetHome(false);
+            SetRobotPosition(false, false);
             Busy = true;
             lock (CmdLock)
-                PendingCmds.Add(new PendingCmd { Cmd = URCommand.MovePose, EndEvtId = EVT_MovePoseEnd });
-            SendCmdQueue.EnQueue("Cmd," + URCommand.MovePose.ToString());
-            Log.Write(ModuleName, "正在執行 Robot " + URCommand.MovePose.ToString());
+                PendingCmds.Add(new PendingCmd { Cmd = URCommand.Home, EndEvtId = EVT_HomeEnd });
+            SendCmdQueue.EnQueue("Cmd," + URCommand.Home.ToString());
+            Log.Write(ModuleName, "正在執行 Robot " + URCommand.Home.ToString());
             return true;
         }
-        public bool CmdTransfer(RobotStageType GetStage, int GetIndex, RobotStageType PutStage, int PutIndex,string Materialid = "123")
+        public bool CmdTransfer(RobotStageType GetStage, int GetIndex, RobotStageType PutStage, int PutIndex,string Materialid = "123",bool SkipDoorVisionFlag = false)
         {
             if (!Connect)
             {
@@ -1132,7 +1174,7 @@ namespace MobileRobot
                 return false;
             }
             Busy = true;
-            SetHome(false);
+            SetRobotPosition(false, false);
             var pending = new PendingCmd { Cmd = URCommand.Transfer, EndEvtId = EVT_RobotEnd, Target = GetStage.ToString(), Slot = GetIndex.ToString() };
             pending.Stages.Add(new ActionStage { Action = URCommand.Get, Stage = GetStage, PositionNumber = GetIndex });
             pending.Stages.Add(new ActionStage { Action = URCommand.Put, Stage = PutStage, PositionNumber = PutIndex });
@@ -1161,7 +1203,7 @@ namespace MobileRobot
             if (!Check_RobotBeforeTransfer(URCommand.Get, GetStage, GetIndex))
                 return false;
             Busy = true;
-            SetHome(false);
+            SetRobotPosition(false, false);
             var pending = new PendingCmd { Cmd = URCommand.Get, EndEvtId = EVT_GetEnd, Target = GetStage.ToString(), Slot = GetIndex.ToString() };
             pending.Stages.Add(new ActionStage { Action = URCommand.Get, Stage = GetStage, PositionNumber = GetIndex });
             lock (CmdLock)
@@ -1189,7 +1231,7 @@ namespace MobileRobot
             if (!Check_RobotBeforeTransfer(URCommand.Put, PutStage, PutIndex))
                 return false;
             Busy = true;
-            SetHome(false);
+            SetRobotPosition(false, false);
             var pending = new PendingCmd { Cmd = URCommand.Put, EndEvtId = EVT_PutEnd, Target = PutStage.ToString(), Slot = PutIndex.ToString() };
             pending.Stages.Add(new ActionStage { Action = URCommand.Put, Stage = PutStage, PositionNumber = PutIndex });
             lock (CmdLock)
@@ -1249,6 +1291,14 @@ namespace MobileRobot
         /// <summary>已連線、Remote 且未執行動作</summary>
         public bool IsReady { get { return Connect && ControlState == ToolControlState.Remote && !Busy; } }
 
+        /// <summary>重設 AML 端的 Busy 顯示狀態；不會停止 UR 手臂實際動作。</summary>
+        public void ClearBusy()
+        {
+            Busy = false;
+            CurrentAction = "Idle";
+            Log.WriteSystemLog(ModuleName, "已由 Troubleshooting 手動清除 Busy 狀態；請確認 UR 手臂已停止動作");
+        }
+
         /// <summary>指令是否仍在執行中 (尚未收到結束)</summary>
         public bool IsCommandPending(URCommand cmd)
         {
@@ -1278,7 +1328,7 @@ namespace MobileRobot
                 //case URCommand.Local: return CmdLocal();
                 //case URCommand.AlmClear: return CmdAlmClear();
                 case URCommand.Home: return CmdHome();
-                case URCommand.MovePose: return CmdMovePose();
+                case URCommand.Standby: return CmdStandby();
                 //case URCommand.GoBarcode: return CmdGoBarcode(target, slot);
                 case URCommand.Get: return CmdGet(RobotStageType.TOOL, slot);
                 case URCommand.Put: return CmdPut(RobotStageType.TOOL, slot);
@@ -1306,23 +1356,35 @@ namespace MobileRobot
         }
 
         //=====UI=====
-        private void UpdateButtons()
+        private void SetRobotPosition(bool? home, bool? standby)
         {
-            btnSend.Enabled = _connect;
-        }
-        private void SetHome(bool? home)
-        {
-            int state = home == null ? HomeUnknown : home == true ? HomeYes : HomeNo;
-            if (_homeState == state)
+            int homeState = home == null ? HomeUnknown : home == true ? HomeYes : HomeNo;
+            int standbyState = standby == null ? HomeUnknown : standby == true ? HomeYes : HomeNo;
+            if (_homeState == homeState && _standbyState == standbyState)
                 return;
-            _homeState = state;
-            Log.Write("Home : " + HomeText());
+            _homeState = homeState;
+            _standbyState = standbyState;
+            Log.Write("Home : " + HomeText() + ", Standby : " + StandbyText());
+            RunOnUI(UpdateRobotDisplay);
+        }
+        private void SetStandby(bool? standby)
+        {
+            int state = standby == null ? HomeUnknown : standby == true ? HomeYes : HomeNo;
+            if (_standbyState == state)
+                return;
+            _standbyState = state;
+            Log.Write("Home : " + HomeText() + ", Standby : " + StandbyText());
             RunOnUI(UpdateRobotDisplay);
         }
         private string HomeText()
         {
             bool? home = IsHome;
             return home == null ? "Unknown" : home == true ? "Home" : "NoHome";
+        }
+        private string StandbyText()
+        {
+            bool? standby = IsStandby;
+            return standby == null ? "Unknown" : standby == true ? "Standby" : "NoStandby";
         }
         private void SetBarcodeLabel(string barcode1, string barcode2)
         {

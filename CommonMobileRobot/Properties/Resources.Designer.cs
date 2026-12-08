@@ -117,5 +117,17 @@ namespace CommonMobileRobot.Properties
         {
             get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("MR_BufferUnknown", resourceCulture))); }
         }
+
+        /// <summary>E84 訊號燈號：On (Resources\E84\Green_On.png)</summary>
+        internal static global::System.Drawing.Bitmap E84_Green_On
+        {
+            get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("E84_Green_On", resourceCulture))); }
+        }
+
+        /// <summary>E84 訊號燈號：Off (Resources\E84\Green_Off.png)</summary>
+        internal static global::System.Drawing.Bitmap E84_Green_Off
+        {
+            get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("E84_Green_Off", resourceCulture))); }
+        }
     }
 }

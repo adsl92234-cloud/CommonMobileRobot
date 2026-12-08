@@ -8,6 +8,12 @@ using AML; // 引用 RouteData
 
 namespace AGVMap
 {
+    public enum MrDisplayBasePosition
+    {
+        FrontRight, FrontCenter, FrontLeft, MiddleRight, Center, MiddleLeft,
+        RearRight, RearCenter, RearLeft
+    }
+
     public class MapRenderer : IDisposable
     {
         private readonly MapDataManager _mapData;
@@ -43,6 +49,9 @@ namespace AGVMap
         public double MR_X { get; set; } = 0;
         public double MR_Y { get; set; } = 0;
         public double MR_Theta { get; set; } = 0; // 車體角度 (度數)
+        public MrFootprint Footprint { get; set; } = new MrFootprint();
+        public double MmPerMapUnit { get; set; } = 30.0;
+        public MrDisplayBasePosition DisplayBasePosition { get; set; } = MrDisplayBasePosition.Center;
 
         // 路徑
         public List<string> CurrentRoutePath { get; set; } = null;
@@ -389,39 +398,67 @@ namespace AGVMap
         {
             if (!ShowMR) return;
 
+            double baseX, baseY;
+            switch (DisplayBasePosition)
+            {
+                case MrDisplayBasePosition.FrontRight:
+                case MrDisplayBasePosition.FrontCenter:
+                case MrDisplayBasePosition.FrontLeft: baseX = Footprint.LengthMm / 2; break;
+                case MrDisplayBasePosition.RearRight:
+                case MrDisplayBasePosition.RearCenter:
+                case MrDisplayBasePosition.RearLeft: baseX = -Footprint.LengthMm / 2; break;
+                default: baseX = 0; break;
+            }
+            switch (DisplayBasePosition)
+            {
+                case MrDisplayBasePosition.FrontRight:
+                case MrDisplayBasePosition.MiddleRight:
+                case MrDisplayBasePosition.RearRight: baseY = Footprint.WidthMm / 2; break;
+                case MrDisplayBasePosition.FrontLeft:
+                case MrDisplayBasePosition.MiddleLeft:
+                case MrDisplayBasePosition.RearLeft: baseY = -Footprint.WidthMm / 2; break;
+                default: baseY = 0; break;
+            }
+
             var pos = Transform(MR_X, MR_Y);
-
-            // 備份當前繪圖狀態
+            float unit = _scale / (float)MmPerMapUnit;
+            float length = (float)Footprint.LengthMm * unit;
+            float width = (float)Footprint.WidthMm * unit;
+            float left = (float)(-Footprint.RefOffsetXMm - Footprint.LengthMm / 2) * unit;
+            float top = (float)(-Footprint.RefOffsetYMm - Footprint.WidthMm / 2) * unit;
             var state = g.Save();
-
-            // 將畫布原點移動到 MR 座標
             g.TranslateTransform(pos.X, pos.Y);
-            // 依照 Theta 旋轉 (這取決於地圖座標系，可能需要加負號或補角)
-            g.RotateTransform((float)MR_Theta); 
-
-            // 外圈（半透明大圓）
-            using (var brush = new SolidBrush(Color.FromArgb(60, 0, 255, 255)))
-                g.FillEllipse(brush, -16, -16, 32, 32);
-
-            // 內圈主體
+            g.RotateTransform((float)MR_Theta);
             using (var brush = new SolidBrush(Color.FromArgb(150, 0, 255, 255)))
-                g.FillEllipse(brush, -10, -10, 20, 20);
-
-            // 方向箭頭 (紅色三角形)
-            PointF[] arrow = { new PointF(12, 0), new PointF(2, -6), new PointF(2, 6) };
-            g.FillPolygon(Brushes.Red, arrow);
-
-            // 外框
+                g.FillRectangle(brush, left, top, length, width);
             using (var pen = new Pen(Color.White, 2f))
-                g.DrawEllipse(pen, -10, -10, 20, 20);
+                g.DrawRectangle(pen, left, top, length, width);
+            float centerX = left + length / 2;
+            float centerY = top + width / 2;
+            float arrowLength = Math.Min(length * 0.3f, 20f);
+            float arrowWidth = Math.Min(width * 0.3f, 10f);
+            PointF[] arrow = { new PointF(centerX + arrowLength, centerY),
+                new PointF(centerX - arrowLength, centerY - arrowWidth),
+                new PointF(centerX - arrowLength, centerY + arrowWidth) };
+            g.FillPolygon(Brushes.Red, arrow);
+            float diameter = Math.Min(16f, Math.Min(length, width));
+            if (diameter > 0)
+            {
+                float radius = diameter / 2;
+                float robotX = Math.Max(left + radius, Math.Min(left + length - radius, centerX + (float)baseX * unit));
+                float robotY = Math.Max(top + radius, Math.Min(top + width - radius, centerY + (float)baseY * unit));
+                var markerState = g.Save();
+                g.SetClip(new RectangleF(left, top, length, width), CombineMode.Intersect);
+                g.FillEllipse(Brushes.DimGray, robotX - radius, robotY - radius, diameter, diameter);
+                g.DrawEllipse(Pens.Black, robotX - radius, robotY - radius, diameter, diameter);
+                g.Restore(markerState);
+            }
 
-            // 恢復畫布狀態
             g.Restore(state);
 
-            // 標籤
             string label = "AGV";
             var labelSize = g.MeasureString(label, _legendFont);
-            g.DrawString(label, _legendFont, Brushes.Cyan, pos.X - labelSize.Width / 2, pos.Y - 26);
+            g.DrawString(label, _legendFont, Brushes.Black, pos.X - labelSize.Width / 2, pos.Y - 26);
         }
 
         private void DrawLabels(Graphics g)

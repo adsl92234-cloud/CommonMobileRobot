@@ -144,4 +144,10 @@
   <data name="MR_BufferUnknown" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\MR_Buffer\BufferUnknown.png;System.Drawing.Bitmap, System.Drawing</value>
   </data>
+  <data name="E84_Green_On" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\E84\Green_On.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
+  <data name="E84_Green_Off" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\E84\Green_Off.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
 </root>

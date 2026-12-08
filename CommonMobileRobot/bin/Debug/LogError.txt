@@ -1359,3 +1359,8 @@ System.IO.IOException: 由於另一個處理序正在使用檔案 'C:\AML\20261129\Operation L
    於 System.IO.StreamWriter..ctor(String path, Boolean append, Encoding encoding, Int32 bufferSize, Boolean checkHost)
    於 System.IO.StreamWriter..ctor(String path, Boolean append, Encoding encoding)
    於 AML.AML_LogPage.CheckFolder()
+System.IndexOutOfRangeException: 複製記憶體時偵測到可能有 I/O 競爭情形。依照預設值，I/O 套件並不具備執行緒安全。在多執行緒應用程式中，必須以執行緒安全的方式來存取資料流，例如，使用 TextReader 或 TextWriter 的 Synchronized 方法傳回安全執行緒的包裝函式。此一要求同樣也適用於 StreamWriter 和 StreamReader 之類的類別。
+   於 System.Buffer.InternalBlockCopy(Array src, Int32 srcOffsetBytes, Array dst, Int32 dstOffsetBytes, Int32 byteCount)
+   於 System.IO.StreamWriter.Write(Char[] buffer, Int32 index, Int32 count)
+   於 System.IO.TextWriter.WriteLine(String value)
+   於 AML.AML_LogPage.WriteToLogFile(String Time, String SubTitle, String Description)

@@ -21,6 +21,7 @@ namespace AML
             Cmd_CarrierDone,
             ______________System_Action___________,
             Cmd_Reset,
+            Cmd_ClearDOExceptSelect,
             ______________RS232_Action___________,
             Cmd_SetChannel,
             Cmd_SetChannelAll,
@@ -30,14 +31,21 @@ namespace AML
         private const int StationMin = 1;
         private const int StationMax = 8;
 
-        private readonly MRControl MR;
+        private const int E84Index = 0;
+        private readonly E84Panel panel;
         private WT_MsgBox MsgBox = new WT_MsgBox();
 
         //=====Initial=====
-        public TS_E84(MRControl Ref_MR)
+        public TS_E84(MRControl Ref_MR) : this(Ref_MR.e84Panel1)
         {
+        }
+
+        public TS_E84(E84Panel panel)
+        {
+            if (panel == null)
+                throw new ArgumentNullException(nameof(panel));
             InitializeComponent();
-            MR = Ref_MR;
+            this.panel = panel;
             Initial();
         }
         public void Initial()
@@ -64,7 +72,7 @@ namespace AML
             panGeneral.Enabled = false;
             List<string> items = new List<string>();
             int max = E84Command.Text == E84CommandList.Cmd_SetChannel.ToString()
-                ? (MR.E84Cantops != null ? MR.E84Cantops.E84Count : 1) : StationMax;
+                ? panel.E84Count : StationMax;
             for (int i = StationMin; i <= max; i++)
                 items.Add(i.ToString());
             CB_Station.DataSource = items;
@@ -82,6 +90,7 @@ namespace AML
                 case E84CommandList.Cmd_TransferFinish:
                 case E84CommandList.Cmd_CarrierDone:
                 case E84CommandList.Cmd_Reset:
+                case E84CommandList.Cmd_ClearDOExceptSelect:
                 case E84CommandList.Cmd_SetChannelAll:
                     SendE84Command.Enabled = true;
                     break;
@@ -124,7 +133,7 @@ namespace AML
             bool ho = false;
             try
             {
-                ho = MR.E84Cantops != null && MR.E84Cantops.HO_AVBL(0);
+                ho = panel.HO_AVBL(E84Index);
             }
             catch { }
             lblHoAvbl.BackColor = ho ? Color.Lime : Color.Gray;
@@ -152,6 +161,10 @@ namespace AML
                     }
                 }
 
+                if (Cmd == E84CommandList.Cmd_ClearDOExceptSelect &&
+                    MessageBox.Show("將關閉所有非 SELECT 的 ADAM DO，並中斷目前 E84 交握。確定要執行嗎？", "E84 清除 DO", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                    return;
+
                 SendE84Command.Enabled = false;
                 bool ok;
                 try
@@ -159,31 +172,35 @@ namespace AML
                     switch (Cmd)
                     {
                         case E84CommandList.Cmd_Unload:
-                            ok = await MR.E84UnloadStartAsync(station);
+                            ok = await panel.UnloadStartAsync(E84Index, station);
                             break;
                         case E84CommandList.Cmd_Load:
-                            ok = await MR.E84LoadStartAsync(station);
+                            ok = await panel.LoadStartAsync(E84Index, station);
                             break;
                         case E84CommandList.Cmd_Swap:
-                            ok = await MR.E84SwapStartAsync(station, loadStation);
+                            ok = await panel.SwapStartAsync(E84Index, station, loadStation);
                             break;
                         case E84CommandList.Cmd_TransferStart:
-                            ok = await MR.E84TransferStartAsync();
+                            ok = await panel.TransferStartAsync(E84Index);
                             break;
                         case E84CommandList.Cmd_TransferFinish:
-                            ok = await MR.E84TransferFinishAsync();
+                            ok = await panel.TransferFinishAsync(E84Index);
                             break;
                         case E84CommandList.Cmd_CarrierDone:
-                            ok = MR.E84CarrierDone();
+                            ok = panel.TransferCarrierCheck(E84Index);
                             break;
                         case E84CommandList.Cmd_SetChannel:
-                            ok = await MR.E84SetChannelAsync(station - 1);
+                            ok = await panel.SetChannelAsync(station - 1);
                             break;
                         case E84CommandList.Cmd_SetChannelAll:
-                            ok = await MR.E84SetChannelAllAsync();
+                            ok = await panel.SetChannelAllAsync();
+                            break;
+                        case E84CommandList.Cmd_ClearDOExceptSelect:
+                            ok = await panel.ClearOutputsExceptSelectAsync();
                             break;
                         case E84CommandList.Cmd_Reset:
-                            MR.E84Reset();
+                            for (int i = 0; i < panel.E84Count; i++)
+                                panel.Reset(i);
                             ok = true;
                             break;
                         default:
@@ -195,7 +212,11 @@ namespace AML
                     SendE84Command.Enabled = true;
                 }
                 if (!ok)
-                    MsgBox.ShowMsg(Cmd + " 執行失敗 (E84 未 Ready 或逾時)");
+                    MsgBox.ShowMsg(Cmd == E84CommandList.Cmd_ClearDOExceptSelect
+                        ? "清除 DO 失敗，請檢查 ADAM 連線及 E84 日誌"
+                        : Cmd + " 執行失敗 (E84 未 Ready 或逾時)");
+                else if (Cmd == E84CommandList.Cmd_ClearDOExceptSelect)
+                    MsgBox.ShowMsg("非 SELECT DO 的 OFF 指令已全部寫入；請以 DO 回讀確認實際狀態。");
             }
             catch (Exception ex)
             {

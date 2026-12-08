@@ -29,11 +29,23 @@ namespace AML
         private volatile string _monRouteError;
         private string _monRouteShown;
         private string _monBatteryTitle;
+        private Label _monChargingLabel;
         private Image _monImage, _monImageFeeder;
 
         private void InitialMonitorPage()
         {
             _monBatteryTitle = gbBattery.Text;
+            _monChargingLabel = new Label
+            {
+                AutoSize = true,
+                Font = gbBattery.Font,
+                ForeColor = Color.ForestGreen,
+                BackColor = panelMonitorStatus.BackColor,
+                Text = "● Charging",
+                Visible = false
+            };
+            panelMonitorStatus.Controls.Add(_monChargingLabel);
+            _monChargingLabel.BringToFront();
             // 未設定路徑時沿用 Designer 指定的 Image
             _monImage = LoadMonitorImage("MonitorImage") ?? picMonitorRobot.Image;
             _monImageFeeder = LoadMonitorImage("MonitorImageFeeder");
@@ -142,6 +154,13 @@ namespace AML
             }
             if (progressBattery.Value != value) progressBattery.Value = value;
             if (gbBattery.Text != title) gbBattery.Text = title;
+            if (_monChargingLabel != null)
+            {
+                int titleWidth = TextRenderer.MeasureText(_monBatteryTitle + "  ", gbBattery.Font,
+                    Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
+                _monChargingLabel.Location = new Point(gbBattery.Left + 8 + titleWidth, gbBattery.Top);
+                _monChargingLabel.Visible = battery != null && battery.charging;
+            }
         }
 
         // ============================

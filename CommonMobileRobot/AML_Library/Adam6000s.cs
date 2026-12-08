@@ -153,11 +153,13 @@ namespace AML
         }
 
         //=====底層=====
+        public int DigitalOutputCount { get { return DOCount; } }
+
         public bool SetDO(int DO, bool value)
         {
             lock (LockObject)
             {
-                if (DO < DOCount)
+                if (DO >= 0 && DO < DOCount)
                     return ADAM6000s.Modbus().ForceSingleCoil(DOStartAddress + DO, value);
                 else
                     return false;
@@ -183,37 +185,40 @@ namespace AML
 
         private void ReadDI()
         {
+            bool[] oldData;
+            bool[] currentData;
             lock (LockObject)
             {
-                bool[] Old_data = DI_data;
+                oldData = (bool[])DI_data.Clone();
                 if (DICount > 0)
                     ADAM6000s.Modbus().ReadInputStatus(DIStartAddress, DICount, out DI_data);
-                for (int i = 0; i < DICount; i++)
-                {
-                    if (Old_data[i] != DI_data[i])
-                    {
-                        if(DI_Change!= null)
-                        DI_Change(Name, i, DI_data[i]);
-                    }
-                }
+                currentData = (bool[])DI_data.Clone();
+            }
+
+            Digital_ChangeEvent change = DI_Change;
+            for (int i = 0; i < DICount; i++)
+            {
+                if (oldData[i] != currentData[i] && change != null)
+                    change(Name, i, currentData[i]);
             }
         }
         private void ReadDO()
         {
+            bool[] oldData;
+            bool[] currentData;
             lock (LockObject)
             {
-
-                bool[] Old_data = DO_data;
+                oldData = (bool[])DO_data.Clone();
                 if (DOCount > 0)
                     ADAM6000s.Modbus().ReadCoilStatus(DOStartAddress, DOCount, out DO_data);
-                for (int i = 0; i < DOCount; i++)
-                {
-                    if (Old_data[i] != DO_data[i])
-                    {
-                        if (DO_Change != null)
-                            DO_Change(Name, i, DO_data[i]);
-                    }
-                }
+                currentData = (bool[])DO_data.Clone();
+            }
+
+            Digital_ChangeEvent change = DO_Change;
+            for (int i = 0; i < DOCount; i++)
+            {
+                if (oldData[i] != currentData[i] && change != null)
+                    change(Name, i, currentData[i]);
             }
         }
         private void ReadAI()
