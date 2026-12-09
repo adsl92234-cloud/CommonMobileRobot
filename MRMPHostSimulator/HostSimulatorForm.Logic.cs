@@ -19,9 +19,11 @@ namespace MRMPHostSimulator
 
         private void InitLogic()
         {
-            // 預設值：TRANSFER_SWAP_example.md 2.2 (A → B、B → A)
-            SetTransfer(0, "MATERIAL-0001", "UUIDA", "UUIDB", "0", "1");
-            SetTransfer(1, "MATERIAL-0002", "UUIDB", "UUIDA", "1", "0");
+            // 預設值：To MRMP Sample LogV2.txt 的 4 筆 TRANSFER_SWAP
+            SetTransfer(0, "MATERIAL-0001", "FEEDER-0001", "LOHBM1", "LWDA77", "2", "1");
+            SetTransfer(1, "MATERIAL-0002", "FEEDER-0002", "LOHBM1", "LWDA77", "3", "2");
+            SetTransfer(2, "MATERIAL-0003", "FEEDER-0003", "LWDA77", "LOHBM1", "1", "4");
+            SetTransfer(3, "MATERIAL-0004", "FEEDER-0004", "LWDA77", "LOHBM1", "2", "7");
             LoadSettings();
             ApplySwapForm();
             LoadScenarioList();
@@ -31,7 +33,11 @@ namespace MRMPHostSimulator
             btnConnect.Click += async (s, e) => await ToggleConnectAsync();
             btnDispatch.Click += async (s, e) => await DispatchAsync();
             btnApplyForm.Click += (s, e) => ApplySwapForm();
-            chkSecond.CheckedChanged += (s, e) => { txtMaterial[1].Enabled = cboSource[1].Enabled = cboDest[1].Enabled = txtSourcePort[1].Enabled = txtTargetPort[1].Enabled = chkSecond.Checked; };
+            for (int i = 1; i < TransferRows; i++)
+            {
+                int row = i;
+                chkRow[row].CheckedChanged += (s, e) => { txtMaterial[row].Enabled = txtFeeder[row].Enabled = cboSource[row].Enabled = cboDest[row].Enabled = txtSourcePort[row].Enabled = txtTargetPort[row].Enabled = chkRow[row].Checked; };
+            }
             cboScenario.SelectedIndexChanged += (s, e) => LoadMissionList();
             btnLoadMission.Click += (s, e) => LoadScenarioMission();
             btnBatch.Click += async (s, e) => await RunBatchAsync();
@@ -133,21 +139,28 @@ namespace MRMPHostSimulator
         }
 
         //===== 下發內容 =====
-        private void SetTransfer(int i, string material, string source, string dest, string sourcePort, string targetPort)
+        private void SetTransfer(int i, string material, string feeder, string source, string dest, string sourcePort, string targetPort)
         {
-            txtMaterial[i].Text = material; cboSource[i].Text = source; cboDest[i].Text = dest;
+            txtMaterial[i].Text = material; txtFeeder[i].Text = feeder; cboSource[i].Text = source; cboDest[i].Text = dest;
             txtSourcePort[i].Text = sourcePort; txtTargetPort[i].Text = targetPort;
+        }
+
+        private static string Location(string station, string port)
+        {
+            station = station.Trim(); port = port.Trim();
+            return port == "" ? station : station + "_" + port;
         }
 
         private void ApplySwapForm()
         {
             var info = new JArray();
-            for (int i = 0; i < (chkSecond.Checked ? 2 : 1); i++)
+            for (int i = 0; i < TransferRows; i++)
             {
-                var transfer = new JObject { ["material_id"] = txtMaterial[i].Text.Trim(), ["source"] = cboSource[i].Text.Trim(), ["dest"] = cboDest[i].Text.Trim() };
-                int port;
-                if (int.TryParse(txtSourcePort[i].Text.Trim(), out port)) transfer["source_tool_port"] = port;
-                if (int.TryParse(txtTargetPort[i].Text.Trim(), out port)) transfer["target_tool_port"] = port;
+                if (!chkRow[i].Checked) continue;
+                var transfer = new JObject { ["material_id"] = txtMaterial[i].Text.Trim() };
+                if (txtFeeder[i].Text.Trim() != "") transfer["feeder_id"] = txtFeeder[i].Text.Trim();
+                transfer["source"] = Location(cboSource[i].Text, txtSourcePort[i].Text);
+                transfer["dest"] = Location(cboDest[i].Text, txtTargetPort[i].Text);
                 info.Add(transfer);
             }
             var plan = new JArray { new JObject { ["type"] = "action", ["value"] = "TRANSFER_SWAP", ["parameters"] = new JObject { ["transfer_info"] = info } } };

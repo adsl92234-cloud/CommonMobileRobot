@@ -26,13 +26,15 @@ namespace MRMPHostSimulator
         private readonly TextBox txtMissionId = new TextBox { Dock = DockStyle.Fill, Text = "m-{ts}" };
         private readonly TextBox txtJobId = new TextBox { Dock = DockStyle.Fill, Text = "JOB-{ts}" };
 
-        // TRANSFER_SWAP 表單 (2 筆 transfer_info)
-        private readonly TextBox[] txtMaterial = new TextBox[2];
-        private readonly ComboBox[] cboSource = new ComboBox[2];
-        private readonly ComboBox[] cboDest = new ComboBox[2];
-        private readonly TextBox[] txtSourcePort = new TextBox[2];
-        private readonly TextBox[] txtTargetPort = new TextBox[2];
-        private readonly CheckBox chkSecond = new CheckBox { Text = "第 2 筆", Checked = true, AutoSize = true, Margin = new Padding(0, 5, 0, 0) };
+        // TRANSFER_SWAP 表單 (最多 4 筆 transfer_info，對應 MR 車上 4 格 Buffer)
+        private const int TransferRows = 4;
+        private readonly TextBox[] txtMaterial = new TextBox[TransferRows];
+        private readonly TextBox[] txtFeeder = new TextBox[TransferRows];
+        private readonly ComboBox[] cboSource = new ComboBox[TransferRows];
+        private readonly ComboBox[] cboDest = new ComboBox[TransferRows];
+        private readonly TextBox[] txtSourcePort = new TextBox[TransferRows];
+        private readonly TextBox[] txtTargetPort = new TextBox[TransferRows];
+        private readonly CheckBox[] chkRow = new CheckBox[TransferRows];
         private readonly Button btnApplyForm = new Button { Text = "產生下發 JSON ↓", AutoSize = true };
 
         // 腳本
@@ -150,40 +152,43 @@ namespace MRMPHostSimulator
 
         private Control BuildSwapGroup()
         {
-            var table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 6, RowCount = 4 };
+            var table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 7, RowCount = TransferRows + 2 };
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 68));
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40));
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62));
             table.RowStyles.Add(new RowStyle(SizeType.Absolute, 23));
-            table.RowStyles.Add(new RowStyle(SizeType.Absolute, 27));
-            table.RowStyles.Add(new RowStyle(SizeType.Absolute, 27));
+            for (int r = 0; r < TransferRows; r++) table.RowStyles.Add(new RowStyle(SizeType.Absolute, 27));
             table.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            string[] headers = { "", "material_id", "source", "dest", "來源 port", "目的 port" };
+            string[] headers = { "", "material_id", "feeder_id", "source", "dest", "source port", "dest port" };
             for (int c = 0; c < headers.Length; c++) table.Controls.Add(new Label { Text = headers[c], AutoSize = true, Margin = new Padding(3, 3, 0, 0) }, c, 0);
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < TransferRows; i++)
             {
                 txtMaterial[i] = new TextBox { Dock = DockStyle.Fill };
+                txtFeeder[i] = new TextBox { Dock = DockStyle.Fill };
                 cboSource[i] = NewStationCombo();
                 cboDest[i] = NewStationCombo();
                 txtSourcePort[i] = new TextBox { Dock = DockStyle.Fill };
                 txtTargetPort[i] = new TextBox { Dock = DockStyle.Fill };
-                table.Controls.Add(i == 0 ? (Control)NewLabel("第 1 筆") : chkSecond, 0, i + 1);
+                chkRow[i] = new CheckBox { Text = "第 " + (i + 1) + " 筆", Checked = true, AutoSize = true, Margin = new Padding(0, 5, 0, 0), Enabled = i > 0 };
+                table.Controls.Add(chkRow[i], 0, i + 1);
                 table.Controls.Add(txtMaterial[i], 1, i + 1);
-                table.Controls.Add(cboSource[i], 2, i + 1);
-                table.Controls.Add(cboDest[i], 3, i + 1);
-                table.Controls.Add(txtSourcePort[i], 4, i + 1);
-                table.Controls.Add(txtTargetPort[i], 5, i + 1);
+                table.Controls.Add(txtFeeder[i], 2, i + 1);
+                table.Controls.Add(cboSource[i], 3, i + 1);
+                table.Controls.Add(cboDest[i], 4, i + 1);
+                table.Controls.Add(txtSourcePort[i], 5, i + 1);
+                table.Controls.Add(txtTargetPort[i], 6, i + 1);
             }
             var bar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, Margin = new Padding(0) };
             bar.Controls.Add(btnApplyForm);
-            bar.Controls.Add(new Label { Text = "port = source_tool_port / target_tool_port，留空則不帶", AutoSize = true, Margin = new Padding(6, 8, 0, 0), ForeColor = SystemColors.GrayText });
-            table.Controls.Add(bar, 0, 3);
-            table.SetColumnSpan(bar, 6);
-            return NewGroup("TRANSFER_SWAP 表單 (transfer_info)", 135, table);
+            bar.Controls.Add(new Label { Text = "port 組成 location「站點_port」(例如 LOHBM1_2) 帶入 source / dest，port 留空則只帶站點", AutoSize = true, Margin = new Padding(6, 8, 0, 0), ForeColor = SystemColors.GrayText });
+            table.Controls.Add(bar, 0, TransferRows + 1);
+            table.SetColumnSpan(bar, 7);
+            return NewGroup("TRANSFER_SWAP 表單 (transfer_info)", 215, table);
         }
 
         private Control BuildScenarioGroup()
@@ -213,7 +218,7 @@ namespace MRMPHostSimulator
         private static ComboBox NewStationCombo()
         {
             var combo = new ComboBox { Dock = DockStyle.Fill };
-            combo.Items.AddRange(new object[] { "UUIDA", "UUIDB", "UUIDC" });
+            combo.Items.AddRange(new object[] { "LOHBM1", "LWDA77", "UUIDA", "UUIDB", "UUIDC" });
             return combo;
         }
 

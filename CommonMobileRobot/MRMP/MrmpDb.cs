@@ -44,6 +44,7 @@ namespace AML
                     source_tool_port INT NULL,
                     target_tool_port INT NULL,
                     buffer_slot INT NULL,
+                    feeder_id VARCHAR(64) NULL,
                     state VARCHAR(16) NOT NULL,
                     error VARCHAR(255) NULL,
                     PRIMARY KEY (mission_id, seq))");
@@ -53,6 +54,8 @@ namespace AML
                 if (stepCol == null || stepCol.Rows.Count == 0)
                     Exec("ALTER TABLE mr_step ADD COLUMN " + stepColumn + " INT NULL");
             }
+            if (!ColumnExists("mr_step", "feeder_id"))
+                Exec("ALTER TABLE mr_step ADD COLUMN feeder_id VARCHAR(64) NULL AFTER buffer_slot");
             Exec(@"CREATE TABLE IF NOT EXISTS mr_station (
                     station_id VARCHAR(64) NOT NULL PRIMARY KEY,
                     name VARCHAR(64) NULL,
@@ -230,12 +233,13 @@ namespace AML
                 P("@plan", mission.PlanJson), P("@ct", mission.CreateTime));
             foreach (var step in mission.Steps)
             {
-                Exec(@"INSERT INTO mr_step (mission_id,seq,station_id,action_id,carrier_id,mrmp_action,action_param,source_tool_port,target_tool_port,buffer_slot,state)
-                       VALUES (@mid,@seq,@sid,@act,@car,@mact,@apar,@stp,@ttp,@bs,@st)",
+                Exec(@"INSERT INTO mr_step (mission_id,seq,station_id,action_id,carrier_id,mrmp_action,action_param,source_tool_port,target_tool_port,buffer_slot,feeder_id,state)
+                       VALUES (@mid,@seq,@sid,@act,@car,@mact,@apar,@stp,@ttp,@bs,@fid,@st)",
                     P("@mid", mission.MissionId), P("@seq", step.Seq), P("@sid", step.StationId),
                     P("@act", ActionToId(step.Action)), P("@car", step.CarrierId),
                     P("@mact", step.MrmpActionId), P("@apar", step.ActionParamJson),
-                    P("@stp", step.SourceToolPort), P("@ttp", step.TargetToolPort), P("@bs", step.BufferSlot),
+                    P("@stp", step.SourceToolPort), P("@ttp", step.TargetToolPort), P("@bs", step.BufferSlot), P("@fid", step.FeederId),
+
                     P("@st", step.State.ToString()));
             }
         }
@@ -319,6 +323,7 @@ namespace AML
                         SourceToolPort = NullableInt(stepRow["source_tool_port"]),
                         TargetToolPort = NullableInt(stepRow["target_tool_port"]),
                         BufferSlot = NullableInt(stepRow["buffer_slot"]),
+                        FeederId = stepRow["feeder_id"].ToString(),
                         State = Enum.TryParse(stepRow["state"].ToString(), out stepState) ? stepState : StepState.Wait,
                         Error = stepRow["error"].ToString()
                     });

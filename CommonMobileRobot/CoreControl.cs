@@ -241,7 +241,7 @@ namespace AML
             var msg = new MqttMessageInfo { Topic = "sim", Payload = json };
             msg.UserProperties["job_id"] = "JOB-SIM";
             var reply = MrmpService.Handle(msg, JObject.Parse(json));
-            //TriggerAutoRun();
+            if (reply.AfterSent != null) Task.Run(reply.AfterSent);
             string result = $"[模擬 {mid}] code={reply.ReturnCode} {reply.Description}";
             Log.WriteSystemLog("MRMP", result);
             return result;
@@ -317,7 +317,7 @@ namespace AML
                         if (batteryDue)
                         {
                             var batteryState = Mobile_Robot.LastState?.batteryState;
-                            if (batteryState != null) reports.Add(Mrmp.ReportBatteryAsync(mid, (int)Math.Round(batteryState.batteryCharge), batteryState.charging ? "CHARGING" : "NOT_CHARGING"));
+                            if (batteryState != null) reports.Add(Mrmp.ReportBatteryAsync(mid, (int)Math.Round(batteryState.batteryCharge), batteryState.charging ? "CHARGING" : "DISCHARGING"));
                         }
                         await Task.WhenAll(reports);
                     }
@@ -426,18 +426,62 @@ namespace AML
 
         private void RunMission(MrMission mission)
         {
+            try { RunMissionCore(mission); }
+            finally
+            {
+                // 任務中途失敗/例外時一律解除 E84 CONT
+                if (_e84ContPending)
+                {
+                    _e84ContPending = false;
+                    E84Log("任務結束，解除 CONT");
+                    try { Mobile_Robot?.E84ReleaseCont(); } catch (Exception ex) { E84Log("解除 CONT 失敗：" + ex.Message, true); }
+                }
+            }
+        }
+
+        private static JToken ParseStepParam(MrStep step)
+        {
+            try { return step == null || string.IsNullOrEmpty(step.ActionParamJson) ? null : JToken.Parse(step.ActionParamJson); }
+            catch { return null; }
+        }
+
+        private static string StepCarrierText(MrStep step)
+        {
+            return string.IsNullOrEmpty(step.FeederId) ? step.CarrierId : $"{step.CarrierId} ({step.FeederId})";
+        }
+
+        private static string StepPortText(MrStep step)
+        {
+            return step.StationPort.HasValue ? $" port {step.StationPort.Value}" : string.Empty;
+        }
+
+        private static string DepartMessage(string fromStation, string toStation, Dictionary<string, int> onboard)
+        {
+            string target = string.IsNullOrEmpty(toStation) ? string.Empty : " toward " + toStation;
+            string held = onboard.Count == 0 ? "robot buffer empty" : string.Join(", ", onboard.OrderBy(pair => pair.Value).Select(pair => MrmpEvent.RobotBufferSlot(pair.Value) + "=" + pair.Key));
+            return $"Departed {fromStation}{target} ({held}).";
+        }
+
+        private void RunMissionCore(MrMission mission)
+        {
             CurrentMissionId = mission.MissionId;
             Log.WriteSystemLog("Mission", $"開始任務 {mission.MissionId}，共 {mission.Steps.Count} 個步驟");
             var onboard = new Dictionary<string, int>();   // carrier_id -> robot buffer slot
             string lastStation = null;
             MrStep lastStep = null;
             string failReason = null;
+            // TRANSFER_SWAP：INSTALLED/UNINSTALLED 的 current_target = 目前所在站；station plan：INSTALLED = 載具的下一個目的站
+            bool swapPlan = mission.Steps.Any(s => s.MrmpActionId == MrmpAction.TransferSwap);
 
             MissionStatus(mission.MissionId, MissionState.Started, mission.Steps.Count > 0 ? mission.Steps[0].StationId : null);
             MissionStatus(mission.MissionId, MissionState.Executing, mission.Steps.Count > 0 ? mission.Steps[0].StationId : null);
 
-            foreach (var step in mission.Steps)
+            for (int index = 0; index < mission.Steps.Count; index++)
             {
+                var step = mission.Steps[index];
+                // 同站連續的下一步驟沿用 E84 CONT (不重新交握)
+                var nextStep = index + 1 < mission.Steps.Count ? mission.Steps[index + 1] : null;
+                bool cont = nextStep != null && nextStep.StationId == step.StationId && nextStep.State != StepState.Done && nextStep.State != StepState.Skipped;
                 if (BreakFlag) { failReason = "Break"; break; }
                 CurrentStepText = $"#{step.Seq} {step.Action} {step.CarrierId} @ {step.StationId}";
                 if (step.State == StepState.Done || step.State == StepState.Skipped) { lastStation = step.StationId; lastStep = step; continue; }
@@ -445,28 +489,28 @@ namespace AML
                 var st = MrmpDb.GetStation(step.StationId);
                 if (st == null) { failReason = "StationNotFound:" + step.StationId; MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Failed, failReason); break; }
 
-                JToken prm = null;
-                try { prm = string.IsNullOrEmpty(step.ActionParamJson) ? null : JToken.Parse(step.ActionParamJson); } catch { } // JAY What 1126
+                JToken prm = ParseStepParam(step);
 
                 // 1. 移動
+                // 本步驟與上一步驟同站且未重新 MoveToStation，車子位置沿用上次定位，UR 取放可略過補償
+                bool skipCompensation = step.StationId == lastStation;
                 if (step.StationId != lastStation)
                 {
                     if (lastStation != null && lastStep != null)
-                        MissionEvent(mission, MrmpEvent.RobotDeparted, lastStation, null, "Robot departed", lastStep, null);
+                        MissionEvent(mission, MrmpEvent.RobotDeparted, lastStation, null, DepartMessage(lastStation, step.StationId, onboard), lastStep, ParseStepParam(lastStep), step.StationId);
 
                     MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Moving);
-                    MissionStatus(mission.MissionId, MissionState.Executing, step.StationId);
                     MrmpDb.SetMissionState(mission.MissionId, MissionState.Executing);
                     if (!MoveToStation(st, out failReason)) { MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Failed, failReason); break; }
                     lastStation = step.StationId;
-                    MissionEvent(mission, MrmpEvent.RobotArrived, step.StationId, null, "Robot arrived", step, prm);
+                    MissionEvent(mission, MrmpEvent.RobotArrived, step.StationId, null, $"Arrived at {step.StationId}.", step, prm);
                 }
                 MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Arrived);
 
                 // 2. E84 + UR 取放
                 bool acquire = step.Action == StepAction.Acquire;
                 int slot;
-                int stationSlot = ParamInt(prm, "station_slot", 1);
+                int stationSlot = step.StationPort ?? ParamInt(prm, "port", ParamInt(prm, "station_slot", 1));
                 if (acquire)
                 {
                     int wantSlot = ParamInt(prm, "buffer_slot", 0);
@@ -478,23 +522,24 @@ namespace AML
                 {
                     if (!onboard.TryGetValue(step.CarrierId, out slot)) { failReason = "CarrierNotOnboard:" + step.CarrierId; MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Failed, failReason); break; }
                     step.BufferSlot = slot;
-                    MissionEvent(mission, MrmpEvent.CarrierUninstalled, MrmpEvent.RobotBuffer, step.CarrierId, "Carrier uninstalled from robot buffer", step, prm);
+                    MissionEvent(mission, MrmpEvent.CarrierUninstalled, MrmpEvent.RobotBufferSlot(slot), step.CarrierId, $"Released {StepCarrierText(step)} from {MrmpEvent.RobotBufferSlot(slot)}.", step, prm, step.StationId);
                 }
 
-                if (!HandleTransfer(step, st, slot, stationSlot, prm, acquire, out failReason)) { MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Failed, failReason); break; }
+                if (!HandleTransfer(step, st, slot, stationSlot, prm, acquire, cont, skipCompensation, out failReason)) { MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Failed, failReason); break; }
 
                 if (acquire)
                 {
                     onboard[step.CarrierId] = slot;
                     step.BufferSlot = slot;
                     try { MrmpDb.SetStepBufferSlot(step.MissionId, step.Seq, slot); } catch (Exception ex) { MrmpLog.WriteSystemLog("MRMP", $"Step {step.MissionId}#{step.Seq} 寫入 buffer_slot 失敗：{ex.Message}"); }
-                    MissionEvent(mission, MrmpEvent.CarrierAcquired, step.StationId, step.CarrierId, "Carrier acquired", step, prm);
-                    MissionEvent(mission, MrmpEvent.CarrierInstalled, MrmpEvent.RobotBuffer, step.CarrierId, "Carrier installed to robot buffer", step, prm);
+                    MissionEvent(mission, MrmpEvent.CarrierAcquired, step.StationId, step.CarrierId, $"Acquired {StepCarrierText(step)} at {step.StationId}{StepPortText(step)} for {MrmpEvent.RobotBufferSlot(slot)}.", step, prm, step.StationId);
+                    string installedTarget = swapPlan ? step.StationId : NextDepositStation(mission, step) ?? step.StationId;
+                    MissionEvent(mission, MrmpEvent.CarrierInstalled, MrmpEvent.RobotBufferSlot(slot), step.CarrierId, $"Installed {StepCarrierText(step)} into {MrmpEvent.RobotBufferSlot(slot)}.", step, prm, installedTarget);
                 }
                 else
                 {
                     onboard.Remove(step.CarrierId);
-                    MissionEvent(mission, MrmpEvent.CarrierDeposited, step.StationId, step.CarrierId, "Carrier deposited", step, prm);
+                    MissionEvent(mission, MrmpEvent.CarrierDeposited, step.StationId, step.CarrierId, $"Deposited {StepCarrierText(step)} to {step.StationId}{StepPortText(step)}.", step, prm, step.StationId);
                 }
                 MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Done);
                 lastStep = step;
@@ -502,10 +547,11 @@ namespace AML
 
             if (failReason == null)
             {
+                // 結尾 ROBOT_DEPARTED：沒有下一個目標，current_target 為空
                 if (lastStation != null && lastStep != null)
-                    MissionEvent(mission, MrmpEvent.RobotDeparted, lastStation, null, "Robot departed", lastStep, null);
+                    MissionEvent(mission, MrmpEvent.RobotDeparted, lastStation, null, DepartMessage(lastStation, null, onboard), lastStep, ParseStepParam(lastStep), string.Empty);
                 MrmpDb.SetMissionState(mission.MissionId, MissionState.Completed);
-                MissionStatus(mission.MissionId, MissionState.Completed, lastStation);
+                MissionStatus(mission.MissionId, MissionState.Completed, lastStation, 0);
                 Log.WriteSystemLog("Mission", $"任務 {mission.MissionId} 完成");
             }
             else if (failReason == "Break")
@@ -595,21 +641,31 @@ namespace AML
             return Mobile_Robot != null && Mobile_Robot.Buffer.GetState(slot) == MR_Buffer.BufferState.Loaded;
         }
 
-        private void MissionStatus(string missionId, MissionState state, string target)
+        private void MissionStatus(string missionId, MissionState state, string target, int? remainingTime = null)
         {
             try { MrmpDb.SetMissionState(missionId, state); }
             catch (Exception ex) { MrmpLog.WriteSystemLog("MRMP", $"Mission {missionId} 寫入 DB 狀態失敗：{ex.Message}"); }
             if (Mrmp == null) return;
-            bool ok = RunWithTimeout(() => Mrmp.ReportMissionStatusAsync(missionId, state, target), SendTimeoutMs, "MRMP 狀態回報");
+            bool ok = RunWithTimeout(() => Mrmp.ReportMissionStatusAsync(missionId, state, target, remainingTime), SendTimeoutMs, "MRMP 狀態回報");
             MrmpLog.Write("MRMP", $"狀態回報 mission={missionId} state={state} target={target}{(ok ? "" : " (送出失敗)")}");
             if (!ok) Log.WriteSystemLog("MRMP", $"任務 {missionId} 狀態回報失敗");
         }
 
-        private void MissionEvent(MrMission mission, string eventType, string locationId, string carrierId, string message, MrStep step, JToken prm)
+        /// <summary>下一個此載具的 Deposit 站 (station plan 的 INSTALLED current_target)；找不到回傳 null</summary>
+        private static string NextDepositStation(MrMission mission, MrStep acquireStep)
+        {
+            var deposit = mission.Steps.FirstOrDefault(s => s.Seq > acquireStep.Seq && s.Action == StepAction.Deposit && s.CarrierId == acquireStep.CarrierId);
+            return deposit?.StationId;
+        }
+
+        /// <summary>currentTarget：null = 目前所在站 (step.StationId)，空字串 = 空字串 (結尾 DEPARTED)</summary>
+        private void MissionEvent(MrMission mission, string eventType, string locationId, string carrierId, string message, MrStep step, JToken prm, string currentTarget = null)
         {
             if (Mrmp == null) return;
             string actionId = step != null ? step.MrmpActionId : null;
-            bool ok = RunWithTimeout(() => Mrmp.ReportEventAsync(mission.MissionId, eventType, locationId, carrierId, message, actionId, prm, locationId, step?.BufferSlot), SendTimeoutMs, "MRMP 事件回報");
+            string target = currentTarget ?? (step != null ? step.StationId : locationId);
+            string carrierKey = step != null && !string.IsNullOrEmpty(carrierId) ? MrmpMissionService.CarrierKeyOf(step) : null;
+            bool ok = RunWithTimeout(() => Mrmp.ReportEventAsync(mission.MissionId, eventType, locationId, carrierId, message, actionId, prm, target, null, carrierKey), SendTimeoutMs, "MRMP 事件回報");
             MrmpLog.Write("MRMP", $"事件回報 mission={mission.MissionId} event={eventType} loc={locationId} carrier={carrierId}{(ok ? "" : " (送出失敗)")}");
             if (!ok) Log.WriteSystemLog("MRMP", $"任務 {mission.MissionId} 事件回報失敗：{eventType}");
         }
@@ -780,8 +836,9 @@ namespace AML
 		}
 
 
-        /// <summary>E84 交握
-        private bool HandleTransfer(MrStep step, MrStation st, int bufferSlot, int stationSlot, JToken prm, bool acquire, out string reason)
+        /// <summary>E84 交握。cont=true 表示同站還有後續步驟，本輪以 CONT 保持交握，最後一筆才全部結束。
+        /// skipCompensation=true 表示車子沿用上一步驟的到站定位 (同站未重新移動)，UR 取放可略過重複補償</summary>
+        private bool HandleTransfer(MrStep step, MrStation st, int bufferSlot, int stationSlot, JToken prm, bool acquire, bool cont, bool skipCompensation, out string reason)
         {
             reason = null;
             string recipe = (string)prm?["recipe"], jobInfo = (string)prm?["job_info"];
@@ -805,8 +862,9 @@ namespace AML
                 MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.E84);
                 if (e84Units == 0) { reason = "E84Fail"; return false; }
                 if (!E84PrepareStation(st, out reason)) return false;
-                // Mission 每個 Step 為獨立一輪交握 (不帶 CONT)；STN 依 station_slot 以二進位輸出 (slot 3 = STN_1 + STN_2)
-                if (!E84Begin(e84Units, acquire, stationSlot, false, out reason)) return false;
+                // 同站連續步驟用 CONT；STN 依 station_slot 以二進位輸出 (slot 3 = STN_1 + STN_2)
+                if (cont) _e84ContPending = true;
+                if (!E84Begin(e84Units, acquire, stationSlot, cont, out reason)) return false;
             }
 
             MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Handling);
@@ -814,13 +872,16 @@ namespace AML
             {
                 if (!(Mobile_Robot.UR?.IsReady ?? false)) { reason = "UrNotReady"; return false; }
                 string urReason;
-                if (!UrTransferAndWait(st, stationSlot, bufferSlot, acquire, out urReason)) { reason = urReason ?? "UrFail"; return false; }
+                if (!UrTransferAndWait(st, stationSlot, bufferSlot, acquire, out urReason, skipCompensation)) { reason = urReason ?? "UrFail"; return false; }
             }
 
             if (e84 && !E84End(e84Units, out reason)) return false;
+            if (e84) _e84ContPending = cont;
             return true;
         }
 
+        /// <summary>任務中 E84 CONT 尚未解除 (同站連續取放中或途中失敗)</summary>
+        private bool _e84ContPending;
         /// <summary>已完成 E84 RS232 ID/CH 設定的站點；移動時清除，到站後第一次取放重設</summary>
         private string _e84ChannelStation;
         /// <summary>SELECT ON 一次設定兩顆 E84 (含 BC 重試與整組重設) 的等待上限</summary>
@@ -1045,23 +1106,31 @@ namespace AML
                 throw new Exception($"Cycle 要求 MR Buffer 為 {CycleSlotCount} 格有料、{MR_Buffer.SlotCount - CycleSlotCount} 格空；目前有料 {loaded} 格、空 {empty} 格");
         }
 
-        private int FindCycleBufferSlot(MR_Buffer.BufferState requiredState, int excludedSlot = 0)
+        private List<int> GetCycleBufferSlots(MR_Buffer.BufferState requiredState)
         {
+            var slots = new List<int>();
             for (int slot = 1; slot <= MR_Buffer.SlotCount; slot++)
-                if (slot != excludedSlot && Mobile_Robot.Buffer.GetState(slot) == requiredState)
-                    return slot;
+                if (Mobile_Robot.Buffer.GetState(slot) == requiredState)
+                    slots.Add(slot);
+            return slots;
+        }
+
+        private int FindCycleBufferSlot(MR_Buffer.BufferState requiredState)
+        {
+            var slots = GetCycleBufferSlots(requiredState);
+            if (slots.Count > 0) return slots[0];
             throw new Exception($"MR Buffer 找不到狀態為 {requiredState} 的可用儲位");
         }
 
-        private void CycleTransferOne(MrStation st, int stationSlot, int mrSlot, bool pick, bool e84, int units, bool cont)
+        private void CycleTransferOne(MrStation st, int stationSlot, int mrSlot, bool pick, bool e84, int units, bool cont, bool skipCompensation)
         {
             if (BreakFlag) throw new OperationCanceledException();
             string reason;
-            Log.WriteSystemLog("Cycle", $"站點 {st.StationId} {(pick ? "取料" : "放料")}，站點槽 {stationSlot}，MR 槽 {mrSlot}，E84={(e84 ? "ON" : "OFF")}");
-            Mobile_Robot.Log.Write("Cycle", $"{st.StationId} {(pick ? "Pick" : "Place")} station {stationSlot} ↔ MR {mrSlot}" + (e84 ? (cont ? " (E84 CONT)" : " (E84 最後一輪)") : " (E84 略過)"));
+            Log.WriteSystemLog("Cycle", $"站點 {st.StationId} {(pick ? "取料" : "放料")}，站點槽 {stationSlot}，MR 槽 {mrSlot}，E84={(e84 ? "ON" : "OFF")}，略過補償={(skipCompensation ? "YES" : "NO")}");
+            Mobile_Robot.Log.Write("Cycle", $"{st.StationId} {(pick ? "Pick" : "Place")} station {stationSlot} ↔ MR {mrSlot}" + (e84 ? (cont ? " (E84 CONT)" : " (E84 最後一輪)") : " (E84 略過)") + (skipCompensation ? " (同站略過補償)" : ""));
             E84Log($"Cycle TransferOne {st.StationId} {(pick ? "取料" : "放料")} station slot {stationSlot}, MR slot {mrSlot}, E84={(e84 ? "ON" : "OFF")}");
             if (e84 && !E84Begin(units, pick, stationSlot, cont, out reason)) throw new Exception("E84 交握失敗：" + reason);
-            if (!UrTransferAndWait(st, stationSlot, mrSlot, pick, out reason)) throw new Exception("Transfer 失敗：" + reason);
+            if (!UrTransferAndWait(st, stationSlot, mrSlot, pick, out reason, skipCompensation)) throw new Exception("Transfer 失敗：" + reason);
             if (e84 && !E84End(units, out reason)) throw new Exception("E84 交握結束失敗：" + reason);
             MR_Buffer.BufferState expected = pick ? MR_Buffer.BufferState.Loaded : MR_Buffer.BufferState.Empty;
             if (Mobile_Robot.Buffer.GetState(mrSlot) != expected)
@@ -1086,15 +1155,21 @@ namespace AML
             {
                 if (string.Equals(st.UrStage, UR_Robot.RobotStageType.TOOL.ToString(), StringComparison.OrdinalIgnoreCase))
                 {
-                    for (int slot = 1; slot <= CycleSlotCount; slot++)
-                    {
-                        int emptyMrSlot = FindCycleBufferSlot(MR_Buffer.BufferState.Empty);
-                        round++;
-                        CycleTransferOne(st, slot, emptyMrSlot, true, e84, units, round < total);
+                    // 本輪開始時固定 MR 原有的三把 Feeder 與三個空槽，確保 TOOL 1~3 各交換一次；
+                    // 不可動態重找 Loaded，否則可能把本輪剛從 TOOL 夾回 MR 的 Feeder 再次夾取。
+                    var originalLoadedSlots = GetCycleBufferSlots(MR_Buffer.BufferState.Loaded);
+                    var originalEmptySlots = GetCycleBufferSlots(MR_Buffer.BufferState.Empty);
+                    if (originalLoadedSlots.Count != CycleSlotCount || originalEmptySlots.Count != CycleSlotCount)
+                        throw new Exception($"TOOL 3 換 3 前 MR Buffer 槽位數不符：有料 {originalLoadedSlots.Count}、空 {originalEmptySlots.Count}");
 
-                        int loadedMrSlot = FindCycleBufferSlot(MR_Buffer.BufferState.Loaded, emptyMrSlot);
+                    for (int index = 0; index < CycleSlotCount; index++)
+                    {
+                        int stationSlot = index + 1;
                         round++;
-                        CycleTransferOne(st, slot, loadedMrSlot, false, e84, units, round < total);
+                        CycleTransferOne(st, stationSlot, originalEmptySlots[index], true, e84, units, round < total, round > 1);
+
+                        round++;
+                        CycleTransferOne(st, stationSlot, originalLoadedSlots[index], false, e84, units, round < total, round > 1);
                     }
                 }
                 else
@@ -1103,13 +1178,13 @@ namespace AML
                     {
                         int loadedMrSlot = FindCycleBufferSlot(MR_Buffer.BufferState.Loaded);
                         round++;
-                        CycleTransferOne(st, slot, loadedMrSlot, false, e84, units, round < total);
+                        CycleTransferOne(st, slot, loadedMrSlot, false, e84, units, round < total, round > 1);
                     }
                     for (int slot = 1; slot <= CycleSlotCount; slot++)
                     {
                         int emptyMrSlot = FindCycleBufferSlot(MR_Buffer.BufferState.Empty);
                         round++;
-                        CycleTransferOne(st, slot, emptyMrSlot, true, e84, units, round < total);
+                        CycleTransferOne(st, slot, emptyMrSlot, true, e84, units, round < total, round > 1);
                     }
                 }
                 ValidateCycleBuffer();
@@ -1567,8 +1642,9 @@ namespace AML
                 && stage != UR_Robot.RobotStageType.MR;
         }
 
-        /// <summary>UR Transfer：Source/Target 分開指定 (站點 slot 與 MR slot)，站點端使用 mr_station.ur_stage，送出後等待結束</summary>
-        private bool UrTransferAndWait(MrStation st, int stSlot, int mrSlot, bool pick, out string reason)
+        /// <summary>UR Transfer：Source/Target 分開指定 (站點 slot 與 MR slot)，站點端使用 mr_station.ur_stage，送出後等待結束。
+        /// skipCompensation=true 表示車子已在本站定位過、未再移動，略過 UR 重複補償 (SkipDoorVisionFlag)</summary>
+        private bool UrTransferAndWait(MrStation st, int stSlot, int mrSlot, bool pick, out string reason, bool skipCompensation = false)
         {
             reason = null;
             UR_Robot ur = Mobile_Robot.UR;
@@ -1592,8 +1668,8 @@ namespace AML
             {
                 if (BreakFlag) return;
                 sent = pick
-                    ? ur.CmdTransfer(stage, stSlot, UR_Robot.RobotStageType.MR, mrSlot, string.Empty)
-                    : ur.CmdTransfer(UR_Robot.RobotStageType.MR, mrSlot, stage, stSlot, string.Empty);
+                    ? ur.CmdTransfer(stage, stSlot, UR_Robot.RobotStageType.MR, mrSlot, string.Empty, skipCompensation)
+                    : ur.CmdTransfer(UR_Robot.RobotStageType.MR, mrSlot, stage, stSlot, string.Empty, skipCompensation);
             };
             if (ur.InvokeRequired) ur.Invoke(send); else send();
             if (!sent) { reason = "UrSendFail"; return false; }

@@ -1182,8 +1182,10 @@ namespace MobileRobot
                 PendingCmds.Add(pending);
             string GetRobotCmd = (GetStage == RobotStageType.TOOL ? "Tool" : GetStage.ToString()) + "," + GetIndex.ToString();
             string PutRobotCmd = (PutStage == RobotStageType.TOOL ? "Tool" : PutStage.ToString()) + "," + PutIndex.ToString();
-            SendCmdQueue.EnQueue("Cmd,Transfer," + GetRobotCmd + "," + PutRobotCmd + "," + Materialid);
-            Log.Write(ModuleName, "Transfer (" + GetStage + "," + GetIndex + " to " + PutStage + "," + PutIndex + "), MaterialID: " + Materialid);
+            // SkipDoorVisionFlag=true (同站已定位，不需重複補償) 才附加標記，false 時維持原本命令字串，相容既有協定
+            string skipToken = SkipDoorVisionFlag ? ",SKIP" : ",";
+            SendCmdQueue.EnQueue("Cmd,Transfer," + GetRobotCmd + "," + PutRobotCmd + "," + Materialid + skipToken);
+            Log.Write(ModuleName, $"Transfer ({GetStage},{GetIndex} to {PutStage},{PutIndex}), MaterialID: {Materialid}, Skip Door Vision: {SkipDoorVisionFlag}");
             Log.WriteSystemLog(ModuleName, "UR 手臂開始搬運");
             return true;
         }

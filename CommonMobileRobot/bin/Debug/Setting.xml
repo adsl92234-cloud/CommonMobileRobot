@@ -71,7 +71,7 @@
     <LocStoppedReportSec value="60" />         <!-- 停止時位置回報週期；未設定時使用 LocReportSec -->
     <BatteryReportSec value="60" />            <!-- 電量回報週期；須已收到車輛電量 -->
     <MissionPollMs value="1000" />             <!-- BG_AutoRun 輪詢 mr_mission 週期 (ms) -->
-    <MaxCarrier value="3" />                   <!-- robot buffer 可同時載運的 carrier 數 (SWAP 需 2) -->
+    <MaxCarrier value="4" />                   <!-- robot buffer 可同時載運的 carrier 數 (V2 TRANSFER_SWAP 需 4) -->
     <E84Enable value="1" />                    <!-- 1 = 取放前執行 E84 交握 -->
     <Simulate value="0" />                    <!-- 1 = 本地快速模擬 (略過地圖/MR 狀態/移動/E84/UR)；完整模擬請設 0 -->
     <InteractionToleranceMm value="500" />    <!-- 判斷 MR 是否位於窄巷節點的容許誤差 (mm) -->

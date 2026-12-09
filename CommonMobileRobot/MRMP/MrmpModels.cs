@@ -30,6 +30,9 @@ namespace AML
         public const string CarrierUninstalled = "CARRIER_UNINSTALLED";
         public const string CarrierDeposited = "CARRIER_DEPOSITED";
         public const string RobotBuffer = "robot_buffer";
+
+        /// <summary>車上 Buffer 槽位的 location_id，例如 robot_buffer_1</summary>
+        public static string RobotBufferSlot(int slot) { return RobotBuffer + "_" + slot; }
     }
 
     /// <summary>mr_station.type：只收 WORK_STATION / CHARGE_STATION (INTERACTION_POINT、PASSNODE 由地圖提供)</summary>
@@ -95,11 +98,15 @@ namespace AML
         public string CarrierId;
         public string MrmpActionId;         // 事件 details.action_id (STATION_ACQUIRE / STATION_DEPOSIT)
         public string ActionParamJson;      // 事件 details.action_param (原始 parameters JSON)
-        public int? SourceToolPort;         // TRANSFER_SWAP：Acquire 時站點端 tool port
-        public int? TargetToolPort;         // TRANSFER_SWAP：Deposit 時站點端 tool port
+        public int? SourceToolPort;         // Acquire 時站點端 port (TRANSFER_SWAP source_port / station plan port)
+        public int? TargetToolPort;         // Deposit 時站點端 port (TRANSFER_SWAP dest_port / station plan port)
         public int? BufferSlot;             // MR 車上 Buffer/port (由 MR 決定並回寫)
+        public string FeederId;             // TRANSFER_SWAP / station plan 的 feeder_id (沒有則為空)
         public StepState State = StepState.Wait;
         public string Error;
+
+        /// <summary>本步驟實際使用的站點端 port；未指定為 null (執行時用 1)</summary>
+        public int? StationPort { get { return Action == StepAction.Acquire ? SourceToolPort : TargetToolPort; } }
     }
 
     public class MrMission

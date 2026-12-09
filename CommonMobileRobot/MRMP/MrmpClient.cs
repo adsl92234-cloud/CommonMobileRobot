@@ -16,6 +16,8 @@ namespace AML
         public string CommandType = string.Empty;
         public int ReturnCode;
         public string Description = string.Empty;
+        /// <summary>回覆送出後才執行 (PENDING 回報、啟動任務)，確保順序為 回覆 → PENDING → STARTED</summary>
+        public Func<Task> AfterSent;
 
         public static MrmpReply Ok(string missionId, string commandType, string desc)
         {
@@ -155,6 +157,11 @@ namespace AML
             WriteLog("MRMP 回覆 " + name + " mission=" + reply.MissionId + " code=" + reply.ReturnCode + (ok ? "" : " (送出失敗)"));
             if (!ok) Error?.Invoke("MRMP 指令回覆失敗：" + name);
             else if (reply.ReturnCode != 0) Error?.Invoke("MRMP 指令未受理：" + reply.Description);
+            if (reply.AfterSent != null)
+            {
+                try { await reply.AfterSent(); }
+                catch (Exception ex) { WriteLog("MRMP 回覆後處理失敗 " + name + ": " + ex.Message); }
+            }
         }
 
         public Task<bool> ReportMissionStatusAsync(string missionId, MissionState state, string currentTarget, int? remainingTime = null)
@@ -195,7 +202,7 @@ namespace AML
         }
 
         public async Task<bool> ReportEventAsync(string missionId, string eventType, string locationId, string carrierId,
-            string message, string actionId, JToken actionParam, string currentTarget, int? bufferSlot = null)
+            string message, string actionId, JToken actionParam, string currentTarget, int? bufferSlot = null, string carrierKey = null)
         {
             var pose = GetPose();
             var details = new JObject
@@ -209,7 +216,7 @@ namespace AML
             };
             if (bufferSlot.HasValue) details["buffer_slot"] = bufferSlot.Value;
             var payload = new JObject { ["event_type"] = eventType };
-            if (!string.IsNullOrEmpty(carrierId)) payload["material_id"] = carrierId;
+            if (!string.IsNullOrEmpty(carrierId)) payload[string.IsNullOrEmpty(carrierKey) ? "material_id" : carrierKey] = carrierId;
             payload["location_id"] = locationId ?? string.Empty;
             payload["message"] = message ?? string.Empty;
             payload["details"] = details;

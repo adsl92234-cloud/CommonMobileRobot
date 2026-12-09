@@ -16,8 +16,10 @@
           "value": "TRANSFER_SWAP",
           "parameters": {
             "transfer_info": [
-              { "material_id": "MATERIAL-0001", "source": "UUIDA", "dest": "UUIDB", "source_tool_port": 0, "target_tool_port": 1 },
-              { "material_id": "MATERIAL-0002", "source": "UUIDB", "dest": "UUIDA", "source_tool_port": 1, "target_tool_port": 0 }
+              { "material_id": "MATERIAL-0001", "feeder_id": "FEEDER-0001", "source": "LOHBM1_2", "dest": "LWDA77_1" },
+              { "material_id": "MATERIAL-0002", "feeder_id": "FEEDER-0002", "source": "LOHBM1_3", "dest": "LWDA77_2" },
+              { "material_id": "MATERIAL-0003", "feeder_id": "FEEDER-0003", "source": "LWDA77_1", "dest": "LOHBM1_4" },
+              { "material_id": "MATERIAL-0004", "feeder_id": "FEEDER-0004", "source": "LWDA77_2", "dest": "LOHBM1_7" }
             ]
           }
         }
