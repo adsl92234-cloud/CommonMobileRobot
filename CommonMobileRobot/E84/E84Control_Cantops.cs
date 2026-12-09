@@ -116,9 +116,14 @@ namespace AML.E84
                     WriteSystemLog(unit.Unitname + " DI:" + diStart + "~" + (diStart + 5) + " DO:" + doStart + "~" + (doStart + 7));
                 }
 
-                Adam6350.StartAdam();
-
                 InitialRS232(node);
+                if (simulationMode)
+                {
+                    WriteSystemLog("E84 模擬模式：不連接 ADAM 或設定實體 E84");
+                    return;
+                }
+
+                Adam6350.StartAdam();
                 Task.Run(() =>
                 {
                     lock (channelLock)
@@ -127,7 +132,6 @@ namespace AML.E84
                             if (E84_Com[i] != null)
                                 OpenSerialPort(i);
                         System.Threading.Thread.Sleep(1000);
-                        //SELECT ON -> 設定 #1 -> 設定 #2 -> SELECT OFF
                         SetAllE84Channels();
                     }
                 });
@@ -159,6 +163,19 @@ namespace AML.E84
         private const int RS232Timeout = 1000;
         private const int SelectOnDelay = 300;
         private const int ChannelGroupRetry = 2;
+        private const int ConnectionTimeoutMs = 3000;
+        private static readonly int[] ConnectionDI = { 5, 6 };
+
+        public string GetChannelDisplay(int index)
+        {
+            if (E84_RS232Cfg == null || index < 0 || index >= E84Count || E84_RS232Cfg[index] == null)
+                return "E84 #" + (index + 1) + " 未啟用";
+            E84RS232Config c = E84_RS232Cfg[index];
+            bool[] inputs = Adam6350 == null ? null : Adam6350.DI;
+            string di = simulationMode ? "模擬" : Adam6350 != null && Adam6350.IsConnect && inputs != null && ConnectionDI[index] < inputs.Length
+                ? "DI" + ConnectionDI[index] + " " + (inputs[ConnectionDI[index]] ? "ON" : "OFF") : "DI 未知";
+            return "E84 #" + (index + 1) + "  " + c.ComPort + "  目標 ID:" + c.ID + "  CH:" + c.CH + "  " + di;
+        }
 
         /// <summary>E84 #1 負責 STN/VALID2/GO2，E84 #2 只做 RS232 設定</summary>
         public bool StationMode { get; private set; }
@@ -180,11 +197,15 @@ namespace AML.E84
                 c.CH = Convert.ToInt32(XML.Read("Setting", n + "CH", "128"));
                 c.PortNo = Convert.ToInt32(XML.Read("Setting", n + "PortNo", "0"));
                 c.OHTNo = XML.Read("Setting", n + "OHTNo", "000001");
-                c.SelectDO = Convert.ToInt32(XML.Read("Setting", n + "SelectDO", (Convert.ToInt32(XML.Read("Setting", n + "DOStart", (i * 8).ToString())) + 7).ToString()));
+                int defaultSelect = StationMode && i > 0 ? E84_RS232Cfg[0].SelectDO :
+                    Convert.ToInt32(XML.Read("Setting", n + "DOStart", (i * 8).ToString())) + 7;
+                c.SelectDO = Convert.ToInt32(XML.Read("Setting", n + "SelectDO", defaultSelect.ToString()));
                 E84_RS232Cfg[i] = c;
                 if (c.ComPort != "")
                     E84_Com[i] = new SerialPort();
-                WriteSystemLog(E84_Unit[i].Unitname + " RS232 " + c.ComPort + " " + c.BaudRate + " SELECT DO:" + c.SelectDO);
+                WriteSystemLog(E84_Unit[i].Unitname + " RS232 " + c.ComPort + " " + c.BaudRate +
+                    " Media:" + c.Media + " ID:" + c.ID + " CH:" + c.CH + " PortNo:" + c.PortNo +
+                    " OHTNo:" + c.OHTNo + " SELECT DO:" + c.SelectDO);
             }
         }
 
@@ -419,12 +440,16 @@ namespace AML.E84
             if (E84_RS232Cfg == null || E84_Com == null || E84Count == 0)
                 return false;
 
-            //要設定的 unit (有設定 COM port 的)
-            List<int> units = new List<int>();
-            for (int i = 0; i < E84Count; i++)
-                if (E84_Com[i] != null) units.Add(i);
-            if (units.Count == 0)
-                return false;
+            List<int> units = Enumerable.Range(0, E84Count).ToList();
+            foreach (int i in units)
+            {
+                if (E84_Com[i] == null)
+                {
+                    E84ActiveUnit1_WriteLog(2, E84_Unit[i].Unitname + " 未設定 RS232 COM Port");
+                    E84ActiveControl_ErrorTrigger(i, 910, "E84 未設定 RS232 COM Port");
+                    return false;
+                }
+            }
 
             if (Adam6350 == null || !Adam6350.IsConnect)
             {
@@ -443,13 +468,22 @@ namespace AML.E84
                 {
                     foreach (int i in units)
                         codes[i] = 4;
+                    bool selectOn = true;
+                    bool selectOff = true;
                     try
                     {
                         //1. 全部 SELECT ON (會清除所有 E84 設定)
                         foreach (int d in selectDOs)
-                            SetSelectDO(d, true);
+                            selectOn = SetSelectDO(d, true) && selectOn;
+                        if (!selectOn)
+                            throw new InvalidOperationException("SELECT ON 寫入失敗");
                         E84ActiveUnit1_WriteLog(1, "E84 SELECT ON, DO:" + string.Join(",", selectDOs) + " (第" + attempt + "次)");
                         System.Threading.Thread.Sleep(SelectOnDelay);
+                        if (!WaitForConnectionState(units, false))
+                        {
+                            selectOn = false;
+                            throw new InvalidOperationException("SELECT ON 後 DI 未全部 OFF");
+                        }
 
                         //2. 同一次 SELECT ON 內依序設定 #1 -> #2
                         foreach (int i in units)
@@ -475,14 +509,33 @@ namespace AML.E84
                     {
                         //3. 不論成功失敗，全部 SELECT OFF
                         foreach (int d in selectDOs)
-                            SetSelectDO(d, false);
-                        E84ActiveUnit1_WriteLog(1, "E84 SELECT OFF, DO:" + string.Join(",", selectDOs));
+                        {
+                            try { selectOff = SetSelectDO(d, false) && selectOff; }
+                            catch (Exception ex)
+                            {
+                                selectOff = false;
+                                E84ActiveUnit1_WriteLog(2, "E84 SELECT DO" + d + " OFF 例外: " + ex.Message);
+                            }
+                        }
+                        E84ActiveUnit1_WriteLog(selectOff ? 1 : 2, "E84 SELECT OFF, DO:" + string.Join(",", selectDOs) + (selectOff ? " 寫入成功" : " 寫入失敗"));
                     }
 
-                    if (units.All(i => codes[i] == 0))
-                        return true;
+                    if (selectOn && selectOff && units.All(i => codes[i] == 0))
+                    {
+                        if (WaitForConnectionState(units, true))
+                            return true;
+                        foreach (int i in units)
+                            codes[i] = 10;
+                    }
+                    else if (!selectOn || !selectOff)
+                    {
+                        foreach (int i in units)
+                            codes[i] = 10;
+                    }
+                    if (!selectOff)
+                        break;
                     if (attempt < ChannelGroupRetry)
-                        E84ActiveUnit1_WriteLog(1, "E84 RS232 設定失敗，重新 SELECT 並整組重設");
+                        E84ActiveUnit1_WriteLog(1, "E84 設定或連線確認失敗，重新 SELECT 並整組重設");
                 }
             }
 
@@ -495,9 +548,37 @@ namespace AML.E84
             return false;
         }
 
+        private bool WaitForConnectionState(List<int> units, bool expected)
+        {
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            bool[] inputs = null;
+            do
+            {
+                inputs = Adam6350.IsConnect ? Adam6350.DI : null;
+                if (ConnectionsMatch(units, inputs, expected))
+                {
+                    E84ActiveUnit1_WriteLog(1, "E84 SELECT " + (expected ? "OFF" : "ON") + " 後 DI 確認: " +
+                        string.Join(", ", units.Select(i => "E84#" + (i + 1) + " DI" + ConnectionDI[i] + (expected ? " ON" : " OFF"))));
+                    return true;
+                }
+                System.Threading.Thread.Sleep(200);
+            } while (timer.ElapsedMilliseconds < ConnectionTimeoutMs);
+
+            E84ActiveUnit1_WriteLog(2, "E84 SELECT " + (expected ? "OFF" : "ON") + " 後 DI 確認失敗: " +
+                string.Join(", ", units.Select(i => "E84#" + (i + 1) + " DI" + ConnectionDI[i] + " " +
+                    (inputs == null || ConnectionDI[i] >= inputs.Length ? "未知" : inputs[ConnectionDI[i]] ? "ON" : "OFF"))));
+            return false;
+        }
+
+        internal static bool ConnectionsMatch(IEnumerable<int> units, bool[] inputs, bool expected)
+        {
+            return inputs != null && units.Any() && units.All(i => i >= 0 && i < ConnectionDI.Length &&
+                ConnectionDI[i] < inputs.Length && inputs[ConnectionDI[i]] == expected);
+        }
+
         /// <summary>
         /// 依站點切換 ID/CH (mr_station.e84_N_id / e84_N_ch) 後整組重設。
-        /// ids/chs 索引對應 E84 序號 (0 起算)，空值/null 表示該台沿用目前設定；全部未指定時不動作。
+        /// ids/chs 索引對應 E84 序號 (0 起算)，空值/null 表示該台沿用目前設定。
         /// </summary>
         public bool SetStationChannels(string[] ids, int?[] chs)
         {
@@ -520,7 +601,12 @@ namespace AML.E84
                     any = true;
                 }
                 if (!any)
+                    WriteSystemLog("站點未指定 ID/CH，使用目前設定並重新確認連線");
+                if (simulationMode)
+                {
+                    WriteSystemLog("[SIM] 站點 E84 目標設定已更新，未操作硬體");
                     return true;
+                }
                 return SetAllE84Channels();
             }
         }

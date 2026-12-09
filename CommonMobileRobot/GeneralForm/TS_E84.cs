@@ -214,7 +214,9 @@ namespace AML
                 if (!ok)
                     MsgBox.ShowMsg(Cmd == E84CommandList.Cmd_ClearDOExceptSelect
                         ? "清除 DO 失敗，請檢查 ADAM 連線及 E84 日誌"
-                        : Cmd + " 執行失敗 (E84 未 Ready 或逾時)");
+                        : Cmd == E84CommandList.Cmd_SetChannel || Cmd == E84CommandList.Cmd_SetChannelAll
+                            ? "E84 設定失敗，請檢查 SELECT、RS232、ID／CH 及 DI5／DI6，詳見 E84 日誌"
+                            : Cmd + " 執行失敗 (E84 未 Ready 或逾時)");
                 else if (Cmd == E84CommandList.Cmd_ClearDOExceptSelect)
                     MsgBox.ShowMsg("非 SELECT DO 的 OFF 指令已全部寫入；請以 DO 回讀確認實際狀態。");
             }

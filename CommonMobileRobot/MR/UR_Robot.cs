@@ -322,6 +322,7 @@ namespace MobileRobot
                 RecvBuffer.Clear();
             Connect = true;
             QryBufferStatus();
+            QryRobotStatus();
             Log.WriteSystemLog(ModuleName, "UR 手臂已連線");
             CmdRemote();
         }

@@ -24,12 +24,12 @@ SET SQL_MODE="NO_AUTO_VALUE_ON_ZERO";
 --   name        : 自訂名稱 (預設沿用地圖名稱，之後新增點位以此為主要命名)
 --   type        : WORK_STATION (取放站，執行 UR 取放；e84_enable=1 時另做 E84 交握) / CHARGE_STATION (充電站，到站會 Dock，不做 E84 / UR)
 --   map_name    : 地圖站點名稱 (AGVMap 尋點用，空白沿用 station_id)
---   e84_1_id    : 站點 E84 #1 的 RS232 ID (E84RS232Config.ID)，須與 Setting.xml E84_1 一致；CHARGE_STATION 為 NULL
---   e84_1_ch    : 站點 E84 #1 的 RS232 CH (E84RS232Config.CH)，須與 Setting.xml E84_1 一致；CHARGE_STATION 為 NULL
---   e84_2_id    : 站點 E84 #2 的 RS232 ID，須與 Setting.xml E84_2 一致；CHARGE_STATION 為 NULL
---   e84_2_ch    : 站點 E84 #2 的 RS232 CH，須與 Setting.xml E84_2 一致；CHARGE_STATION 為 NULL
---                 (一個站點有兩顆 E84，取放時兩顆同時交握；id / ch 為 NULL 則沿用 Setting 目前值)
---   e84_enable  : 1 = 此站點需要 E84 交握 (兩顆同進同出，E84 #1 依 station_slot 以二進位輸出 STN_1~7)，0 = 不做 E84 只做 UR；CHARGE_STATION 固定為 0
+--   e84_1_id    : 站點 E84 #1 的目標 RS232 ID；CHARGE_STATION 為 NULL
+--   e84_1_ch    : 站點 E84 #1 的目標 RS232 CH；CHARGE_STATION 為 NULL
+--   e84_2_id    : 站點 E84 #2 的目標 RS232 ID；CHARGE_STATION 為 NULL
+--   e84_2_ch    : 站點 E84 #2 的目標 RS232 CH；CHARGE_STATION 為 NULL
+--                 (有值時切換至站點設定；id / ch 為 NULL 則沿用目前目標值；SELECT OFF 後須確認 ADAM DI5 / DI6 為 ON)
+--   e84_enable  : 1 = 此站點需要 E84 交握；Station 模式下 #1 交握並依 station_slot 輸出 STN_1~7，#2 供儲位訊號使用；0 = 不做 E84；CHARGE_STATION 固定為 0
 --   ur_stage    : UR 取放對象 (UR_Robot.RobotStageType：STATION / TOOL / Tool1 / Buffer1)；CHARGE_STATION 為 NULL
 --   enable      : 1 = 啟用，0 = 停用 (停用的站點不接受 MRMP 任務，也不會被選為充電站)
 --   update_time : 資料異動時間，由資料庫自動更新

@@ -1155,18 +1155,18 @@ namespace AML
             {
                 if (string.Equals(st.UrStage, UR_Robot.RobotStageType.TOOL.ToString(), StringComparison.OrdinalIgnoreCase))
                 {
-                    // 本輪開始時固定 MR 原有的三把 Feeder 與三個空槽，確保 TOOL 1~3 各交換一次；
-                    // 不可動態重找 Loaded，否則可能把本輪剛從 TOOL 夾回 MR 的 Feeder 再次夾取。
+                    // 固定本輪原有的三個有料槽作為放料來源；四格 Buffer 僅有一個空槽，取料時需每輪重找。
                     var originalLoadedSlots = GetCycleBufferSlots(MR_Buffer.BufferState.Loaded);
                     var originalEmptySlots = GetCycleBufferSlots(MR_Buffer.BufferState.Empty);
-                    if (originalLoadedSlots.Count != CycleSlotCount || originalEmptySlots.Count != CycleSlotCount)
+                    if (originalLoadedSlots.Count != CycleSlotCount || originalEmptySlots.Count != MR_Buffer.SlotCount - CycleSlotCount)
                         throw new Exception($"TOOL 3 換 3 前 MR Buffer 槽位數不符：有料 {originalLoadedSlots.Count}、空 {originalEmptySlots.Count}");
 
                     for (int index = 0; index < CycleSlotCount; index++)
                     {
                         int stationSlot = index + 1;
+                        int emptyMrSlot = FindCycleBufferSlot(MR_Buffer.BufferState.Empty);
                         round++;
-                        CycleTransferOne(st, stationSlot, originalEmptySlots[index], true, e84, units, round < total, round > 1);
+                        CycleTransferOne(st, stationSlot, emptyMrSlot, true, e84, units, round < total, round > 1);
 
                         round++;
                         CycleTransferOne(st, stationSlot, originalLoadedSlots[index], false, e84, units, round < total, round > 1);

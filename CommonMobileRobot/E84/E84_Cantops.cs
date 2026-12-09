@@ -52,7 +52,6 @@ namespace AML.E84
             SimulationMode = simulation;
             _E84Count = E84_count;
 
-            e84Control_Cantops1.Initial(E84_count, simulation);
             e84Control_Cantops1.WriteLogEvt += E84ActiveControl1_WriteLogEvt;
             e84Control_Cantops1.E84ActiveEvent += E84ActiveControl1_E84ActiveEvent;
             e84Control_Cantops1.E84ActiveErrorTrigger += E84ActiveControl1_E84ActiveErrorTrigger;
@@ -61,6 +60,7 @@ namespace AML.E84
             {
                 _HandoverFInish.Add(false);
             }
+            e84Control_Cantops1.Initial(E84_count, simulation);
         }
 
         public int TA1
@@ -204,6 +204,11 @@ namespace AML.E84
             get { return e84Control_Cantops1.E84_Unit == null ? 0 : e84Control_Cantops1.HandshakeCount; }
         }
 
+        public string GetChannelDisplay(int index)
+        {
+            return e84Control_Cantops1.GetChannelDisplay(index);
+        }
+
         public bool SetChannel(int index)
         {
             if (SimulationMode)
@@ -221,8 +226,6 @@ namespace AML.E84
         /// <summary>依站點切換各 E84 的 ID/CH，共用 SELECT 所以一次 SELECT ON 內整組設定</summary>
         public bool SetStationChannels(string[] ids, int?[] chs)
         {
-            if (SimulationMode)
-                return SimOk("SetStationChannels ID:" + string.Join(",", ids ?? new string[0]) + " CH:" + string.Join(",", chs ?? new int?[0]), 0);
             return e84Control_Cantops1.SetStationChannels(ids, chs);
         }
 

@@ -16,6 +16,7 @@ namespace MobileRobot
 
         private E84_Cantops e84;
         private TS_E84 commandForm;
+        private readonly Label[] channelLabels = new Label[2];
         /// <summary>唯一一個 E84_Cantops 實例 (供 MRControl 轉傳給既有呼叫端，例如 WriteFlowLog)</summary>
         public E84_Cantops E84Cantops { get { return e84; } }
 
@@ -25,6 +26,16 @@ namespace MobileRobot
         public E84Panel()
         {
             InitializeComponent();
+            for (int i = 0; i < channelLabels.Length; i++)
+            {
+                channelLabels[i] = new Label
+                {
+                    Location = new System.Drawing.Point(6, 320 + i * 20),
+                    Size = new System.Drawing.Size(500, 20),
+                    Text = "E84 #" + (i + 1) + " 尚未初始化"
+                };
+                Controls.Add(channelLabels[i]);
+            }
         }
 
         /// <summary>建立並初始化底層唯一的 E84_Cantops 實例，須在 UI 執行緒呼叫一次</summary>
@@ -159,6 +170,8 @@ namespace MobileRobot
         {
             if (e84 == null || e84.E84_Unit == null || e84.E84_Unit.Length <= E84Index)
                 return;
+            for (int i = 0; i < channelLabels.Length; i++)
+                channelLabels[i].Text = e84.GetChannelDisplay(i);
             var unit = e84.E84_Unit[E84Index];
 
             SetLamp(picValid, unit.GetOutputState(E84Unit_Cantops.e84output.Valid));

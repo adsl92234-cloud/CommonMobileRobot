@@ -52,8 +52,8 @@ namespace AML
                 Height = 90,
                 Padding = new Padding(6, 6, 6, 0),
                 Text = "站點設定：station_id / map_name 為地圖站點 ID / 名稱 (map_name 留空則沿用 station_id)；name 為自訂名稱；"
-                     + "type：WORK_STATION 取放站 (執行 UR，e84_enable 勾選時兩顆 E84 同時交握) / CHARGE_STATION 充電站 (不做 E84 / UR，這些欄位儲存時清空)；"
-                     + "e84_1_id / e84_1_ch、e84_2_id / e84_2_ch 為站點兩顆 E84 (E84 #1 / #2) 的 RS232 ID / CH，須與 Setting 一致，兩者空白則沿用 Setting 目前值；"
+                     + "type：WORK_STATION 取放站 (執行 UR，可啟用 E84) / CHARGE_STATION 充電站 (不做 E84 / UR，這些欄位儲存時清空)；"
+                     + "e84_1_id / e84_1_ch、e84_2_id / e84_2_ch 為站點兩顆 E84 的目標 RS232 ID / CH，有值時切換至站點設定，兩者空白則沿用目前值；"
                      + "ur_stage 為 UR 取放對象；enable 取消勾選即停用；update_time 由資料庫自動更新。「從地圖匯入」只新增尚未建立的站點，編輯完成後請按「儲存」。"
             };
 
