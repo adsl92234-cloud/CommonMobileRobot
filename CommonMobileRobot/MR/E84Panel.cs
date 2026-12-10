@@ -16,7 +16,6 @@ namespace MobileRobot
 
         private E84_Cantops e84;
         private TS_E84 commandForm;
-        private readonly Label[] channelLabels = new Label[2];
         /// <summary>唯一一個 E84_Cantops 實例 (供 MRControl 轉傳給既有呼叫端，例如 WriteFlowLog)</summary>
         public E84_Cantops E84Cantops { get { return e84; } }
 
@@ -26,16 +25,6 @@ namespace MobileRobot
         public E84Panel()
         {
             InitializeComponent();
-            for (int i = 0; i < channelLabels.Length; i++)
-            {
-                channelLabels[i] = new Label
-                {
-                    Location = new System.Drawing.Point(6, 320 + i * 20),
-                    Size = new System.Drawing.Size(500, 20),
-                    Text = "E84 #" + (i + 1) + " 尚未初始化"
-                };
-                Controls.Add(channelLabels[i]);
-            }
         }
 
         /// <summary>建立並初始化底層唯一的 E84_Cantops 實例，須在 UI 執行緒呼叫一次</summary>
@@ -170,9 +159,23 @@ namespace MobileRobot
         {
             if (e84 == null || e84.E84_Unit == null || e84.E84_Unit.Length <= E84Index)
                 return;
-            for (int i = 0; i < channelLabels.Length; i++)
-                channelLabels[i].Text = e84.GetChannelDisplay(i);
+            txtChannel1.Text = e84.GetChannelDisplay(0);
+            txtChannel2.Text = e84.GetChannelDisplay(1);
             var unit = e84.E84_Unit[E84Index];
+            if (e84.HandshakeCount > E84Index && unit != null && unit.CurrentState != null)
+            {
+                var state = unit.CurrentState.state;
+                lblCurrentState.Text = "E84 #1 CurrentState: " + state;
+                lblCurrentState.BackColor = state == E84Unit_Cantops.E84State.Error ? System.Drawing.Color.Red
+                    : state == E84Unit_Cantops.E84State.Idle ? System.Drawing.Color.Lime : System.Drawing.Color.Gray;
+                lblCurrentState.ForeColor = state == E84Unit_Cantops.E84State.Idle ? System.Drawing.Color.Black : System.Drawing.Color.White;
+            }
+            else
+            {
+                lblCurrentState.Text = "E84 #1 CurrentState: -";
+                lblCurrentState.BackColor = System.Drawing.Color.Gray;
+                lblCurrentState.ForeColor = System.Drawing.Color.White;
+            }
 
             SetLamp(picValid, unit.GetOutputState(E84Unit_Cantops.e84output.Valid));
             SetLamp(picCs0, unit.GetOutputState(E84Unit_Cantops.e84output.Cs0));

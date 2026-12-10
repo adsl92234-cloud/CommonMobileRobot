@@ -34,3 +34,7 @@ C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\obj\Debug\MRSimulator.cspr
 C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\obj\Debug\MRSimula.B2C14D30.Up2Date
 C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\obj\Debug\MRSimulator.exe
 C:\AML\code\CommonMobileRobot 20261127.20\MRSimulator\obj\Debug\MRSimulator.pdb
+\\tsclient\C\AML\code\CommonMobileRobot\MRSimulator\obj\Debug\MRSimulator.csproj.AssemblyReference.cache
+\\tsclient\C\AML\code\CommonMobileRobot\MRSimulator\obj\Debug\MRSimulator.csproj.CoreCompileInputs.cache
+\\tsclient\C\AML\code\CommonMobileRobot\MRSimulator\obj\Debug\MRSimulator.exe
+\\tsclient\C\AML\code\CommonMobileRobot\MRSimulator\obj\Debug\MRSimulator.pdb

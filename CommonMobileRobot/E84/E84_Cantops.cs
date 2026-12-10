@@ -26,6 +26,7 @@ namespace AML.E84
         public event ClearAlarmEvent ClearAlarm;
 
         public AML_LogPage Log { get { return e84Control_Cantops1.Log; } }
+        public AML_LogPage AdamLog { get { return e84Control_Cantops1.AdamLog; } }
 
         public List<bool> HandoverFInish
         {

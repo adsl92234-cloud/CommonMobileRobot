@@ -34,6 +34,7 @@ namespace AML
         private const int E84Index = 0;
         private readonly E84Panel panel;
         private WT_MsgBox MsgBox = new WT_MsgBox();
+        private bool commandInProgress;
 
         //=====Initial=====
         public TS_E84(MRControl Ref_MR) : this(Ref_MR.e84Panel1)
@@ -141,6 +142,13 @@ namespace AML
         }
         private async void SendE84Command_Click(object sender, EventArgs e)
         {
+            if (commandInProgress)
+                return;
+
+            commandInProgress = true;
+            bool sendEnabled = SendE84Command.Enabled;
+            SendE84Command.Enabled = false;
+            E84Command.Enabled = false;
             try
             {
                 E84CommandList Cmd;
@@ -165,51 +173,43 @@ namespace AML
                     MessageBox.Show("將關閉所有非 SELECT 的 ADAM DO，並中斷目前 E84 交握。確定要執行嗎？", "E84 清除 DO", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                     return;
 
-                SendE84Command.Enabled = false;
                 bool ok;
-                try
+                switch (Cmd)
                 {
-                    switch (Cmd)
-                    {
-                        case E84CommandList.Cmd_Unload:
-                            ok = await panel.UnloadStartAsync(E84Index, station);
-                            break;
-                        case E84CommandList.Cmd_Load:
-                            ok = await panel.LoadStartAsync(E84Index, station);
-                            break;
-                        case E84CommandList.Cmd_Swap:
-                            ok = await panel.SwapStartAsync(E84Index, station, loadStation);
-                            break;
-                        case E84CommandList.Cmd_TransferStart:
-                            ok = await panel.TransferStartAsync(E84Index);
-                            break;
-                        case E84CommandList.Cmd_TransferFinish:
-                            ok = await panel.TransferFinishAsync(E84Index);
-                            break;
-                        case E84CommandList.Cmd_CarrierDone:
-                            ok = panel.TransferCarrierCheck(E84Index);
-                            break;
-                        case E84CommandList.Cmd_SetChannel:
-                            ok = await panel.SetChannelAsync(station - 1);
-                            break;
-                        case E84CommandList.Cmd_SetChannelAll:
-                            ok = await panel.SetChannelAllAsync();
-                            break;
-                        case E84CommandList.Cmd_ClearDOExceptSelect:
-                            ok = await panel.ClearOutputsExceptSelectAsync();
-                            break;
-                        case E84CommandList.Cmd_Reset:
-                            for (int i = 0; i < panel.E84Count; i++)
-                                panel.Reset(i);
-                            ok = true;
-                            break;
-                        default:
-                            return;
-                    }
-                }
-                finally
-                {
-                    SendE84Command.Enabled = true;
+                    case E84CommandList.Cmd_Unload:
+                        ok = await panel.UnloadStartAsync(E84Index, station);
+                        break;
+                    case E84CommandList.Cmd_Load:
+                        ok = await panel.LoadStartAsync(E84Index, station);
+                        break;
+                    case E84CommandList.Cmd_Swap:
+                        ok = await panel.SwapStartAsync(E84Index, station, loadStation);
+                        break;
+                    case E84CommandList.Cmd_TransferStart:
+                        ok = await panel.TransferStartAsync(E84Index);
+                        break;
+                    case E84CommandList.Cmd_TransferFinish:
+                        ok = await panel.TransferFinishAsync(E84Index);
+                        break;
+                    case E84CommandList.Cmd_CarrierDone:
+                        ok = panel.TransferCarrierCheck(E84Index);
+                        break;
+                    case E84CommandList.Cmd_SetChannel:
+                        ok = await panel.SetChannelAsync(station - 1);
+                        break;
+                    case E84CommandList.Cmd_SetChannelAll:
+                        ok = await panel.SetChannelAllAsync();
+                        break;
+                    case E84CommandList.Cmd_ClearDOExceptSelect:
+                        ok = await panel.ClearOutputsExceptSelectAsync();
+                        break;
+                    case E84CommandList.Cmd_Reset:
+                        for (int i = 0; i < panel.E84Count; i++)
+                            panel.Reset(i);
+                        ok = true;
+                        break;
+                    default:
+                        return;
                 }
                 if (!ok)
                     MsgBox.ShowMsg(Cmd == E84CommandList.Cmd_ClearDOExceptSelect
@@ -223,6 +223,12 @@ namespace AML
             catch (Exception ex)
             {
                 MsgBox.ShowMsg("指令執行錯誤: " + ex.Message);
+            }
+            finally
+            {
+                E84Command.Enabled = true;
+                SendE84Command.Enabled = sendEnabled;
+                commandInProgress = false;
             }
         }
     }

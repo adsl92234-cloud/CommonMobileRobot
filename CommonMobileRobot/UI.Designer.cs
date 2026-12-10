@@ -990,6 +990,8 @@
             this.mrControl1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
             this.mrControl1.CurrentInteractionStation = null;
             this.mrControl1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.mrControl1.E84SelectFollowMove = false;
+            this.mrControl1.E84SelectStationEnabled = true;
             this.mrControl1.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.mrControl1.Location = new System.Drawing.Point(0, 0);
             this.mrControl1.Name = "mrControl1";

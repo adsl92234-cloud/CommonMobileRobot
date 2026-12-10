@@ -118,7 +118,8 @@ D:\7.MR\mr\20260922_CommonMobileRobot\CommonMobileRobot\obj\Debug\CommonMobileRo
 D:\7.MR\mr\20260922_CommonMobileRobot\CommonMobileRobot\obj\Debug\CommonMobileRobot.csproj.CoreCompileInputs.cache
 D:\7.MR\mr\20260922_CommonMobileRobot\CommonMobileRobot\obj\Debug\CommonMo.1D7B9E70.Up2Date
 D:\7.MR\mr\20260922_CommonMobileRobot\CommonMobileRobot\obj\Debug\CommonMobileRobot.exe
-D:\7.MR\mr\20260922_CommonMobileRobot\CommonMobileRobot\obj\Debug\CommonMobileRobot.pdb
+D:\7.MR\mr\20260922_CommonMobileRobot\
+CommonMobileRobot\obj\Debug\CommonMobileRobot.pdb
 D:\GPM AGV\Projects\TSMC\mr_2\mr\20260922_CommonMobileRobot\CommonMobileRobot\bin\Debug\CommonMobileRobot.exe.config
 D:\GPM AGV\Projects\TSMC\mr_2\mr\20260922_CommonMobileRobot\CommonMobileRobot\bin\Debug\CommonMobileRobot.exe
 D:\GPM AGV\Projects\TSMC\mr_2\mr\20260922_CommonMobileRobot\CommonMobileRobot\bin\Debug\CommonMobileRobot.pdb
@@ -317,49 +318,7 @@ C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\obj\Debug\AML.MQTT.r
 C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\obj\Debug\MobileRobot.MRControl.resources
 C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\obj\Debug\CommonMobileRobot.Properties.Resources.resources
 C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\obj\Debug\AML.UI.resources
-C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\obj\Debug\CommonMobileRobot.csproj.GenerateResource.cache
-C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\obj\Debug\CommonMobileRobot.csproj.CoreCompileInputs.cache
-C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\obj\Debug\CommonMobileRobot.exe
-C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\obj\Debug\CommonMobileRobot.pdb
-C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\bin\Debug\CommonMobileRobot.exe.config
-C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\bin\Debug\CommonMobileRobot.exe
-C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\bin\Debug\CommonMobileRobot.pdb
-C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\bin\Debug\MQTTnet.dll
-C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\bin\Debug\Newtonsoft.Json.dll
-C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\bin\Debug\MQTTnet.xml
-C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\bin\Debug\Newtonsoft.Json.xml
-C:\AML\code\CommonMobileRobot 20261101.21\CommonMobileRobot\obj\Debug\CommonMo.1D7B9E70.Up2Date
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\bin\Debug\CommonMobileRobot.exe.config
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\bin\Debug\CommonMobileRobot.exe
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\bin\Debug\CommonMobileRobot.pdb
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\bin\Debug\MQTTnet.dll
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\bin\Debug\Newtonsoft.Json.dll
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\bin\Debug\MQTTnet.xml
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\bin\Debug\Newtonsoft.Json.xml
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\obj\Debug\CommonMobileRobot.csproj.AssemblyReference.cache
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\obj\Debug\AGVMap.AGVMapControl.resources
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\obj\Debug\AML.CoreControl.resources
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\obj\Debug\AML.WT_MsgBox.resources
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\obj\Debug\AML.MQTT.resources
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\obj\Debug\MobileRobot.MRControl.resources
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\obj\Debug\CommonMobileRobot.Properties.Resources.resources
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\obj\Debug\AML.UI.resources
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\obj\Debug\CommonMobileRobot.csproj.GenerateResource.cache
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\obj\Debug\CommonMobileRobot.csproj.CoreCompileInputs.cache
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\obj\Debug\CommonMo.1D7B9E70.Up2Date
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\obj\Debug\CommonMobileRobot.exe
-C:\AML\code\CommonMobileRobot 20261101.23\CommonMobileRobot\obj\Debug\CommonMobileRobot.pdb
-C:\AML\code\CommonMobileRobot 20261108.20\CommonMobileRobot\bin\Debug\CommonMobileRobot.exe.config
-C:\AML\code\CommonMobileRobot 20261108.20\CommonMobileRobot\bin\Debug\CommonMobileRobot.exe
-C:\AML\code\CommonMobileRobot 20261108.20\CommonMobileRobot\bin\Debug\CommonMobileRobot.pdb
-C:\AML\code\CommonMobileRobot 20261108.20\CommonMobileRobot\bin\Debug\MQTTnet.dll
-C:\AML\code\CommonMobileRobot 20261108.20\CommonMobileRobot\bin\Debug\Newtonsoft.Json.dll
-C:\AML\code\CommonMobileRobot 20261108.20\CommonMobileRobot\bin\Debug\MQTTnet.xml
-C:\AML\code\CommonMobileRobot 20261108.20\CommonMobileRobot\bin\Debug\Newtonsoft.Json.xml
-C:\AML\code\CommonMobileRobot 20261108.20\CommonMobileRobot\obj\Debug\CommonMobileRobot.csproj.AssemblyReference.cache
-C:\AML\code\CommonMobileRobot 20261108.20\CommonMobileRobot\obj\Debug\AGVMap.AGVMapControl.resources
-C:\AML\code\CommonMobileRobot 20261108.20\CommonMobileRobot\obj\Debug\AML.CoreControl.resources
-C:\AML\code\CommonMobileRobot 20261108.20\CommonMobileRobot\obj\Debug\AML.WT_MsgBox.resources
+C:\AML\eRobot 20261108.20\CommonMobileRobot\obj\Debug\AML.WT_MsgBox.resources
 C:\AML\code\CommonMobileRobot 20261108.20\CommonMobileRobot\obj\Debug\MobileRobot.MRControl.resources
 C:\AML\code\CommonMobileRobot 20261108.20\CommonMobileRobot\obj\Debug\CommonMobileRobot.Properties.Resources.resources
 C:\AML\code\CommonMobileRobot 20261108.20\CommonMobileRobot\obj\Debug\AML.UI.resources
@@ -382,8 +341,6 @@ C:\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\CommonMobileRobot.pdb
 C:\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\CommonMobileRobot.exe.config
 C:\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\CommonMobileRobot.exe
 C:\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\CommonMobileRobot.pdb
-C:\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\MQTTnet.dll
-C:\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\Newtonsoft.Json.dll
 C:\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\MQTTnet.xml
 C:\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\Newtonsoft.Json.xml
 C:\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\CommonMo.1D7B9E70.Up2Date
@@ -404,7 +361,8 @@ C:\AML\code\CommonMobileRobot 20261127.20\CommonMobileRobot\obj\Debug\AML.E84.E8
 C:\AML\code\CommonMobileRobot 20261127.20\CommonMobileRobot\obj\Debug\AML.E84.E84_Cantops.resources
 C:\AML\code\CommonMobileRobot 20261127.20\CommonMobileRobot\obj\Debug\AML.AlarmPage.resources
 C:\AML\code\CommonMobileRobot 20261127.20\CommonMobileRobot\obj\Debug\AML.WT_MsgBox.resources
-C:\AML\code\CommonMobileRobot 20261127.20\CommonMobileRobot\obj\Debug\MobileRobot.MRControl.resources
+C:\AML\code\CommonMobileRobot 20261127.20\Comm
+onMobileRobot\obj\Debug\MobileRobot.MRControl.resources
 C:\AML\code\CommonMobileRobot 20261127.20\CommonMobileRobot\obj\Debug\CommonMobileRobot.Properties.Resources.resources
 C:\AML\code\CommonMobileRobot 20261127.20\CommonMobileRobot\obj\Debug\AML.UI.resources
 C:\AML\code\CommonMobileRobot 20261127.20\CommonMobileRobot\obj\Debug\CommonMobileRobot.csproj.GenerateResource.cache
@@ -444,3 +402,45 @@ C:\AML\code\New\CommonMobileRobot 20261202.23\CommonMobileRobot\obj\Debug\Common
 C:\AML\code\New\CommonMobileRobot 20261202.23\CommonMobileRobot\obj\Debug\CommonMo.1D7B9E70.Up2Date
 C:\AML\code\New\CommonMobileRobot 20261202.23\CommonMobileRobot\obj\Debug\CommonMobileRobot.exe
 C:\AML\code\New\CommonMobileRobot 20261202.23\CommonMobileRobot\obj\Debug\CommonMobileRobot.pdb
+C:\Users\MyUser\AppData\Local\Temp\CMRValidation2\CommonMobileRobot.exe.config
+C:\Users\MyUser\AppData\Local\Temp\CMRValidation2\CommonMobileRobot.exe
+C:\Users\MyUser\AppData\Local\Temp\CMRValidation2\CommonMobileRobot.pdb
+C:\Users\MyUser\AppData\Local\Temp\CMRStateValidation\CommonMobileRobot.exe.config
+C:\Users\MyUser\AppData\Local\Temp\CMRStateValidation\CommonMobileRobot.exe
+C:\Users\MyUser\AppData\Local\Temp\CMRStateValidation\CommonMobileRobot.pdb
+C:\Users\MyUser\AppData\Local\Temp\CMRChannelUiValidation\CommonMobileRobot.exe.config
+C:\Users\MyUser\AppData\Local\Temp\CMRChannelUiValidation\CommonMobileRobot.exe
+C:\Users\MyUser\AppData\Local\Temp\CMRChannelUiValidation\CommonMobileRobot.pdb
+C:\Users\MyUser\AppData\Local\Temp\CMRConnectionUiValidation\CommonMobileRobot.exe.config
+C:\Users\MyUser\AppData\Local\Temp\CMRConnectionUiValidation\CommonMobileRobot.exe
+C:\Users\MyUser\AppData\Local\Temp\CMRConnectionUiValidation\CommonMobileRobot.pdb
+C:\Users\MyUser\AppData\Local\Temp\CMRDIValidation\CommonMobileRobot.exe.config
+C:\Users\MyUser\AppData\Local\Temp\CMRDIValidation\CommonMobileRobot.exe
+C:\Users\MyUser\AppData\Local\Temp\CMRDIValidation\CommonMobileRobot.pdb
+C:\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\MQTTnet.dll
+C:\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\Newtonsoft.Json.dll
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\CommonMobileRobot.csproj.AssemblyReference.cache
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\AGVMap.AGVMapControl.resources
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\AML.CoreControl.resources
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\AML.E84.E84Control_Cantops.resources
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\AML.E84.E84Unit_Cantops.resources
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\AML.E84.E84_Cantops.resources
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\AML.AlarmPage.resources
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\AML.WT_MsgBox.resources
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\MobileRobot.MRControl.resources
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\MobileRobot.MR_Buffer.resources
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\MobileRobot.UR_Robot.resources
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\CommonMobileRobot.Properties.Resources.resources
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\AML.UI.resources
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\CommonMobileRobot.csproj.GenerateResource.cache
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\CommonMobileRobot.csproj.CoreCompileInputs.cache
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\CommonMobileRobot.exe
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\CommonMobileRobot.pdb
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\CommonMobileRobot.exe.config
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\CommonMobileRobot.exe
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\CommonMobileRobot.pdb
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\MQTTnet.dll
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\Newtonsoft.Json.dll
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\MQTTnet.xml
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\bin\Debug\Newtonsoft.Json.xml
+\\tsclient\C\AML\code\CommonMobileRobot\CommonMobileRobot\obj\Debug\CommonMo.1D7B9E70.Up2Date

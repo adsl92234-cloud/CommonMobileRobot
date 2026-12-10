@@ -32,7 +32,7 @@ namespace AML
 
 
         //===== 變數 =====
-        private string AML_Version = "V1.0.20261209.22"; // 版本號
+        private string AML_Version = "V1.0.20261210.22"; // 版本號
 
         public UI()
         {
@@ -75,6 +75,7 @@ namespace AML
             Log.Add(agvMapControl1.Log);
             Log.Add(mrControl1.urRobot1.Log);
             Log.Add(mrControl1.E84Cantops.Log);
+            Log.Add(mrControl1.E84Cantops.AdamLog);
             Log.Add(ALM_Page.Log);
             InitialOperationPage();
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace MobileRobot
@@ -335,6 +335,7 @@ namespace MobileRobot
         [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public double? allowedDeviationXY { get; set; }
 
+        // CMC: 0 表示必須在此節點對準指定 theta，可用於單一節點原地旋轉。
         [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public double? allowedDeviationTheta { get; set; }
     }

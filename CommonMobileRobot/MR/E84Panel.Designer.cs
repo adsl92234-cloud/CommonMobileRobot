@@ -75,6 +75,9 @@ namespace MobileRobot
 
             this.btnCommand = new System.Windows.Forms.Button();
             this.lblResult = new System.Windows.Forms.Label();
+            this.lblCurrentState = new System.Windows.Forms.Label();
+            this.txtChannel1 = new System.Windows.Forms.TextBox();
+            this.txtChannel2 = new System.Windows.Forms.TextBox();
 
             ((System.ComponentModel.ISupportInitialize)(this.picValid)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.picCs0)).BeginInit();
@@ -365,6 +368,14 @@ namespace MobileRobot
             this.txtStnValue.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
             this.txtStnValue.Text = "-";
 
+            this.lblCurrentState.BackColor = System.Drawing.Color.Gray;
+            this.lblCurrentState.ForeColor = System.Drawing.Color.White;
+            this.lblCurrentState.Location = new System.Drawing.Point(256, 250);
+            this.lblCurrentState.Name = "lblCurrentState";
+            this.lblCurrentState.Size = new System.Drawing.Size(240, 26);
+            this.lblCurrentState.Text = "E84 #1 CurrentState: -";
+            this.lblCurrentState.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+
             // ===== Command =====
             this.btnCommand.Location = new System.Drawing.Point(6, 286);
             this.btnCommand.Name = "btnCommand";
@@ -376,6 +387,19 @@ namespace MobileRobot
             this.lblResult.Location = new System.Drawing.Point(132, 286);
             this.lblResult.Size = new System.Drawing.Size(378, 32);
             this.lblResult.Text = "";
+
+            this.txtChannel1.Location = new System.Drawing.Point(6, 320);
+            this.txtChannel1.Name = "txtChannel1";
+            this.txtChannel1.ReadOnly = true;
+            this.txtChannel1.Size = new System.Drawing.Size(500, 23);
+            this.txtChannel1.TabStop = false;
+            this.txtChannel1.Text = "E84 #1 尚未初始化";
+            this.txtChannel2.Location = new System.Drawing.Point(6, 340);
+            this.txtChannel2.Name = "txtChannel2";
+            this.txtChannel2.ReadOnly = true;
+            this.txtChannel2.Size = new System.Drawing.Size(500, 23);
+            this.txtChannel2.TabStop = false;
+            this.txtChannel2.Text = "E84 #2 尚未初始化";
 
             // ===== E84Panel =====
             this.Controls.Add(this.lblActiveTitle);
@@ -424,8 +448,11 @@ namespace MobileRobot
             this.Controls.Add(this.picStn7);
             this.Controls.Add(this.lblStnValueTitle);
             this.Controls.Add(this.txtStnValue);
+            this.Controls.Add(this.lblCurrentState);
             this.Controls.Add(this.btnCommand);
             this.Controls.Add(this.lblResult);
+            this.Controls.Add(this.txtChannel1);
+            this.Controls.Add(this.txtChannel2);
             this.Font = new System.Drawing.Font("微軟正黑體", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.Name = "E84Panel";
             this.Size = new System.Drawing.Size(510, 360);
@@ -459,6 +486,7 @@ namespace MobileRobot
 
         private System.Windows.Forms.Timer tmrMonitor;
 
+        private System.Windows.Forms.Label lblCurrentState;
         private System.Windows.Forms.Label lblActiveTitle;
         private System.Windows.Forms.Label lblValid;
         private System.Windows.Forms.PictureBox picValid;
@@ -511,5 +539,7 @@ namespace MobileRobot
 
         private System.Windows.Forms.Button btnCommand;
         private System.Windows.Forms.Label lblResult;
+        private System.Windows.Forms.TextBox txtChannel1;
+        private System.Windows.Forms.TextBox txtChannel2;
     }
 }

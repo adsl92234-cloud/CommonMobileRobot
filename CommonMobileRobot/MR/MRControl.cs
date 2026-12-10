@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Threading.Tasks;
@@ -451,12 +451,12 @@ namespace MobileRobot
             bool translateByAction = string.Equals(TranslateMode, "Action", StringComparison.OrdinalIgnoreCase);
             int seqId = 0; //  VDA
             bool hasNodeTheta = route.NodeThetas != null && route.NodeThetas.Count == coords.Count;
+            bool hasEo = route.EdgeOrientations != null && route.EdgeOrientations.Count == coords.Count - 1;
             for (int i = 0; i < coords.Count; i++)
             {
                 // theta 取該點沿路徑的切線方向 (弧度)；最後一點沿用前一段方向，若操作者指定終點朝向則優先使用
                 int segmentIndex = i < coords.Count - 1 ? i : i - 1;
                 double theta = Math.Atan2(coords[segmentIndex + 1].Y - coords[segmentIndex].Y, coords[segmentIndex + 1].X - coords[segmentIndex].X);
-                bool hasEo = route.EdgeOrientations != null && route.EdgeOrientations.Count == coords.Count - 1;
                 if (hasEo && route.EdgeOrientations[segmentIndex].HasValue) theta = route.EdgeOrientations[segmentIndex].Value;
                 if (hasNodeTheta && route.NodeThetas[i].HasValue) theta = route.NodeThetas[i].Value;
                 if (i == coords.Count - 1 && route.EndTheta.HasValue) theta = route.EndTheta.Value;
@@ -464,6 +464,14 @@ namespace MobileRobot
                 var nodePosition = ToVdaPosition(coords[i], theta, metersPerUnit);
                 if (i == coords.Count - 1 && route.EndThetaIsVda && route.EndTheta.HasValue)
                     nodePosition.theta = NormalizeAngle(route.EndTheta.Value);
+                if (i > 0)
+                {
+                    double incomingTheta = Math.Atan2(coords[i].Y - coords[i - 1].Y, coords[i].X - coords[i - 1].X);
+                    if (hasEo && route.EdgeOrientations[i - 1].HasValue)
+                        incomingTheta = route.EdgeOrientations[i - 1].Value;
+                    if (NeedsHeadingAlignment(ToVdaTheta(incomingTheta), nodePosition.theta))
+                        nodePosition.allowedDeviationTheta = 0;
+                }
                 var node = new VdaNode
                 {
                     nodeId = nodeIds[i],
@@ -472,7 +480,7 @@ namespace MobileRobot
                     nodePosition = nodePosition
                 };
                 if (i == 0) ApplyCurrentPose(node.nodePosition);
-                // 中間點非 0 → CMC 併入同一導航段，不停車
+                // 一般中間點以 XY 容差連續導航；轉向點另以 allowedDeviationTheta=0 要求對準角度。
                 if (i > 0 && i < coords.Count - 1)
                     node.nodePosition.allowedDeviationXY = WaypointDeviation;
                 if (i == coords.Count - 1 && finalMove == VdaFinalMoveType.Dock)
@@ -732,14 +740,25 @@ namespace MobileRobot
         private VdaNodePosition ToVdaPosition(PointF point, double mapTheta, double metersPerUnit)
         {
             if (!_hasMapFrame)
-                return new VdaNodePosition { x = point.X * metersPerUnit, y = point.Y * metersPerUnit, theta = mapTheta, mapId = MapId };
+                return new VdaNodePosition { x = point.X * metersPerUnit, y = point.Y * metersPerUnit, theta = ToVdaTheta(mapTheta), mapId = MapId };
             return new VdaNodePosition
             {
                 x = (point.X - _mapMinX) * metersPerUnit,
                 y = (_mapMaxY - point.Y) * metersPerUnit,
-                theta = NormalizeAngle(-mapTheta),
+                theta = ToVdaTheta(mapTheta),
                 mapId = MapId
             };
+        }
+
+        private double ToVdaTheta(double mapTheta)
+        {
+            return _hasMapFrame ? NormalizeAngle(-mapTheta) : mapTheta;
+        }
+
+        private static bool NeedsHeadingAlignment(double incomingTheta, double targetTheta)
+        {
+            const double toleranceRad = 0.001;
+            return Math.Abs(NormalizeAngle(targetTheta - incomingTheta)) > toleranceRad;
         }
 
         private static double NormalizeAngle(double angle)

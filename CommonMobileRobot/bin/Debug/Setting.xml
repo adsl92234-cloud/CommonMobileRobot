@@ -20,7 +20,7 @@
     <MmPerPixel value="20" />             <!-- 地圖解析度 (mm/pixel) -->
     <SafeMargin value="50" />             <!-- 車體外擴安全距離 (mm) -->
     <MrLength value="940" />              <!-- 車體長度，前進方向 (mm) -->
-    <MrWidth value="510" />               <!-- 車體寬度，側向 (mm) -->
+    <MrWidth value="610" />               <!-- 車體寬度，側向 (mm) -->
     <RefOffsetX value="100" />              <!-- 參考點相對車體中心偏移 (mm)，+ = 車頭前方 -->
     <RefOffsetY value="0" />              <!-- 參考點相對車體中心偏移 (mm)，+ = 車頭右側 -->
     <!-- 地圖上 Robot 基座深灰色圓點的位置，僅影響顯示，不影響 MR 定位或避障：
@@ -104,7 +104,7 @@
     <AdamIP value="192.168.8.40" />       <!-- Adam 6350 IP -->
     <AdamPort value="502" />              <!-- Modbus TCP Port -->
     <Count value="2" />                   <!-- E84 數量 (最多 2) -->
-    <Simulation value="1" />              <!-- 1 = E84 模擬，不連 ADAM／RS232、不輸出實體訊號；實機測試需設為 0 -->
+    <Simulation value="0" />              <!-- 1 = E84 模擬，不連 ADAM／RS232、不輸出實體訊號；實機測試需設為 0 -->
     <!-- SELECT OFF 後 ADAM DI5 (#1 GO) 和 DI6 (#2 GO2) 均為 ON，才視為兩顆 E84 連線成功。 -->
     <TD0 value="100000" />                  <!-- ms -->
     <TA1 value="200000" />                  <!-- ms -->

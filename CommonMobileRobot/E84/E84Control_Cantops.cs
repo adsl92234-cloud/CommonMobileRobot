@@ -14,10 +14,25 @@ namespace AML.E84
     public partial class E84Control_Cantops : UserControl
     {
         public AML_LogPage Log = new AML_LogPage();
+        /// <summary>ADAM 寫入明細獨立記錄；失敗同時保留於 E84/System。</summary>
+        public AML_LogPage AdamLog { get; } = new AML_LogPage();
         public string ModuleName = "E84";
         public E84Control_Cantops()
         {
             InitializeComponent();
+        }
+
+        private void WriteAdamLog(bool success, string message)
+        {
+            if (AdamLog.InvokeRequired)
+            {
+                AdamLog.BeginInvoke(new MethodInvoker(() => WriteAdamLog(success, message)));
+                return;
+            }
+
+            AdamLog.Write(message);
+            if (!success)
+                E84ActiveUnit1_WriteLog(2, message);
         }
 
         private void WriteSystemLog(string message)
@@ -60,6 +75,8 @@ namespace AML.E84
                 int LogCounterLimit = Convert.ToUInt16(XML.Read("Setting", "Setting/Form1/LogCountLimit", "200"));
                 int LogFolderLimit = Convert.ToUInt16(XML.Read("Setting", "Setting/Form1/LogFolderLimit", "30"));
                 Log.Initial(ModuleName, false, true, LogPath, LogCounterLimit, LogFolderLimit);
+                AdamLog.Initial("ADAM", false, true, LogPath, LogCounterLimit, LogFolderLimit);
+                _ = AdamLog.Handle;
 
                 string node = "Setting/E84/";
                 string adamIP = XML.Read("Setting", node + "AdamIP", "192.168.8.40");
@@ -73,7 +90,7 @@ namespace AML.E84
                 e84Unit_Cantops3.Visible = false;
                 e84Unit_Cantops4.Visible = false;
 
-                Adam6350 = new Adam6000s(Adam6000s.AdammSeries.Adam6350, Log, "ADAM6350", adamIP, adamPort, 200);
+                Adam6350 = new Adam6000s(Adam6000s.AdammSeries.Adam6350, AdamLog, "ADAM6350", adamIP, adamPort, 200);
                 StationMode = XML.Read("Setting", node + "Station/Enable", "1") == "1";
 
                 for (int i = 0; i < E84Count; i++)
@@ -149,6 +166,7 @@ namespace AML.E84
             public int BaudRate = 38400;
             public int Media = 2;
             public string ID = "111111";
+            public string DefaultID = "111111";
             public int CH = 128;
             public int PortNo = 0;
             public string OHTNo = "000001";
@@ -172,9 +190,17 @@ namespace AML.E84
                 return "E84 #" + (index + 1) + " 未啟用";
             E84RS232Config c = E84_RS232Cfg[index];
             bool[] inputs = Adam6350 == null ? null : Adam6350.DI;
-            string di = simulationMode ? "模擬" : Adam6350 != null && Adam6350.IsConnect && inputs != null && ConnectionDI[index] < inputs.Length
-                ? "DI" + ConnectionDI[index] + " " + (inputs[ConnectionDI[index]] ? "ON" : "OFF") : "DI 未知";
-            return "E84 #" + (index + 1) + "  " + c.ComPort + "  目標 ID:" + c.ID + "  CH:" + c.CH + "  " + di;
+            bool? connected = Adam6350 != null && Adam6350.IsConnect && inputs != null && ConnectionDI[index] < inputs.Length
+                ? (bool?)inputs[ConnectionDI[index]] : null;
+            return FormatChannelDisplay(index, c, simulationMode, connected);
+        }
+
+        private static string FormatChannelDisplay(int index, E84RS232Config config, bool simulation, bool? connected)
+        {
+            string state = simulation ? "模擬" : !connected.HasValue ? "未知" : connected.Value ? "已連線" : "未連線";
+            string idLabel = config.ID == config.DefaultID ? "預設 ID:" : "設定 ID:";
+            return "E84 #" + (index + 1) + "  " + config.ComPort + "  " + idLabel + config.ID + "  CH:" + config.CH +
+                "  (DI" + ConnectionDI[index] + ") " + state;
         }
 
         /// <summary>E84 #1 負責 STN/VALID2/GO2，E84 #2 只做 RS232 設定</summary>
@@ -194,6 +220,7 @@ namespace AML.E84
                 c.BaudRate = Convert.ToInt32(XML.Read("Setting", n + "BaudRate", "38400"));
                 c.Media = Convert.ToInt32(XML.Read("Setting", n + "Media", "2"));
                 c.ID = XML.Read("Setting", n + "ID", (i + 1).ToString().PadLeft(6, (char)('1' + i)));
+                c.DefaultID = c.ID;
                 c.CH = Convert.ToInt32(XML.Read("Setting", n + "CH", "128"));
                 c.PortNo = Convert.ToInt32(XML.Read("Setting", n + "PortNo", "0"));
                 c.OHTNo = XML.Read("Setting", n + "OHTNo", "000001");
@@ -327,14 +354,11 @@ namespace AML.E84
                 {
                     try
                     {
-                        bool written = Adam6350.SetDO(i, false);
-                        E84ActiveUnit1_WriteLog(written ? 1 : 2,
-                            "E84 DO" + i + " OFF" + (written ? " 寫入成功" : " 寫入失敗"));
-                        return written;
+                        return E84ActiveUnit1_E84DOCtrl(i, false);
                     }
                     catch (Exception ex)
                     {
-                        E84ActiveUnit1_WriteLog(2, "E84 DO" + i + " OFF 寫入例外: " + ex.Message);
+                        WriteAdamLog(false, "E84 DO" + i + " OFF 寫入例外: " + ex.Message);
                         return false;
                     }
                 });
@@ -359,12 +383,7 @@ namespace AML.E84
         //[修改] 直接指定 DO 編號，回傳是否寫入成功
         private bool SetSelectDO(int selectDO, bool on)
         {
-            if (Adam6350 == null || !Adam6350.IsConnect)
-                return false;
-            bool ok = Adam6350.SetDO(selectDO, on);
-            if (!ok)
-                E84ActiveUnit1_WriteLog(2, "E84 SELECT DO" + selectDO + (on ? " ON" : " OFF") + " 寫入失敗");
-            return ok;
+            return E84ActiveUnit1_E84DOCtrl(selectDO, on);
         }
 
         public bool SetE84SelectAll(bool on)
@@ -517,7 +536,7 @@ namespace AML.E84
                                 E84ActiveUnit1_WriteLog(2, "E84 SELECT DO" + d + " OFF 例外: " + ex.Message);
                             }
                         }
-                        E84ActiveUnit1_WriteLog(selectOff ? 1 : 2, "E84 SELECT OFF, DO:" + string.Join(",", selectDOs) + (selectOff ? " 寫入成功" : " 寫入失敗"));
+                        WriteAdamLog(selectOff, "E84 SELECT OFF, DO:" + string.Join(",", selectDOs) + (selectOff ? " 寫入成功" : " 寫入失敗"));
                     }
 
                     if (selectOn && selectOff && units.All(i => codes[i] == 0))
@@ -658,12 +677,12 @@ namespace AML.E84
         {
             if (Adam6350 == null || !Adam6350.IsConnect)
             {
-                E84ActiveUnit1_WriteLog(2, "E84 DO" + index + (OnOff ? " ON" : " OFF") + " 寫入失敗: ADAM 未連線");
+                WriteAdamLog(false, "E84 DO" + index + (OnOff ? " ON" : " OFF") + " 寫入失敗: ADAM 未連線");
                 return false;
             }
 
             bool ok = Adam6350.SetDO(index, OnOff);
-            E84ActiveUnit1_WriteLog(ok ? 1 : 2,
+            WriteAdamLog(ok,
                 "E84 DO" + index + (OnOff ? " ON" : " OFF") + (ok ? " 寫入成功" : " 寫入失敗"));
             return ok;
         }

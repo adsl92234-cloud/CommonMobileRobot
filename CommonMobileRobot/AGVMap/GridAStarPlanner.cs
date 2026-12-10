@@ -818,6 +818,13 @@ namespace AGVMap
             Point startGrid = MapToGrid(startX, startY);
             Point endGrid = MapToGrid(endX, endY);
 
+            if (Log != null)
+            {
+                string directBlock = DescribeDirectSegmentBlock(startGrid, endGrid);
+                if (directBlock != null)
+                    Log.Write($"[直線診斷] ({startGrid.X},{startGrid.Y})->({endGrid.X},{endGrid.Y}) {directBlock}");
+            }
+
             List<PoseCell> gridPath = RunAStar(startGrid, endGrid, HeadingIndex(startTheta), HeadingIndex(endTheta));
             if (gridPath == null || gridPath.Count == 0) return null;
 
@@ -879,7 +886,7 @@ namespace AGVMap
         /// <summary>
         /// 直線段可用的車頭朝向 (依優先順序)：
         /// 長度 &gt; 半車長：只能車頭朝前 (或 &lt;= 3 倍車長時倒車，旋轉量較小者優先)；
-        /// 長度 &lt;= 半車長：先嘗試維持目前朝向平移，其次車頭朝前。
+        /// 長度 &lt;= 半車長：方向差小時維持目前朝向，方向差明顯時優先對準實際前進方向。
         /// </summary>
         private IEnumerable<double> CandidateHeadings(Point a, Point b, double? cur)
         {
@@ -909,8 +916,26 @@ namespace AGVMap
             }
             else
             {
-                if (cur.HasValue) yield return cur.Value;
-                yield return forward;
+                if (cur.HasValue)
+                {
+                    // 短距離路段不應無條件維持舊朝向；當幾何方向與目前車頭偏差明顯時，
+                    // 優先採用實際前進方向，避免自由導航產生不必要中繼點與繞路。
+                    double rel = AngleDiffDeg(forward, cur.Value);
+                    if (rel > 22.5 && rel < 157.5)
+                    {
+                        yield return forward;
+                        yield return cur.Value;
+                    }
+                    else
+                    {
+                        yield return cur.Value;
+                        yield return forward;
+                    }
+                }
+                else
+                {
+                    yield return forward;
+                }
             }
         }
 
@@ -1243,6 +1268,66 @@ namespace AGVMap
         // ==========================================
         //  4. 視線測試與平滑化
         // ==========================================
+        private string DescribeDirectSegmentBlock(Point a, Point b)
+        {
+            if (a == b) return null;
+
+            double angle = Math.Atan2(b.Y - a.Y, b.X - a.X) * 180.0 / Math.PI;
+            int roundedAngle = (int)Math.Round(angle);
+            int x0 = a.X, y0 = a.Y, x1 = b.X, y1 = b.Y;
+            int dx = Math.Abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+            int dy = Math.Abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+            int err = (dx > dy ? dx : -dy) / 2, e2;
+
+            for (; ; )
+            {
+                if (!IsFootprintFree(x0, y0, roundedAngle))
+                {
+                    Point? nearestObstacle = null;
+                    double nearestDistancePx = double.MaxValue;
+                    foreach (Point offset in GetOffsets(roundedAngle))
+                    {
+                        int ox = x0 + offset.X, oy = y0 + offset.Y;
+                        if (!InGrid(ox, oy) || !_obstacleGrid[ox, oy]) continue;
+
+                        double distancePx = DistanceToSegment(new Point(ox, oy), a, b);
+                        if (distancePx >= nearestDistancePx) continue;
+                        nearestDistancePx = distancePx;
+                        nearestObstacle = new Point(ox, oy);
+                    }
+
+                    if (nearestObstacle.HasValue)
+                    {
+                        double clearanceMm = nearestDistancePx * MmPerPx;
+                        double requiredMm = _footprint.WidthMm / 2.0 + _footprint.MarginMm;
+                        return $"直線 {angle:F1}° 於 ({x0},{y0}) 碰撞牆點 ({nearestObstacle.Value.X},{nearestObstacle.Value.Y})，" +
+                               $"牆點至中心線約 {clearanceMm:F0}mm，側向需 {requiredMm:F0}mm，差 {Math.Max(0, requiredMm - clearanceMm):F0}mm";
+                    }
+
+                    return $"直線 {angle:F1}° 於 ({x0},{y0}) 發生 footprint 碰撞";
+                }
+
+                if (x0 == x1 && y0 == y1) break;
+                e2 = err;
+                if (e2 > -dx) { err -= dy; x0 += sx; }
+                if (e2 < dy) { err += dx; y0 += sy; }
+            }
+
+            return null;
+        }
+
+        private static double DistanceToSegment(Point p, Point a, Point b)
+        {
+            double dx = b.X - a.X, dy = b.Y - a.Y;
+            double lengthSquared = dx * dx + dy * dy;
+            if (lengthSquared <= 0) return PxDist(p, a);
+
+            double t = ((p.X - a.X) * dx + (p.Y - a.Y) * dy) / lengthSquared;
+            t = Math.Max(0, Math.Min(1, t));
+            double x = a.X + t * dx, y = a.Y + t * dy;
+            return Math.Sqrt((p.X - x) * (p.X - x) + (p.Y - y) * (p.Y - y));
+        }
+
         private bool HasLineOfSight(Point a, Point b, int angle)
         {
             int x0 = a.X, y0 = a.Y, x1 = b.X, y1 = b.Y;

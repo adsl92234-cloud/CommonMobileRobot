@@ -1236,7 +1236,7 @@ namespace AML
                             WaitCycleCharge(normalChargeSec, lowChargeSec, lowChargeThresholdPercent);
                             CycleHomeAndWait();
                         }
-                        else
+                        else if(step == "LOHBM1")   // 今天 Only test LOHBM1 station, 2026/12/10 JAY
                             CycleTransferStation(c.Station, e84Enable);
                     }
                     CycleTime++;
