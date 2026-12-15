@@ -1861,16 +1861,14 @@ namespace AML.E84
             valid2On = false;
         }
 
-        /// <summary>連續取放中斷時解除 CONT；只在 Idle (兩輪之間) 關閉 DO，交握中不動，交由 Reset 復歸</summary>
+        /// <summary>確認連續取放已結束；交握中或尚有 CONT 時保持訊號，須由人工確認後復歸</summary>
         public bool ReleaseCont()
         {
-            ContinueNext = false;
-            if (!IsHandoverIdle)
+            if (!IsHandoverIdle || ExpectCont || Cont)
             {
-                WriteLog(2, "Release CONT skipped, handshake not idle, state=" + CurrentState.state);
+                WriteLog(2, "Release CONT skipped; handshake or continuation pending, state=" + CurrentState.state + ", CONT=" + Cont + ". Operator recovery required.");
                 return false;
             }
-            SetE84DO(e84output.Cont, false);
             WriteLog(2, "Continuous transfer end, CONT OFF");
             return true;
         }

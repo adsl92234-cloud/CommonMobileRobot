@@ -108,9 +108,9 @@ namespace MobileRobot
         {
             return System.Threading.Tasks.Task.Run(() => e84 != null && e84.WaitHandoverFinish(index, timeoutMs));
         }
-        public void ReleaseCont(int index)
+        public bool ReleaseCont(int index)
         {
-            e84?.ReleaseCont(index);
+            return e84 != null && e84.ReleaseCont(index);
         }
         public void Reset(int index)
         {

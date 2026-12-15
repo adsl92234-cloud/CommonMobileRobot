@@ -74,16 +74,7 @@
             this.gbPlannedRoute = new System.Windows.Forms.GroupBox();
             this.lstPlannedRoute = new System.Windows.Forms.ListBox();
             this.PageOp = new System.Windows.Forms.TabPage();
-            this.btnCycle = new System.Windows.Forms.Button();
-            this.btnMRDetail = new System.Windows.Forms.Button();
-            this.btnNavigation = new System.Windows.Forms.Button();
-            this.btnInterrupt = new System.Windows.Forms.Button();
-            this.btnCharging = new System.Windows.Forms.Button();
-            this.btnDispatch = new System.Windows.Forms.Button();
-            this.btnEmergencyStop = new System.Windows.Forms.Button();
-            this.btnManualMove = new System.Windows.Forms.Button();
-            this.btnPayloadControl = new System.Windows.Forms.Button();
-            this.btnDiagnostics = new System.Windows.Forms.Button();
+            this.operationPage1 = new AML.OperationPage();
             this.PageRobotDetail = new System.Windows.Forms.TabPage();
             this.mrControl1 = new MobileRobot.MRControl();
             this.PageDispatchDetail = new System.Windows.Forms.TabPage();
@@ -819,161 +810,22 @@
             // PageOp
             // 
             this.PageOp.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(231)))), ((int)(((byte)(231)))));
-            this.PageOp.Controls.Add(this.btnCycle);
-            this.PageOp.Controls.Add(this.btnMRDetail);
-            this.PageOp.Controls.Add(this.btnNavigation);
-            this.PageOp.Controls.Add(this.btnInterrupt);
-            this.PageOp.Controls.Add(this.btnCharging);
-            this.PageOp.Controls.Add(this.btnDispatch);
-            this.PageOp.Controls.Add(this.btnEmergencyStop);
-            this.PageOp.Controls.Add(this.btnManualMove);
-            this.PageOp.Controls.Add(this.btnPayloadControl);
-            this.PageOp.Controls.Add(this.btnDiagnostics);
+            this.PageOp.Controls.Add(this.operationPage1);
             this.PageOp.Location = new System.Drawing.Point(4, 29);
             this.PageOp.Name = "PageOp";
             this.PageOp.Size = new System.Drawing.Size(1730, 848);
             this.PageOp.TabIndex = 1;
             this.PageOp.Text = "Operation";
             // 
-            // btnCycle
+            // operationPage1
             // 
-            this.btnCycle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(255)))));
-            this.btnCycle.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCycle.Font = new System.Drawing.Font("微軟正黑體", 13F, System.Drawing.FontStyle.Bold);
-            this.btnCycle.ForeColor = System.Drawing.Color.White;
-            this.btnCycle.Location = new System.Drawing.Point(200, 635);
-            this.btnCycle.Name = "btnCycle";
-            this.btnCycle.Size = new System.Drawing.Size(200, 70);
-            this.btnCycle.TabIndex = 10;
-            this.btnCycle.Text = "∞ Cycle";
-            this.btnCycle.UseVisualStyleBackColor = false;
-            this.btnCycle.Click += new System.EventHandler(this.btnCycle_Click);
-            // 
-            // btnMRDetail
-            // 
-            this.btnMRDetail.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(122)))), ((int)(((byte)(204)))));
-            this.btnMRDetail.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnMRDetail.Font = new System.Drawing.Font("微軟正黑體", 13F, System.Drawing.FontStyle.Bold);
-            this.btnMRDetail.ForeColor = System.Drawing.Color.White;
-            this.btnMRDetail.Location = new System.Drawing.Point(765, 130);
-            this.btnMRDetail.Name = "btnMRDetail";
-            this.btnMRDetail.Size = new System.Drawing.Size(200, 70);
-            this.btnMRDetail.TabIndex = 1;
-            this.btnMRDetail.Text = "MR Detail";
-            this.btnMRDetail.UseVisualStyleBackColor = false;
-            this.btnMRDetail.Click += new System.EventHandler(this.btnMRDetail_Click);
-            // 
-            // btnNavigation
-            // 
-            this.btnNavigation.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(150)))), ((int)(((byte)(136)))));
-            this.btnNavigation.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnNavigation.Font = new System.Drawing.Font("微軟正黑體", 13F, System.Drawing.FontStyle.Bold);
-            this.btnNavigation.ForeColor = System.Drawing.Color.White;
-            this.btnNavigation.Location = new System.Drawing.Point(200, 130);
-            this.btnNavigation.Name = "btnNavigation";
-            this.btnNavigation.Size = new System.Drawing.Size(200, 70);
-            this.btnNavigation.TabIndex = 2;
-            this.btnNavigation.Text = "🧭 Navigation";
-            this.btnNavigation.UseVisualStyleBackColor = false;
-            this.btnNavigation.Click += new System.EventHandler(this.btnNavigation_Click);
-            // 
-            // btnInterrupt
-            // 
-            this.btnInterrupt.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(126)))), ((int)(((byte)(34)))));
-            this.btnInterrupt.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnInterrupt.Font = new System.Drawing.Font("微軟正黑體", 13F, System.Drawing.FontStyle.Bold);
-            this.btnInterrupt.ForeColor = System.Drawing.Color.White;
-            this.btnInterrupt.Location = new System.Drawing.Point(200, 210);
-            this.btnInterrupt.Name = "btnInterrupt";
-            this.btnInterrupt.Size = new System.Drawing.Size(200, 70);
-            this.btnInterrupt.TabIndex = 3;
-            this.btnInterrupt.Text = "⏹ Interrupt";
-            this.btnInterrupt.UseVisualStyleBackColor = false;
-            this.btnInterrupt.Click += new System.EventHandler(this.btnInterrupt_Click);
-            // 
-            // btnCharging
-            // 
-            this.btnCharging.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(152)))), ((int)(((byte)(0)))));
-            this.btnCharging.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCharging.Font = new System.Drawing.Font("微軟正黑體", 13F, System.Drawing.FontStyle.Bold);
-            this.btnCharging.ForeColor = System.Drawing.Color.White;
-            this.btnCharging.Location = new System.Drawing.Point(200, 370);
-            this.btnCharging.Name = "btnCharging";
-            this.btnCharging.Size = new System.Drawing.Size(200, 70);
-            this.btnCharging.TabIndex = 3;
-            this.btnCharging.Text = "🔌 Charging";
-            this.btnCharging.UseVisualStyleBackColor = false;
-            this.btnCharging.Click += new System.EventHandler(this.btnCharging_Click);
-            // 
-            // btnDispatch
-            // 
-            this.btnDispatch.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(103)))), ((int)(((byte)(58)))), ((int)(((byte)(183)))));
-            this.btnDispatch.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnDispatch.Font = new System.Drawing.Font("微軟正黑體", 13F, System.Drawing.FontStyle.Bold);
-            this.btnDispatch.ForeColor = System.Drawing.Color.White;
-            this.btnDispatch.Location = new System.Drawing.Point(200, 530);
-            this.btnDispatch.Name = "btnDispatch";
-            this.btnDispatch.Size = new System.Drawing.Size(200, 70);
-            this.btnDispatch.TabIndex = 4;
-            this.btnDispatch.Text = "📦 Dispatch";
-            this.btnDispatch.UseVisualStyleBackColor = false;
-            this.btnDispatch.Click += new System.EventHandler(this.btnDispatch_Click);
-            // 
-            // btnEmergencyStop
-            // 
-            this.btnEmergencyStop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(67)))), ((int)(((byte)(54)))));
-            this.btnEmergencyStop.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnEmergencyStop.Font = new System.Drawing.Font("微軟正黑體", 16F, System.Drawing.FontStyle.Bold);
-            this.btnEmergencyStop.ForeColor = System.Drawing.Color.White;
-            this.btnEmergencyStop.Location = new System.Drawing.Point(620, 680);
-            this.btnEmergencyStop.Name = "btnEmergencyStop";
-            this.btnEmergencyStop.Size = new System.Drawing.Size(250, 80);
-            this.btnEmergencyStop.TabIndex = 5;
-            this.btnEmergencyStop.Text = "🛑 E-STOP";
-            this.btnEmergencyStop.UseVisualStyleBackColor = false;
-            this.btnEmergencyStop.Click += new System.EventHandler(this.btnEmergencyStop_Click);
-            // 
-            // btnManualMove
-            // 
-            this.btnManualMove.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(150)))), ((int)(((byte)(243)))));
-            this.btnManualMove.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnManualMove.Font = new System.Drawing.Font("微軟正黑體", 13F, System.Drawing.FontStyle.Bold);
-            this.btnManualMove.ForeColor = System.Drawing.Color.White;
-            this.btnManualMove.Location = new System.Drawing.Point(1330, 370);
-            this.btnManualMove.Name = "btnManualMove";
-            this.btnManualMove.Size = new System.Drawing.Size(200, 70);
-            this.btnManualMove.TabIndex = 6;
-            this.btnManualMove.Text = "🕹️ Manual Move";
-            this.btnManualMove.UseVisualStyleBackColor = false;
-            this.btnManualMove.Click += new System.EventHandler(this.btnManualMove_Click);
-            // 
-            // btnPayloadControl
-            // 
-            this.btnPayloadControl.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(76)))), ((int)(((byte)(175)))), ((int)(((byte)(80)))));
-            this.btnPayloadControl.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnPayloadControl.Font = new System.Drawing.Font("微軟正黑體", 13F, System.Drawing.FontStyle.Bold);
-            this.btnPayloadControl.ForeColor = System.Drawing.Color.White;
-            this.btnPayloadControl.Location = new System.Drawing.Point(1330, 530);
-            this.btnPayloadControl.Name = "btnPayloadControl";
-            this.btnPayloadControl.Size = new System.Drawing.Size(200, 70);
-            this.btnPayloadControl.TabIndex = 7;
-            this.btnPayloadControl.Text = "📥 Payload";
-            this.btnPayloadControl.UseVisualStyleBackColor = false;
-            this.btnPayloadControl.Click += new System.EventHandler(this.btnPayloadControl_Click);
-            // 
-            // btnDiagnostics
-            // 
-            this.btnDiagnostics.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(96)))), ((int)(((byte)(125)))), ((int)(((byte)(139)))));
-            this.btnDiagnostics.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnDiagnostics.Font = new System.Drawing.Font("微軟正黑體", 13F, System.Drawing.FontStyle.Bold);
-            this.btnDiagnostics.ForeColor = System.Drawing.Color.White;
-            this.btnDiagnostics.Location = new System.Drawing.Point(920, 700);
-            this.btnDiagnostics.Name = "btnDiagnostics";
-            this.btnDiagnostics.Size = new System.Drawing.Size(200, 70);
-            this.btnDiagnostics.TabIndex = 8;
-            this.btnDiagnostics.Text = "🔧 Diagnostics";
-            this.btnDiagnostics.UseVisualStyleBackColor = false;
-            this.btnDiagnostics.Click += new System.EventHandler(this.btnDiagnostics_Click);
+            this.operationPage1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(231)))), ((int)(((byte)(231)))));
+            this.operationPage1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.operationPage1.Font = new System.Drawing.Font("微軟正黑體", 11F);
+            this.operationPage1.Location = new System.Drawing.Point(0, 0);
+            this.operationPage1.Name = "operationPage1";
+            this.operationPage1.Size = new System.Drawing.Size(1730, 848);
+            this.operationPage1.TabIndex = 0;
             // 
             // PageRobotDetail
             // 
@@ -1601,6 +1453,7 @@
         private System.Windows.Forms.TabControl Optab;
         private System.Windows.Forms.TabPage PageMon;
         private System.Windows.Forms.TabPage PageOp;
+        private AML.OperationPage operationPage1;
         private System.Windows.Forms.TabPage PageRobotDetail;
 
         // Monitor
@@ -1632,17 +1485,6 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn colTaskStatus;
         private System.Windows.Forms.GroupBox gbPlannedRoute;
         private System.Windows.Forms.ListBox lstPlannedRoute;
-
-        // Operation
-        private System.Windows.Forms.Button btnMRDetail;
-        private System.Windows.Forms.Button btnNavigation;
-        private System.Windows.Forms.Button btnInterrupt;
-        private System.Windows.Forms.Button btnCharging;
-        private System.Windows.Forms.Button btnDispatch;
-        private System.Windows.Forms.Button btnEmergencyStop;
-        private System.Windows.Forms.Button btnManualMove;
-        private System.Windows.Forms.Button btnPayloadControl;
-        private System.Windows.Forms.Button btnDiagnostics;
 
         // Login
         private System.Windows.Forms.SplitContainer LoginSplit;
@@ -1683,7 +1525,7 @@
         private System.Windows.Forms.Label LabelLogDateFrom;
         private System.Windows.Forms.SplitContainer SettingSplit;
         private CoreControl Core;
-        private System.Windows.Forms.Button btnCycle;
+
         private AGVMap.AGVMapControl agvMapControl1;
         private MobileRobot.MRControl mrControl1;
         private System.Windows.Forms.Button LogRefreshBtn;

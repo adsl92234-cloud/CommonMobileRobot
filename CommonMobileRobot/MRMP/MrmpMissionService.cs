@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -75,6 +75,7 @@ namespace AML
 
                 if (!ValidateStations(steps, out error, out code)) return MrmpReply.Fail(missionId, replyCmd, code, error);
                 if (!ValidateCapacity(steps, MaxCarrier, out error)) return MrmpReply.Fail(missionId, replyCmd, RcCapacity, error);
+                if (!ValidateAcquireOrder(steps, out error)) return MrmpReply.Fail(missionId, replyCmd, RcBadRequest, error);
                 if (!ValidateSlots(steps, out error)) return MrmpReply.Fail(missionId, replyCmd, RcBadRequest, error);
                 if (!ValidatePorts(steps, out error)) return MrmpReply.Fail(missionId, replyCmd, RcBadRequest, error);
 
@@ -99,8 +100,15 @@ namespace AML
                 // 順序：回覆 → PENDING → 啟動任務
                 reply.AfterSent = async () =>
                 {
-                    await _client.ReportMissionStatusAsync(mission.MissionId, MissionState.Pending, steps[0].StationId);
-                    MissionAccepted?.Invoke(mission);
+                    try
+                    {
+                        if (!await _client.ReportMissionStatusAsync(mission.MissionId, MissionState.Pending, steps[0].StationId))
+                            WriteLog("Mission PENDING 回報失敗 " + mission.MissionId);
+                    }
+                    finally
+                    {
+                        MissionAccepted?.Invoke(mission);
+                    }
                 };
                 return reply;
             }
@@ -172,7 +180,28 @@ namespace AML
             }
 
             if (steps.Count == 0) { error = "No executable step."; return null; }
-            for (int i = 0; i < steps.Count; i++) steps[i].Seq = i + 1;
+            var pending = new Dictionary<string, MrStep>();
+            for (int i = 0; i < steps.Count; i++)
+            {
+                var step = steps[i];
+                step.Seq = i + 1;
+                if (step.Action == StepAction.Acquire)
+                {
+                    step.SourceStation = step.StationId;
+                    pending[step.CarrierId] = step;
+                }
+                else
+                {
+                    step.TargetStation = step.StationId;
+                    MrStep source;
+                    if (pending.TryGetValue(step.CarrierId, out source))
+                    {
+                        step.SourceStation = source.StationId;
+                        source.TargetStation = step.StationId;
+                        pending.Remove(step.CarrierId);
+                    }
+                }
+            }
             return steps;
         }
 
@@ -184,9 +213,9 @@ namespace AML
         }
 
         /// <summary>
-        /// TRANSFER_SWAP 展開 (transfer_info 1~MR Buffer 格數 筆)。起點 A = transfer_info[0].source：
-        /// A 依序取所有 source=A 的載具；到中途站 B 後，每筆 source=B 的載具先取，再放 dest port 等於其 source port 的載具 (同 port 配對先取後放)，
-        /// 配不到的在 B 最後放；最後回到各 dest 放 source=B 的載具。與舊版 1~2 筆的展開順序相容。
+        /// TRANSFER_SWAP 展開。起點 A = transfer_info[0].source：
+        /// A 取所有 source=A 的載具；中途站先放空目的格，再取回程載具並放入騰出的目的格；
+        /// 展開後另行檢查不同站取料之間必須有放料。
         /// source / dest 採 location 格式「站點_port」(例如 LOHBM1_2)；無 _port 尾碼時視為只有站點、不指定 port。
         /// </summary>
         private static bool ExpandTransferSwap(JToken item, string missionId, List<MrStep> steps, out string error)
@@ -194,24 +223,30 @@ namespace AML
             error = null;
             var prm = item["parameters"] as JObject;
             var info = prm?["transfer_info"] as JArray;
-            int maxInfo = MobileRobot.MR_Buffer.SlotCount;
-            if (info == null || info.Count < 1 || info.Count > maxInfo) { error = "TRANSFER_SWAP requires 1~" + maxInfo + " transfer_info."; return false; }
+            if (info == null || info.Count < 1) { error = "TRANSFER_SWAP requires at least one transfer_info."; return false; }
 
             var tasks = new List<SwapTask>();
             foreach (var token in info)
             {
                 var json = token as JObject;
                 if (json == null) { error = "Invalid transfer_info."; return false; }
+                var carrierInfo = json["carrier_info"] as JObject;
+                if (json["material_id"] != null || json["feeder_id"] != null || carrierInfo == null)
+                { error = "TRANSFER_SWAP requires carrier_id and carrier_info; legacy material_id and feeder_id are not supported."; return false; }
                 var task = new SwapTask
                 {
-                    Material = (string)json["material_id"] ?? (string)json["carrier_id"],
-                    FeederId = (string)json["feeder_id"]
+                    Material = (string)json["carrier_id"],
+                    FeederId = (string)carrierInfo["feeder_id"]
                 };
                 string source = (string)json["source"], dest = (string)json["dest"];
-                if (string.IsNullOrEmpty(task.Material) || string.IsNullOrEmpty(source) || string.IsNullOrEmpty(dest))
-                { error = "transfer_info requires material_id (or carrier_id), source and dest."; return false; }
+                if (string.IsNullOrWhiteSpace(task.Material) || string.IsNullOrWhiteSpace(task.FeederId) || string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(dest))
+                { error = "transfer_info requires carrier_id, carrier_info.feeder_id, source and dest."; return false; }
+                if (!MobileRobot.UR_Robot.IsValidTransferCarrier(task.Material))
+                { error = "carrier_id contains characters unsupported by the UR Transfer protocol."; return false; }
                 task.Source = SplitLocation(source, out task.SourcePort);
                 task.Dest = SplitLocation(dest, out task.DestPort);
+                if (!task.SourcePort.HasValue || !task.DestPort.HasValue)
+                { error = "TRANSFER_SWAP source and dest require a port suffix."; return false; }
                 tasks.Add(task);
             }
 
@@ -224,9 +259,16 @@ namespace AML
                 { error = "transfer_info source of " + b.Material + " (" + b.Source + ") must equal the first source or the dest of a transfer from the first source."; return false; }
             }
 
+            int firstStep = steps.Count;
             foreach (var f in forward) steps.Add(NewSwapStep(missionId, f, StepAction.Acquire, prm));
             foreach (var station in forward.Select(f => f.Dest).Distinct().ToList())
             {
+                foreach (var f in forward.Where(x => !x.Deposited && x.Dest == station &&
+                    !back.Any(b => b.Source == station && b.SourcePort == x.DestPort)).ToList())
+                {
+                    f.Deposited = true;
+                    steps.Add(NewSwapStep(missionId, f, StepAction.Deposit, prm));
+                }
                 foreach (var b in back.Where(x => x.Source == station))
                 {
                     steps.Add(NewSwapStep(missionId, b, StepAction.Acquire, prm));
@@ -244,6 +286,31 @@ namespace AML
                 }
             }
             foreach (var b in back) steps.Add(NewSwapStep(missionId, b, StepAction.Deposit, prm));
+            var occupied = new Dictionary<Tuple<string, int>, string>();
+            foreach (var task in tasks)
+            {
+                var location = Tuple.Create(task.Source, task.SourcePort.Value);
+                if (occupied.ContainsKey(location))
+                { error = "Multiple carriers have the same source: " + task.Source + "_" + task.SourcePort; return false; }
+                occupied.Add(location, task.Material);
+            }
+            foreach (var step in steps.Skip(firstStep))
+            {
+                var location = Tuple.Create(step.StationId, step.StationPort.Value);
+                string present;
+                if (step.Action == StepAction.Acquire)
+                {
+                    if (!occupied.TryGetValue(location, out present) || present != step.CarrierId)
+                    { error = "Carrier not available at " + step.StationId + "_" + step.StationPort + "."; return false; }
+                    occupied.Remove(location);
+                }
+                else
+                {
+                    if (occupied.ContainsKey(location))
+                    { error = "Destination occupied at " + step.StationId + "_" + step.StationPort + "."; return false; }
+                    occupied.Add(location, step.CarrierId);
+                }
+            }
             return true;
         }
 
@@ -341,6 +408,24 @@ namespace AML
                     code = RcBadRequest;
                     return false;
                 }
+            }
+            return true;
+        }
+
+        /// <summary>連續取料只能來自同一站；放料後可開始下一段取料。</summary>
+        public static bool ValidateAcquireOrder(List<MrStep> steps, out string error)
+        {
+            error = null;
+            string acquireStation = null;
+            foreach (var step in steps)
+            {
+                if (step.Action == StepAction.Deposit) { acquireStation = null; continue; }
+                if (acquireStation != null && !string.Equals(acquireStation, step.StationId, StringComparison.Ordinal))
+                {
+                    error = "Cannot acquire at " + step.StationId + " after acquiring at " + acquireStation + " before a deposit (step " + step.Seq + ").";
+                    return false;
+                }
+                acquireStation = step.StationId;
             }
             return true;
         }

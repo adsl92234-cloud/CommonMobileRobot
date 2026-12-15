@@ -1,5 +1,22 @@
 # 搬運 Robot 交換情境範例 (TRANSFER_SWAP)
 
+> **取放順序限制：** 同一 mission 中，不可在尚未 DEPOSIT 前於不同站點連續 ACQUIRE；同站可連續取多個。允許 A 取、B 放、B 取、A 放。交換時先放入 B 的空目的格，再取 B 的載具；若所有目的格都被必須先取的載具占用，任務會遭拒，請調整目的格或拆分任務。以下歷史事件範例的「先取再放」順序不適用此限制。
+>
+> `mr_step` 的 `source_station` / `target_station` 為該載具來源及目的站，`create_time` 為建立時間，`start_time` 為步驟開始時間，`end_time` 為步驟完成／失敗／跳過時間；既有資料無法可靠還原時保留 NULL。MR Buffer Command 設為有料須輸入 carrier_id、feeder_id；帳籍僅保存在執行時記憶體，重啟後須重新確認。
+
+> **新版格式提示：** 以下既有時間序範例保留作事件參考，其未附 port、`carrier_info` 的舊請求不可直接下發。新版 `transfer_info` 使用 `carrier_id`、`source`、`dest` 和 `carrier_info`；工作站位置須包含 port，例如：
+>
+> ```json
+> {
+>   "carrier_id": "CARRIER-0001",
+>   "source": "LWDA77_1",
+>   "dest": "LOHBM1_2",
+>   "carrier_info": { "feeder_id": "T26095010", "material_type": "glue" }
+> }
+> ```
+>
+> 舊的 `material_id` 或頂層 `feeder_id` 不適用於新版 TRANSFER_SWAP。
+
 > 用途：供上游 AP（MCS/派工系統）與 Robot 開發方參考，示範一個「交換 (SWAP)」搬運任務從下發到結束的 MQTT 訊息時間序。
 > 依據：`mqttSpec.md`（MQTT 5.0, QoS 1）。本範例使用 Job/Run API（見 `docs/design.md` A 部分）下發。
 > 單筆搬運範例見 `docs/TRANSFER_example.md`；本文件著重多筆、交換中間點的事件順序。

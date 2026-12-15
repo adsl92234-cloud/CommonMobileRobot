@@ -1,0 +1,17 @@
+﻿20:41:29.405 已連線 127.0.0.1:1883 robot=06bd4748-c983-11ef-80f9-43210b617fb8
+20:41:29.406 [1] 派送 acquire_deposit (ACQ_DEP_20261211204129_1)
+20:41:29.418     下發 MissionByPlan：UUIDA [STATION_ACQUIRE CARRIER-0001] → UUIDB [STATION_DEPOSIT CARRIER-0001]
+20:41:29.418         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/remote_command/mission
+20:41:29.418         JSON : {"command_type":"MissionByPlan","mission_id":"ACQ_DEP_20261211204129_1","mission_plan":[{"type":"station","station_id":"UUIDA","action_list":[{"action_id":"STATION_ACQUIRE","parameters":{"carrier_id":"CARRIER-0001"}}]},{"type":"station","station_id":"UUIDB","action_list":[{"action_id":"STATION_DEPOSIT","parameters":{"carrier_id":"CARRIER-0001"}}]}]}
+20:41:39.431 Mission ACQ_DEP_20261211204129_1：10 秒內未收到回應 (req-0001)
+20:41:39.432     => FAIL 10 秒內未收到回覆（規格檢查：不符 0、提示 0）
+20:41:39.432 [2] 派送 station_swap (SWAP_20261211204129_2)
+20:41:39.433     下發 MissionByPlan：UUIDA [STATION_ACQUIRE CARRIER-0001] → UUIDB [STATION_ACQUIRE CARRIER-0002, STATION_DEPOSIT CARRIER-0001] → UUIDA [STATION_DEPOSIT CARRIER-0002]
+20:41:39.433         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/remote_command/mission
+20:41:39.433         JSON : {"command_type":"MissionByPlan","mission_id":"SWAP_20261211204129_2","mission_plan":[{"type":"station","station_id":"UUIDA","action_list":[{"action_id":"STATION_ACQUIRE","parameters":{"carrier_id":"CARRIER-0001"}}]},{"type":"station","station_id":"UUIDB","action_list":[{"action_id":"STATION_ACQUIRE","parameters":{"carrier_id":"CARRIER-0002"}},{"action_id":"STATION_DEPOSIT","parameters":{"carrier_id":"CARRIER-0001"}}]},{"type":"station","station_id":"UUIDA","action_list":[{"action_id":"STATION_DEPOSIT","parameters":{"carrier_id":"CARRIER-0002"}}]}]}
+20:41:49.442 Mission SWAP_20261211204129_2：10 秒內未收到回應 (req-0002)
+20:41:49.443     => FAIL 10 秒內未收到回覆（規格檢查：不符 0、提示 0）
+20:41:49.443 [3] 派送 transfer_swap_rejected (BAD_SWAP_20261211204129_3)
+20:41:49.444     下發 MissionByPlan：TRANSFER_SWAP 
+20:41:49.444         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/remote_command/mission
+20:41:49.445         JSON : {"command_type":"MissionByPlan","mission_id":"BAD_SWAP_20261211204129_3","mission_plan":[{"type":"action","value":"TRANSFER_SWAP","parameters":{"transfer_info":[]}}]}

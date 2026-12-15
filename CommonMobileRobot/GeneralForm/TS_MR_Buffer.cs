@@ -22,11 +22,22 @@ namespace AML
             CB_Slot.SelectedIndex = -1;
             CB_State.SelectedIndex = -1;
             SendCommand.Enabled = false;
+            VisibleChanged += (sender, args) => { if (Visible) SlotChanged(sender, args); };
         }
 
         private void SelectionChanged(object sender, EventArgs e)
         {
             SendCommand.Enabled = CB_Slot.SelectedIndex >= 0 && CB_State.SelectedIndex >= 0;
+            txtCarrierId.Enabled = txtFeederId.Enabled = CB_State.SelectedIndex == 0;
+        }
+
+        private void SlotChanged(object sender, EventArgs e)
+        {
+            string carrier = null, feeder = null;
+            if (CB_Slot.SelectedItem is int slot && MR_Buffer.IsValidSlot(slot))
+                Buffer.GetIdentity(slot, out carrier, out feeder);
+            txtCarrierId.Text = carrier ?? "";
+            txtFeederId.Text = feeder ?? "";
         }
 
         private void SendCommand_Click(object sender, EventArgs e)
@@ -47,7 +58,7 @@ namespace AML
                     MsgBox.ShowMsg("請選擇 Buffer 狀態");
                     return;
             }
-            Buffer.ManualSetState(slot, state);
+            Buffer.ManualSetState(slot, state, txtCarrierId.Text, txtFeederId.Text);
         }
 
         private void TS_MR_Buffer_FormClosing(object sender, FormClosingEventArgs e)

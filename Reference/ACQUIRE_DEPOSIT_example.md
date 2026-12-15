@@ -5,6 +5,12 @@
 > 與 `docs/TRANSFER_example.md` 的差別：TRANSFER 用「一個 action 完成整段搬運」；本範例把取、放拆成綁在 `type: "station"` step 底下的站點動作，由 plan 明確指定在哪一站夾取、哪一站放下。
 > 座標慣例：pixel、原點左上、theta 逆時針 [0,360)（mqttSpec 5.9.1）。
 
+### MRMP 記錄
+
+依既有 `Setting/Form1/Logfolder` 日期目錄及保留規則寫檔。`MRMP_RobotLoc Log.txt` 專記 `report/robot/loc`，`MRMP_RobotBattery Log.txt` 專記 `report/robot/battery`，其餘命令、回覆、事件、狀態及診斷記錄寫入 `MRMP Log.txt`。日誌沿用既有時間／模組前綴，後面的內容是單行 JSON，並非整個檔案為 JSON 文件。
+
+MQTT 記錄包含 `direction`、`topic`、`payload`、`user_properties`；送出記錄另含 `success`，收到的請求若指定回覆 topic 則含 `response_topic`。無效 JSON payload 以字串保留；診斷記錄使用 `message` 欄位。`success` 僅表示 MQTT 發送結果，不代表任務成功。
+
 ---
 
 ## 1. 新增 Action 定義

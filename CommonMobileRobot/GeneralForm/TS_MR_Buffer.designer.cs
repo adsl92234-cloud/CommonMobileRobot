@@ -21,6 +21,10 @@ namespace AML
             this.CB_State = new System.Windows.Forms.ComboBox();
             this.lblSlot = new System.Windows.Forms.Label();
             this.CB_Slot = new System.Windows.Forms.ComboBox();
+            this.lblCarrierId = new System.Windows.Forms.Label();
+            this.txtCarrierId = new System.Windows.Forms.TextBox();
+            this.lblFeederId = new System.Windows.Forms.Label();
+            this.txtFeederId = new System.Windows.Forms.TextBox();
             this.separator = new System.Windows.Forms.Label();
             this.SendCommand = new System.Windows.Forms.Button();
             this.BufferGroup.SuspendLayout();
@@ -33,11 +37,15 @@ namespace AML
             this.BufferGroup.Controls.Add(this.CB_State);
             this.BufferGroup.Controls.Add(this.lblSlot);
             this.BufferGroup.Controls.Add(this.CB_Slot);
+            this.BufferGroup.Controls.Add(this.lblCarrierId);
+            this.BufferGroup.Controls.Add(this.txtCarrierId);
+            this.BufferGroup.Controls.Add(this.lblFeederId);
+            this.BufferGroup.Controls.Add(this.txtFeederId);
             this.BufferGroup.Controls.Add(this.separator);
             this.BufferGroup.Controls.Add(this.SendCommand);
             this.BufferGroup.Location = new System.Drawing.Point(10, 4);
             this.BufferGroup.Name = "BufferGroup";
-            this.BufferGroup.Size = new System.Drawing.Size(330, 250);
+            this.BufferGroup.Size = new System.Drawing.Size(330, 350);
             this.BufferGroup.TabIndex = 0;
             this.BufferGroup.TabStop = false;
             //
@@ -90,11 +98,35 @@ namespace AML
             this.CB_Slot.Size = new System.Drawing.Size(140, 24);
             this.CB_Slot.TabIndex = 1;
             this.CB_Slot.SelectedIndexChanged += new System.EventHandler(this.SelectionChanged);
+            this.CB_Slot.SelectedIndexChanged += new System.EventHandler(this.SlotChanged);
+            //
+            // carrier_id / feeder_id
+            //
+            this.lblCarrierId.AutoSize = true;
+            this.lblCarrierId.Font = new System.Drawing.Font("新細明體", 12F);
+            this.lblCarrierId.Location = new System.Drawing.Point(10, 172);
+            this.lblCarrierId.Name = "lblCarrierId";
+            this.lblCarrierId.Text = "carrier_id";
+            this.txtCarrierId.Location = new System.Drawing.Point(10, 190);
+            this.txtCarrierId.Name = "txtCarrierId";
+            this.txtCarrierId.MaxLength = 64;
+            this.txtCarrierId.Size = new System.Drawing.Size(300, 22);
+            this.txtCarrierId.TabIndex = 2;
+            this.lblFeederId.AutoSize = true;
+            this.lblFeederId.Font = new System.Drawing.Font("新細明體", 12F);
+            this.lblFeederId.Location = new System.Drawing.Point(10, 222);
+            this.lblFeederId.Name = "lblFeederId";
+            this.lblFeederId.Text = "feeder_id";
+            this.txtFeederId.Location = new System.Drawing.Point(10, 240);
+            this.txtFeederId.Name = "txtFeederId";
+            this.txtFeederId.MaxLength = 64;
+            this.txtFeederId.Size = new System.Drawing.Size(300, 22);
+            this.txtFeederId.TabIndex = 3;
             //
             // separator
             //
             this.separator.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
-            this.separator.Location = new System.Drawing.Point(8, 187);
+            this.separator.Location = new System.Drawing.Point(8, 287);
             this.separator.Name = "separator";
             this.separator.Size = new System.Drawing.Size(305, 3);
             //
@@ -102,10 +134,10 @@ namespace AML
             //
             this.SendCommand.Enabled = false;
             this.SendCommand.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.SendCommand.Location = new System.Drawing.Point(10, 200);
+            this.SendCommand.Location = new System.Drawing.Point(10, 300);
             this.SendCommand.Name = "SendCommand";
             this.SendCommand.Size = new System.Drawing.Size(300, 39);
-            this.SendCommand.TabIndex = 2;
+            this.SendCommand.TabIndex = 4;
             this.SendCommand.Text = "Send Command";
             this.SendCommand.UseVisualStyleBackColor = true;
             this.SendCommand.Click += new System.EventHandler(this.SendCommand_Click);
@@ -114,7 +146,7 @@ namespace AML
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(351, 260);
+            this.ClientSize = new System.Drawing.Size(351, 360);
             this.Controls.Add(this.BufferGroup);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.Location = new System.Drawing.Point(800, 300);
@@ -138,6 +170,10 @@ namespace AML
         private System.Windows.Forms.ComboBox CB_State;
         private System.Windows.Forms.Label lblSlot;
         private System.Windows.Forms.ComboBox CB_Slot;
+        private System.Windows.Forms.Label lblCarrierId;
+        private System.Windows.Forms.TextBox txtCarrierId;
+        private System.Windows.Forms.Label lblFeederId;
+        private System.Windows.Forms.TextBox txtFeederId;
         private System.Windows.Forms.Label separator;
         private System.Windows.Forms.Button SendCommand;
     }

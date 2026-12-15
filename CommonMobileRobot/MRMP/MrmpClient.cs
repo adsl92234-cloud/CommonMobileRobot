@@ -62,6 +62,7 @@ namespace AML
 
         public event Action<bool> ConnectionChanged;
         public event Action<string> Log;
+        public event Action<string, JObject> MessageLog;
         public event Action<string> Error;
 
         public void Initial()
@@ -118,7 +119,10 @@ namespace AML
             string prefix = Base + "/remote_command/";
             if (msg.Topic == null || !msg.Topic.StartsWith(prefix, StringComparison.Ordinal)) return;
             string name = msg.Topic.Substring(prefix.Length);
-            WriteLog("MRMP 收到 " + msg.Topic + " " + msg.Payload);
+            JToken loggedPayload;
+            try { loggedPayload = msg.Payload == null ? JValue.CreateNull() : JToken.Parse(msg.Payload); }
+            catch (JsonReaderException) { loggedPayload = new JValue(msg.Payload); }
+            LogMessage(null, "received", msg.Topic, loggedPayload, msg.UserProperties, null, msg.ResponseTopic);
 
             Task.Run(async () =>
             {
@@ -152,9 +156,9 @@ namespace AML
                 ["description"] = reply.Description
             };
             string json = payload.ToString(Formatting.None);
-            bool ok = await _mqtt.SendAsync(topic, json, UserProps(reply.MissionId), null, Qos);
-            WriteLog("MRMP 送出 " + topic + " " + json + (ok ? "" : " (送出失敗)"));
-            WriteLog("MRMP 回覆 " + name + " mission=" + reply.MissionId + " code=" + reply.ReturnCode + (ok ? "" : " (送出失敗)"));
+            var properties = UserProps(reply.MissionId);
+            bool ok = await _mqtt.SendAsync(topic, json, properties, null, Qos);
+            LogMessage(null, "sent", topic, payload, properties, ok);
             if (!ok) Error?.Invoke("MRMP 指令回覆失敗：" + name);
             else if (reply.ReturnCode != 0) Error?.Invoke("MRMP 指令未受理：" + reply.Description);
             if (reply.AfterSent != null)
@@ -244,16 +248,31 @@ namespace AML
             {
                 try { MrmpDb.MarkEventSent(logId); } catch { }
             }
-            WriteLog("MRMP Event " + eventType + " loc=" + locationId + " carrier=" + carrierId + (ok ? "" : " (送出失敗)"));
             return ok;
         }
 
         private async Task<bool> PublishAsync(string reportPath, string missionId, JObject payload)
         {
             string topic = TopicReport(reportPath), json = payload.ToString(Formatting.None);
-            bool ok = await _mqtt.SendAsync(topic, json, UserProps(missionId), null, Qos);
-            WriteLog("MRMP 送出 " + topic + " " + json + (ok ? "" : " (送出失敗)"));
+            var properties = UserProps(missionId);
+            bool ok = await _mqtt.SendAsync(topic, json, properties, null, Qos);
+            LogMessage(reportPath, "sent", topic, payload, properties, ok);
             return ok;
+        }
+
+        private void LogMessage(string reportPath, string direction, string topic, JToken payload,
+            Dictionary<string, string> properties, bool? success, string responseTopic = null)
+        {
+            var entry = new JObject
+            {
+                ["direction"] = direction,
+                ["topic"] = topic,
+                ["payload"] = payload == null ? JValue.CreateNull() : payload.DeepClone(),
+                ["user_properties"] = properties == null ? new JObject() : JObject.FromObject(properties)
+            };
+            if (success.HasValue) entry["success"] = success.Value;
+            if (!string.IsNullOrEmpty(responseTopic)) entry["response_topic"] = responseTopic;
+            MessageLog?.Invoke(reportPath, entry);
         }
 
         private Dictionary<string, string> UserProps(string missionId)

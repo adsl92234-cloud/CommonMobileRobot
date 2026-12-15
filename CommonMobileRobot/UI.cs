@@ -1,4 +1,4 @@
-﻿using AML;
+using AML;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -26,13 +26,43 @@ namespace AML
         private bool mrStationTableReady;
         private bool stationPromptPending;
         private bool stationPromptScheduled;
+        private GroupBox connectionGroup;
+        private ComboBox cmbConnection;
+        private Button btnConnectionDisconnect;
+        private Button btnConnectionReconnect;
+        private bool connectionActionRunning;
+
+        private enum ConnectionTarget
+        {
+            MrVda,
+            UrTool,
+            UrDashboard,
+            Mrmp
+        }
+
+        private sealed class ConnectionChoice
+        {
+            public ConnectionTarget Target { get; private set; }
+            public string Name { get; private set; }
+
+            public ConnectionChoice(ConnectionTarget target, string name)
+            {
+                Target = target;
+                Name = name;
+            }
+
+            public override string ToString()
+            {
+                return Name;
+            }
+        }
         //=====Setting=====
         private int Idle_time = 900;
         private int UserLevel = 0;
 
 
         //===== 變數 =====
-        private string AML_Version = "V1.0.20261210.22"; // 版本號
+        private string AML_Version = "V1.0.20261214.229"; // 版本號
 
         public UI()
         {
@@ -71,6 +101,7 @@ namespace AML
             //OperationLog.Initial("Operation", false, true, LogFolder, LogCountLimit, LogFolderLimit);
             InitialMonitorPage();
             Core.Initial(Log, agvMapControl1, mrControl1);
+            InitializeConnectionManagement();
             Log.Add(mrControl1.Log);
             Log.Add(agvMapControl1.Log);
             Log.Add(mrControl1.urRobot1.Log);
@@ -156,7 +187,200 @@ namespace AML
                 MapPointProvider = () => agvMapControl1.IsMapLoaded ? agvMapControl1.GetNamedPoints() : null
             };
             SettingSplit.Panel1.Controls.Add(stationEdit);
+            connectionGroup = new GroupBox
+            {
+                Text = "Connection",
+                Dock = DockStyle.Top,
+                Height = 72,
+                Padding = new Padding(8)
+            };
+            var connectionRow = new TableLayoutPanel
+            {
+                ColumnCount = 3,
+                RowCount = 1,
+                Dock = DockStyle.Fill,
+                Padding = new Padding(2)
+            };
+            connectionRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
+            connectionRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33F));
+            connectionRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33F));
+            cmbConnection = new ComboBox
+            {
+                Dock = DockStyle.Fill,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = new Font("微軟正黑體", 11F),
+                Margin = new Padding(4)
+            };
+            cmbConnection.SelectedIndexChanged += (sender, e) => RefreshConnectionManagement();
+            btnConnectionDisconnect = new Button
+            {
+                Text = "Disconnect",
+                Dock = DockStyle.Fill,
+                Font = new Font("微軟正黑體", 11F),
+                Margin = new Padding(4)
+            };
+            btnConnectionReconnect = new Button
+            {
+                Text = "Reconnect",
+                Dock = DockStyle.Fill,
+                Font = new Font("微軟正黑體", 11F),
+                Margin = new Padding(4)
+            };
+            btnConnectionDisconnect.Click += btnConnectionDisconnect_Click;
+            btnConnectionReconnect.Click += btnConnectionReconnect_Click;
+            connectionRow.Controls.Add(cmbConnection, 0, 0);
+            connectionRow.Controls.Add(btnConnectionDisconnect, 1, 0);
+            connectionRow.Controls.Add(btnConnectionReconnect, 2, 0);
+            connectionGroup.Controls.Add(connectionRow);
+            SettingSplit.Panel1.Controls.Add(connectionGroup);
             SettingSplit.SplitterDistance = 400;
+        }
+
+        private void InitializeConnectionManagement()
+        {
+            cmbConnection.Items.Clear();
+            cmbConnection.Items.Add(new ConnectionChoice(ConnectionTarget.MrVda, "MR / VDA5050 MQTT"));
+            cmbConnection.Items.Add(new ConnectionChoice(ConnectionTarget.UrTool, "UR Tool Socket"));
+            if (mrControl1.UR.DashboardConfigured)
+                cmbConnection.Items.Add(new ConnectionChoice(ConnectionTarget.UrDashboard, "UR Dashboard"));
+            if (Core.Mrmp != null && Core.Mrmp.Enabled)
+                cmbConnection.Items.Add(new ConnectionChoice(ConnectionTarget.Mrmp, "MRMP MQTT"));
+            if (cmbConnection.Items.Count > 0)
+                cmbConnection.SelectedIndex = 0;
+            RefreshConnectionManagement();
+        }
+
+        private bool IsConnectionConnected(ConnectionTarget target)
+        {
+            switch (target)
+            {
+                case ConnectionTarget.MrVda:
+                    return mrControl1.IsConnected;
+                case ConnectionTarget.UrTool:
+                    return mrControl1.UR.Connect;
+                case ConnectionTarget.UrDashboard:
+                    return mrControl1.UR.DashboardConnect;
+                case ConnectionTarget.Mrmp:
+                    return Core.Mrmp != null && Core.Mrmp.IsConnected;
+                default:
+                    return false;
+            }
+        }
+
+        private bool IsConnectionChangeBlocked()
+        {
+            return Core.Busy || Core.LaneTestBusy || mrControl1.UR.Busy || mrControl1.IsMoving;
+        }
+
+        private void RefreshConnectionManagement()
+        {
+            ConnectionChoice choice = cmbConnection == null ? null : cmbConnection.SelectedItem as ConnectionChoice;
+            bool connected = choice != null && IsConnectionConnected(choice.Target);
+            bool blocked = Core == null || IsConnectionChangeBlocked() || connectionActionRunning;
+            if (connectionGroup != null)
+                connectionGroup.Text = choice == null ? "Connection" : "Connection - " + (connected ? "Connected" : "Disconnected");
+            if (btnConnectionDisconnect != null)
+                btnConnectionDisconnect.Enabled = choice != null && connected && !blocked;
+            if (btnConnectionReconnect != null)
+                btnConnectionReconnect.Enabled = choice != null && !blocked;
+        }
+
+        private bool TryGetConnectionChoice(out ConnectionChoice choice)
+        {
+            choice = cmbConnection.SelectedItem as ConnectionChoice;
+            if (choice == null)
+                return false;
+            if (IsConnectionChangeBlocked())
+            {
+                MessageBox.Show(this, "流程執行中或機器人移動中，暫時無法變更連線。", "Connection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            return true;
+        }
+
+        private async void btnConnectionDisconnect_Click(object sender, EventArgs e)
+        {
+            if (connectionActionRunning || !TryGetConnectionChoice(out ConnectionChoice choice))
+                return;
+
+            connectionActionRunning = true;
+            RefreshConnectionManagement();
+            try
+            {
+                switch (choice.Target)
+                {
+                    case ConnectionTarget.MrVda:
+                        await mrControl1.DisconnectMqttAsync();
+                        break;
+                    case ConnectionTarget.UrTool:
+                        mrControl1.UR.ToolSocketDisconnect();
+                        break;
+                    case ConnectionTarget.UrDashboard:
+                        mrControl1.UR.DashboardSocketDisconnect();
+                        break;
+                    case ConnectionTarget.Mrmp:
+                        await Core.Mrmp.StopAsync();
+                        break;
+                }
+                WriteLog("Connection", choice.Name + " disconnected.");
+            }
+            catch (Exception ex)
+            {
+                Log.WriteSystemLog("Connection", choice.Name + " disconnect failed: " + ex.Message);
+                MessageBox.Show(this, choice.Name + " 斷線失敗：" + ex.Message, "Connection", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                connectionActionRunning = false;
+                RefreshConnectionManagement();
+            }
+        }
+
+        private async void btnConnectionReconnect_Click(object sender, EventArgs e)
+        {
+            if (connectionActionRunning || !TryGetConnectionChoice(out ConnectionChoice choice))
+                return;
+
+            connectionActionRunning = true;
+            RefreshConnectionManagement();
+            try
+            {
+                bool connected;
+                switch (choice.Target)
+                {
+                    case ConnectionTarget.MrVda:
+                        connected = await mrControl1.ReconnectMqttAsync();
+                        break;
+                    case ConnectionTarget.UrTool:
+                        connected = await mrControl1.UR.ToolSocketReconnectAsync();
+                        break;
+                    case ConnectionTarget.UrDashboard:
+                        connected = await mrControl1.UR.DashboardSocketReconnectAsync();
+                        break;
+                    case ConnectionTarget.Mrmp:
+                        await Core.Mrmp.StopAsync();
+                        await Task.Delay(500);
+                        connected = await Core.Mrmp.StartAsync();
+                        break;
+                    default:
+                        connected = false;
+                        break;
+                }
+                if (!connected)
+                    MessageBox.Show(this, choice.Name + " 重新連線失敗，請查看系統記錄與連線設定。", "Connection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                else
+                    WriteLog("Connection", choice.Name + " reconnected.");
+            }
+            catch (Exception ex)
+            {
+                Log.WriteSystemLog("Connection", choice.Name + " reconnect failed: " + ex.Message);
+                MessageBox.Show(this, choice.Name + " 重新連線失敗：" + ex.Message, "Connection", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                connectionActionRunning = false;
+                RefreshConnectionManagement();
+            }
         }
 
         private void ScheduleStationPrompt()
@@ -433,6 +657,7 @@ namespace AML
         {
             ShowTime.Text = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
             UpdateMrmpStatus();
+            RefreshConnectionManagement();
             RefreshDispatchList();
             RefreshMonitorPage();
             RefreshOperationPage();
@@ -804,11 +1029,20 @@ namespace AML
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private void btnPayloadControl_Click(object sender, EventArgs e)
+        private void btnCamera_Click(object sender, EventArgs e)
         {
-            WriteLog("Operation", "Payload control opened.");
-            MessageBox.Show("Payload Control - 載具升降/夾取控制", "Payload",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            WriteLog("Operation", "相機測試畫面已開啟。");
+            using (var dialog = new Form
+            {
+                Text = "前後鏡頭拍照測試",
+                StartPosition = FormStartPosition.CenterParent,
+                Size = new Size(1200, 700),
+                MinimumSize = new Size(800, 500)
+            })
+            {
+                dialog.Controls.Add(new MobileRobot.Camera(message => WriteLog("Camera", message)));
+                dialog.ShowDialog(this);
+            }
         }
 
         private void btnDiagnostics_Click(object sender, EventArgs e)

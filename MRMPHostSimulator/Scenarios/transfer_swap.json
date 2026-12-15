@@ -16,10 +16,10 @@
           "value": "TRANSFER_SWAP",
           "parameters": {
             "transfer_info": [
-              { "material_id": "MATERIAL-0001", "feeder_id": "FEEDER-0001", "source": "LOHBM1_2", "dest": "LWDA77_1" },
-              { "material_id": "MATERIAL-0002", "feeder_id": "FEEDER-0002", "source": "LOHBM1_3", "dest": "LWDA77_2" },
-              { "material_id": "MATERIAL-0003", "feeder_id": "FEEDER-0003", "source": "LWDA77_1", "dest": "LOHBM1_4" },
-              { "material_id": "MATERIAL-0004", "feeder_id": "FEEDER-0004", "source": "LWDA77_2", "dest": "LOHBM1_7" }
+              { "carrier_id": "CARRIER-0001", "carrier_info": { "feeder_id": "FEEDER-0001", "material_type": "glue" }, "source": "LOHBM1_2", "dest": "LWDA77_1" },
+              { "carrier_id": "CARRIER-0002", "carrier_info": { "feeder_id": "FEEDER-0002", "material_type": "glue" }, "source": "LOHBM1_3", "dest": "LWDA77_2" },
+              { "carrier_id": "CARRIER-0003", "carrier_info": { "feeder_id": "FEEDER-0003", "material_type": "glue" }, "source": "LWDA77_3", "dest": "LOHBM1_4" },
+              { "carrier_id": "CARRIER-0004", "carrier_info": { "feeder_id": "FEEDER-0004", "material_type": "glue" }, "source": "LWDA77_4", "dest": "LOHBM1_7" }
             ]
           }
         }

@@ -94,6 +94,11 @@ namespace AML
         public string MissionId;
         public int Seq;
         public string StationId;
+        public string SourceStation;
+        public string TargetStation;
+        public DateTime? CreateTime;
+        public DateTime? StartTime;
+        public DateTime? EndTime;
         public StepAction Action;
         public string CarrierId;
         public string MrmpActionId;         // 事件 details.action_id (STATION_ACQUIRE / STATION_DEPOSIT)

@@ -1,0 +1,10 @@
+<Setting>
+  <MRMPHost>
+    <Broker value="127.0.0.1" />
+    <Port value="1883" />
+    <TopicRoot value="mrmp" />
+    <RobotId value="06bd4748-c983-11ef-80f9-43210b617fb8" />
+    <MissionId value="m-{ts}" />
+    <JobId value="JOB-{ts}" />
+  </MRMPHost>
+</Setting>

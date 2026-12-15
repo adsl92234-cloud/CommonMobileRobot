@@ -196,7 +196,7 @@
             this.gbRobotControl.Controls.Add(this.mrBuffer1);
             this.gbRobotControl.Location = new System.Drawing.Point(580, 20);
             this.gbRobotControl.Name = "gbRobotControl";
-            this.gbRobotControl.Size = new System.Drawing.Size(520, 305);
+            this.gbRobotControl.Size = new System.Drawing.Size(520, 380);
             this.gbRobotControl.TabIndex = 1;
             this.gbRobotControl.TabStop = false;
             this.gbRobotControl.Text = "MR Buffer";
@@ -204,7 +204,7 @@
             // BT_InstantTest
             // 
             this.BT_InstantTest.Font = new System.Drawing.Font("微軟正黑體", 10F);
-            this.BT_InstantTest.Location = new System.Drawing.Point(580, 342);
+            this.BT_InstantTest.Location = new System.Drawing.Point(145, 3);
             this.BT_InstantTest.Name = "BT_InstantTest";
             this.BT_InstantTest.Size = new System.Drawing.Size(115, 30);
             this.BT_InstantTest.TabIndex = 15;
@@ -215,7 +215,7 @@
             // BT_OrderTest
             // 
             this.BT_OrderTest.Font = new System.Drawing.Font("微軟正黑體", 10F);
-            this.BT_OrderTest.Location = new System.Drawing.Point(715, 342);
+            this.BT_OrderTest.Location = new System.Drawing.Point(275, 3);
             this.BT_OrderTest.Name = "BT_OrderTest";
             this.BT_OrderTest.Size = new System.Drawing.Size(115, 30);
             this.BT_OrderTest.TabIndex = 14;
@@ -225,10 +225,12 @@
             // 
             // mrBuffer1
             // 
+            this.mrBuffer1.Controls.Add(this.BT_InstantTest);
+            this.mrBuffer1.Controls.Add(this.BT_OrderTest);
             this.mrBuffer1.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.mrBuffer1.Location = new System.Drawing.Point(6, 23);
             this.mrBuffer1.Name = "mrBuffer1";
-            this.mrBuffer1.Size = new System.Drawing.Size(492, 272);
+            this.mrBuffer1.Size = new System.Drawing.Size(492, 347);
             this.mrBuffer1.TabIndex = 17;
             // 
             // gbMotorStatus (左下角：E84 Monitor，單一 E84 整合面板入口)
@@ -521,8 +523,6 @@
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
             this.Controls.Add(this.gbRobotInfo);
             this.Controls.Add(this.gbRobotControl);
-            this.Controls.Add(this.BT_InstantTest);
-            this.Controls.Add(this.BT_OrderTest);
             this.Controls.Add(this.gbMotorStatus);
             this.Controls.Add(this.gbSensorStatus);
             this.Controls.Add(this.gbMqttAndMission);

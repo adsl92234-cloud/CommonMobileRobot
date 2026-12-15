@@ -1,9 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using AML;
 using AML_Library;
@@ -34,6 +35,9 @@ namespace MobileRobot
         private readonly object CmdLock = new object();
         private readonly List<PendingCmd> PendingCmds = new List<PendingCmd>();
         private readonly Dictionary<URCommand, KeyValuePair<bool, string>> LastResults = new Dictionary<URCommand, KeyValuePair<bool, string>>();
+        private string _transferFeederId;
+        private string _transferCarrierId;
+        private int _transferCodeCount;
         private const int RecvBufferLimit = 8192;
 
         private string UR_IP;
@@ -53,9 +57,11 @@ namespace MobileRobot
         private const int DashboardReplyTimeOut = 5000;
         private const int DashboardConnectTimeOut = 3000;
         private const string DashboardGreeting = "Connected: Universal Robots Dashboard Server";
+        private volatile bool _toolConnectionEnabled = true;
 
         /// <summary>Dashboard Server (29999) 是否連線</summary>
         public bool DashboardConnect { get { return _dashboardConnect; } }
+        public bool DashboardConfigured { get { return !string.IsNullOrWhiteSpace(Dashboard_IP); } }
 
         private class PendingCmd
         {
@@ -110,6 +116,7 @@ namespace MobileRobot
         private const string EVT_PutEnd = "20006";
         private const string EVT_RobotStart = "20020";
         private const string EVT_RobotEnd = "20021";
+        private const string EVT_2DCode = "20031";
         private const string EVT_ClampOpen = "20101";
         private const string EVT_ClampClose = "20102";
         private const string EVT_CCDAligment = "20201";
@@ -284,18 +291,22 @@ namespace MobileRobot
         }
 
         //=====Socket=====
-        public void SocketListen()
+        public bool SocketListen()
         {
-            if (ToolSocket == null)
-                return;
+            if (ToolSocket == null || !_toolConnectionEnabled || _shutdown)
+                return false;
             try
             {
                 ToolSocket.Socket_Close();
                 ToolSocket.Listening();
                 Log.Write("Socket Server re-listening " + UR_IP + ":" + UR_Port);
+                return true;
             }
             catch (Exception ex)
-            { Log.WriteSystemLog("Socket Server re-listen fail: " + ex.Message); }
+            {
+                Log.WriteSystemLog("Socket Server re-listen fail: " + ex.Message);
+                return false;
+            }
         }
         private volatile bool _shutdown;
         public void Shutdown()
@@ -304,9 +315,31 @@ namespace MobileRobot
             try { ToolSocket?.Socket_Close(); } catch { }
             DashboardSocketDisconnect();
         }
+        public void ToolSocketDisconnect()
+        {
+            _toolConnectionEnabled = false;
+            ToolSocket?.Socket_Close();
+            ConnectionLost();
+            Log.WriteSystemLog(ModuleName, "手動中斷 UR Tool Socket");
+        }
+        public async Task<bool> ToolSocketReconnectAsync()
+        {
+            if (ToolSocket == null || _shutdown)
+                return false;
+
+            _toolConnectionEnabled = false;
+            ToolSocket.Socket_Close();
+            ConnectionLost();
+            await Task.Delay(500);
+            if (_shutdown)
+                return false;
+
+            _toolConnectionEnabled = true;
+            return SocketListen();
+        }
         private void RestartListen()
         {
-            if (_shutdown) return;
+            if (_shutdown || !_toolConnectionEnabled) return;
             Thread th = new Thread(() =>
             {
                 Thread.Sleep(500);
@@ -540,6 +573,26 @@ namespace MobileRobot
                     CompleteMotionCommands(transferEnded);
                     Log.Write("UR Robot End: " + string.Join(",", Received.Skip(2)));
                     break;
+                case EVT_2DCode:
+                    {
+                        string feeder = Received.Length > 3 ? Received[3].Trim() : string.Empty;
+                        string carrier = Received.Length > 4 ? Received[4].Trim() : string.Empty;
+                        bool valid = Received.Length > 2 && string.Equals(Received[2].Trim(), "2D Code", StringComparison.OrdinalIgnoreCase);
+                        bool associated;
+                        lock (CmdLock)
+                        {
+                            associated = valid && PendingCmds.Any(p => p.Cmd == URCommand.Transfer && !p.Completing);
+                            if (associated)
+                            {
+                                _transferFeederId = feeder;
+                                _transferCarrierId = carrier;
+                                _transferCodeCount++;
+                            }
+                        }
+                        SetBarcodeLabel(feeder, carrier);
+                        Log.Write("2D Code: feeder_id=" + feeder + ", carrier_id=" + carrier + (associated ? "" : " (無對應 Transfer)"));
+                    }
+                    break;
                 case EVT_GoBarcodeStart:
                 case EVT_PutStart:
                     CurrentAction = Received[2] + " Start";
@@ -751,6 +804,22 @@ namespace MobileRobot
         {
             _dashboardConnect = false;
             try { DashboardSocket.Socket_Close(); } catch { }
+        }
+        public async Task<bool> DashboardSocketReconnectAsync()
+        {
+            if (!DashboardConfigured)
+            {
+                Log.WriteSystemLog(ModuleName, "DashboardIP 未設定，無法重新連線");
+                return false;
+            }
+
+            DashboardSocketDisconnect();
+            await Task.Delay(500);
+            DashboardSocketConnect();
+            DateTime deadline = DateTime.UtcNow.AddMilliseconds(DashboardConnectTimeOut);
+            while (!_dashboardConnect && !_shutdown && DateTime.UtcNow < deadline)
+                await Task.Delay(50);
+            return _dashboardConnect;
         }
         private void Dashboard_ConnectEvent()
         {
@@ -1154,8 +1223,18 @@ namespace MobileRobot
             Log.Write(ModuleName, "正在執行 Robot " + URCommand.Home.ToString());
             return true;
         }
-        public bool CmdTransfer(RobotStageType GetStage, int GetIndex, RobotStageType PutStage, int PutIndex,string Materialid = "123",bool SkipDoorVisionFlag = false)
+        public static bool IsValidTransferCarrier(string carrierId)
         {
+            return carrierId != null && !carrierId.Any(c => c < ' ' || c > '~' || c == ',' || c == '@' || c == '~');
+        }
+
+        public bool CmdTransfer(RobotStageType GetStage, int GetIndex, RobotStageType PutStage, int PutIndex,string Materialid = "123",bool SkipDoorVisionFlag = false, string ContinueAction = "")
+        {
+            if (!IsValidTransferCarrier(Materialid))
+            {
+                Log.WriteSystemLog(ModuleName, "Transfer carrier_id 含有不支援的字元");
+                return false;
+            }
             if (!Connect)
             {
                 Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
@@ -1180,15 +1259,30 @@ namespace MobileRobot
             pending.Stages.Add(new ActionStage { Action = URCommand.Get, Stage = GetStage, PositionNumber = GetIndex });
             pending.Stages.Add(new ActionStage { Action = URCommand.Put, Stage = PutStage, PositionNumber = PutIndex });
             lock (CmdLock)
+            {
+                _transferFeederId = null;
+                _transferCarrierId = null;
+                _transferCodeCount = 0;
                 PendingCmds.Add(pending);
+            }
             string GetRobotCmd = (GetStage == RobotStageType.TOOL ? "Tool" : GetStage.ToString()) + "," + GetIndex.ToString();
             string PutRobotCmd = (PutStage == RobotStageType.TOOL ? "Tool" : PutStage.ToString()) + "," + PutIndex.ToString();
             // SkipDoorVisionFlag=true (同站已定位，不需重複補償) 才附加標記，false 時維持原本命令字串，相容既有協定
             string skipToken = SkipDoorVisionFlag ? ",SKIP" : ",";
-            SendCmdQueue.EnQueue("Cmd,Transfer," + GetRobotCmd + "," + PutRobotCmd + "," + Materialid + skipToken);
-            Log.Write(ModuleName, $"Transfer ({GetStage},{GetIndex} to {PutStage},{PutIndex}), MaterialID: {Materialid}, Skip Door Vision: {SkipDoorVisionFlag}");
+            SendCmdQueue.EnQueue("Cmd,Transfer," + GetRobotCmd + "," + PutRobotCmd + "," + Materialid + skipToken + "," + ContinueAction);
+            Log.Write(ModuleName, $"Transfer ({GetStage},{GetIndex} to {PutStage},{PutIndex}), MaterialID: {Materialid}, Skip Door Vision: {SkipDoorVisionFlag}, Continue Action: {ContinueAction}");
             Log.WriteSystemLog(ModuleName, "UR 手臂開始搬運");
             return true;
+        }
+
+        public int GetTransferCode(out string feederId, out string carrierId)
+        {
+            lock (CmdLock)
+            {
+                feederId = _transferFeederId;
+                carrierId = _transferCarrierId;
+                return _transferCodeCount;
+            }
         }
         public bool CmdGet(RobotStageType GetStage, int GetIndex)
         {
@@ -1337,7 +1431,7 @@ namespace MobileRobot
                 case URCommand.Put: return CmdPut(RobotStageType.TOOL, slot);
                 case URCommand.Transfer:
                     return string.Equals(target, "MR", StringComparison.OrdinalIgnoreCase)
-                        ? CmdTransfer(RobotStageType.MR, slot, RobotStageType.TOOL, 3, string.Empty)
+                        ? CmdTransfer(RobotStageType.MR, slot, RobotStageType.TOOL, 1, string.Empty)
                         : CmdTransfer(RobotStageType.TOOL, 3, RobotStageType.MR, slot, string.Empty);
                 //case URCommand.Clamp: return CmdClamp();
                 //case URCommand.Unclamp: return CmdUnclamp();

@@ -102,7 +102,7 @@ namespace MRMPHostSimulator
                 {
                     var prm = item["parameters"] as JObject;
                     var info = prm == null ? null : prm["transfer_info"] as JArray;
-                    if (info == null || info.Count < 1 || info.Count > 4) return null;
+                    if (info == null || info.Count < 1) return null;
                     var tasks = new List<SwapTask>();
                     foreach (var t in info)
                     {
@@ -120,7 +120,7 @@ namespace MRMPHostSimulator
             return steps;
         }
 
-        /// <summary>與 Robot 相同的展開：起點取所有 source=A；中間站先取 source=B 再放 dest_port 相同者，其餘最後放；最後回去放 source=B 的載具</summary>
+        /// <summary>與 Robot 相同的展開：先放目的格空閒的載具，再取回程載具並放入騰出的目的格。</summary>
         private static bool ExpandSwap(List<SwapTask> tasks, JObject prm, List<PlanStep> steps)
         {
             string origin = tasks[0].Source;
@@ -130,6 +130,12 @@ namespace MRMPHostSimulator
             foreach (var f in forward) steps.Add(SwapStep(f, true, prm));
             foreach (var station in forward.Select(f => f.Dest).Distinct().ToList())
             {
+                foreach (var f in forward.Where(x => !x.Deposited && x.Dest == station &&
+                    !back.Any(b => b.Source == station && b.SourcePort == x.DestPort)).ToList())
+                {
+                    f.Deposited = true;
+                    steps.Add(SwapStep(f, false, prm));
+                }
                 foreach (var b in back.Where(x => x.Source == station))
                 {
                     steps.Add(SwapStep(b, true, prm));

@@ -28,6 +28,7 @@ namespace AML
             Cmd_Put,
             Cmd_Clamp,
             Cmd_Unclamp,
+            Cmd_Transfer,
         }
         #endregion
 
@@ -85,6 +86,7 @@ namespace AML
                 case URCommandList.Cmd_GoBarcode:
                 case URCommandList.Cmd_Get:
                 case URCommandList.Cmd_Put:
+                case URCommandList.Cmd_Transfer:
                     panGeneral.Enabled = true;
                     SendURCommand.Enabled = true;
                     break;
@@ -223,6 +225,9 @@ namespace AML
                         break;
                     case URCommandList.Cmd_Put:
                         ok = UR.SendCommand(UR_Robot.URCommand.Put, target, slot);
+                        break;
+                    case URCommandList.Cmd_Transfer:
+                        ok = UR.SendCommand(UR_Robot.URCommand.Transfer, target, slot);
                         break;
                     case URCommandList.Cmd_Clamp:
                         ok = UR.SendCommand(UR_Robot.URCommand.Clamp);

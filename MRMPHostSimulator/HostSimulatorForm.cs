@@ -26,10 +26,11 @@ namespace MRMPHostSimulator
         private readonly TextBox txtMissionId = new TextBox { Dock = DockStyle.Fill, Text = "m-{ts}" };
         private readonly TextBox txtJobId = new TextBox { Dock = DockStyle.Fill, Text = "JOB-{ts}" };
 
-        // TRANSFER_SWAP 表單 (最多 4 筆 transfer_info，對應 MR 車上 4 格 Buffer)
-        private const int TransferRows = 4;
+        // TRANSFER_SWAP 表單：六筆可表達三進三出的交換。
+        private const int TransferRows = 6;
         private readonly TextBox[] txtMaterial = new TextBox[TransferRows];
         private readonly TextBox[] txtFeeder = new TextBox[TransferRows];
+        private readonly TextBox[] txtMaterialType = new TextBox[TransferRows];
         private readonly ComboBox[] cboSource = new ComboBox[TransferRows];
         private readonly ComboBox[] cboDest = new ComboBox[TransferRows];
         private readonly TextBox[] txtSourcePort = new TextBox[TransferRows];
@@ -152,7 +153,7 @@ namespace MRMPHostSimulator
 
         private Control BuildSwapGroup()
         {
-            var table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 7, RowCount = TransferRows + 2 };
+            var table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 8, RowCount = TransferRows + 2 };
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 68));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26));
@@ -160,21 +161,23 @@ namespace MRMPHostSimulator
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 70));
             table.RowStyles.Add(new RowStyle(SizeType.Absolute, 23));
             for (int r = 0; r < TransferRows; r++) table.RowStyles.Add(new RowStyle(SizeType.Absolute, 27));
             table.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            string[] headers = { "", "material_id", "feeder_id", "source", "dest", "source port", "dest port" };
+            string[] headers = { "", "carrier_id", "feeder_id", "source", "dest", "source port", "dest port", "material_type" };
             for (int c = 0; c < headers.Length; c++) table.Controls.Add(new Label { Text = headers[c], AutoSize = true, Margin = new Padding(3, 3, 0, 0) }, c, 0);
             for (int i = 0; i < TransferRows; i++)
             {
                 txtMaterial[i] = new TextBox { Dock = DockStyle.Fill };
                 txtFeeder[i] = new TextBox { Dock = DockStyle.Fill };
+                txtMaterialType[i] = new TextBox { Dock = DockStyle.Fill, Text = "glue" };
                 cboSource[i] = NewStationCombo();
                 cboDest[i] = NewStationCombo();
                 txtSourcePort[i] = new TextBox { Dock = DockStyle.Fill };
                 txtTargetPort[i] = new TextBox { Dock = DockStyle.Fill };
-                chkRow[i] = new CheckBox { Text = "第 " + (i + 1) + " 筆", Checked = true, AutoSize = true, Margin = new Padding(0, 5, 0, 0), Enabled = i > 0 };
+                chkRow[i] = new CheckBox { Text = "第 " + (i + 1) + " 筆", Checked = i < 4, AutoSize = true, Margin = new Padding(0, 5, 0, 0), Enabled = i > 0 };
                 table.Controls.Add(chkRow[i], 0, i + 1);
                 table.Controls.Add(txtMaterial[i], 1, i + 1);
                 table.Controls.Add(txtFeeder[i], 2, i + 1);
@@ -182,13 +185,14 @@ namespace MRMPHostSimulator
                 table.Controls.Add(cboDest[i], 4, i + 1);
                 table.Controls.Add(txtSourcePort[i], 5, i + 1);
                 table.Controls.Add(txtTargetPort[i], 6, i + 1);
+                table.Controls.Add(txtMaterialType[i], 7, i + 1);
             }
             var bar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, Margin = new Padding(0) };
             bar.Controls.Add(btnApplyForm);
-            bar.Controls.Add(new Label { Text = "port 組成 location「站點_port」(例如 LOHBM1_2) 帶入 source / dest，port 留空則只帶站點", AutoSize = true, Margin = new Padding(6, 8, 0, 0), ForeColor = SystemColors.GrayText });
+            bar.Controls.Add(new Label { Text = "source / dest 必須包含 port，例如 LOHBM1_2", AutoSize = true, Margin = new Padding(6, 8, 0, 0), ForeColor = SystemColors.GrayText });
             table.Controls.Add(bar, 0, TransferRows + 1);
-            table.SetColumnSpan(bar, 7);
-            return NewGroup("TRANSFER_SWAP 表單 (transfer_info)", 215, table);
+            table.SetColumnSpan(bar, 8);
+            return NewGroup("TRANSFER_SWAP 表單 (transfer_info)", 270, table);
         }
 
         private Control BuildScenarioGroup()

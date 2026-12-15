@@ -45,6 +45,11 @@ namespace AML
                     target_tool_port INT NULL,
                     buffer_slot INT NULL,
                     feeder_id VARCHAR(64) NULL,
+                    source_station VARCHAR(64) NULL,
+                    target_station VARCHAR(64) NULL,
+                    create_time DATETIME NULL,
+                    start_time DATETIME NULL,
+                    end_time DATETIME NULL,
                     state VARCHAR(16) NOT NULL,
                     error VARCHAR(255) NULL,
                     PRIMARY KEY (mission_id, seq))");
@@ -56,6 +61,12 @@ namespace AML
             }
             if (!ColumnExists("mr_step", "feeder_id"))
                 Exec("ALTER TABLE mr_step ADD COLUMN feeder_id VARCHAR(64) NULL AFTER buffer_slot");
+            foreach (var column in new[] { "source_station", "target_station" })
+                if (!ColumnExists("mr_step", column))
+                    Exec("ALTER TABLE mr_step ADD COLUMN " + column + " VARCHAR(64) NULL");
+            foreach (var column in new[] { "create_time", "start_time", "end_time" })
+                if (!ColumnExists("mr_step", column))
+                    Exec("ALTER TABLE mr_step ADD COLUMN " + column + " DATETIME NULL");
             Exec(@"CREATE TABLE IF NOT EXISTS mr_station (
                     station_id VARCHAR(64) NOT NULL PRIMARY KEY,
                     name VARCHAR(64) NULL,
@@ -227,20 +238,31 @@ namespace AML
 
         public static void InsertMission(MrMission mission)
         {
-            Exec(@"INSERT INTO mr_mission (mission_id,job_id,command_type,state,priority,plan_json,create_time)
-                   VALUES (@id,@job,@cmd,@st,@pri,@plan,@ct)",
-                P("@id", mission.MissionId), P("@job", mission.JobId), P("@cmd", mission.CommandType), P("@st", mission.State.ToString()), P("@pri", mission.Priority),
-                P("@plan", mission.PlanJson), P("@ct", mission.CreateTime));
-            foreach (var step in mission.Steps)
+            lock (_lock)
             {
-                Exec(@"INSERT INTO mr_step (mission_id,seq,station_id,action_id,carrier_id,mrmp_action,action_param,source_tool_port,target_tool_port,buffer_slot,feeder_id,state)
-                       VALUES (@mid,@seq,@sid,@act,@car,@mact,@apar,@stp,@ttp,@bs,@fid,@st)",
-                    P("@mid", mission.MissionId), P("@seq", step.Seq), P("@sid", step.StationId),
-                    P("@act", ActionToId(step.Action)), P("@car", step.CarrierId),
-                    P("@mact", step.MrmpActionId), P("@apar", step.ActionParamJson),
-                    P("@stp", step.SourceToolPort), P("@ttp", step.TargetToolPort), P("@bs", step.BufferSlot), P("@fid", step.FeederId),
-
-                    P("@st", step.State.ToString()));
+                using (var conn = new MySqlConnection(MySQL.ConnString))
+                {
+                    conn.Open();
+                    using (var transaction = conn.BeginTransaction())
+                    {
+                        ExecInTransaction(conn, transaction, @"INSERT INTO mr_mission (mission_id,job_id,command_type,state,priority,plan_json,create_time)
+                               VALUES (@id,@job,@cmd,@st,@pri,@plan,@ct)",
+                            P("@id", mission.MissionId), P("@job", mission.JobId), P("@cmd", mission.CommandType), P("@st", mission.State.ToString()), P("@pri", mission.Priority),
+                            P("@plan", mission.PlanJson), P("@ct", mission.CreateTime));
+                        foreach (var step in mission.Steps)
+                        {
+                            ExecInTransaction(conn, transaction, @"INSERT INTO mr_step (mission_id,seq,station_id,action_id,carrier_id,mrmp_action,action_param,source_tool_port,target_tool_port,buffer_slot,feeder_id,source_station,target_station,create_time,state)
+                                   VALUES (@mid,@seq,@sid,@act,@car,@mact,@apar,@stp,@ttp,@bs,@fid,@source,@target,@ct,@st)",
+                                P("@mid", mission.MissionId), P("@seq", step.Seq), P("@sid", step.StationId),
+                                P("@act", ActionToId(step.Action)), P("@car", step.CarrierId),
+                                P("@mact", step.MrmpActionId), P("@apar", step.ActionParamJson),
+                                P("@stp", step.SourceToolPort), P("@ttp", step.TargetToolPort), P("@bs", step.BufferSlot), P("@fid", step.FeederId),
+                                P("@source", step.SourceStation), P("@target", step.TargetStation), P("@ct", mission.CreateTime),
+                                P("@st", step.State.ToString()));
+                        }
+                        transaction.Commit();
+                    }
+                }
             }
         }
 
@@ -316,6 +338,11 @@ namespace AML
                         MissionId = mission.MissionId,
                         Seq = Convert.ToInt32(stepRow["seq"]),
                         StationId = stepRow["station_id"].ToString(),
+                        SourceStation = StrOrNull(stepRow["source_station"]),
+                        TargetStation = StrOrNull(stepRow["target_station"]),
+                        CreateTime = stepRow["create_time"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(stepRow["create_time"]),
+                        StartTime = stepRow["start_time"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(stepRow["start_time"]),
+                        EndTime = stepRow["end_time"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(stepRow["end_time"]),
                         Action = IdToAction(stepRow["action_id"].ToString()),
                         CarrierId = stepRow["carrier_id"].ToString(),
                         MrmpActionId = stepRow["mrmp_action"].ToString(),
@@ -343,7 +370,10 @@ namespace AML
 
         public static void SetStepState(string missionId, int seq, StepState state, string error = null)
         {
-            Exec("UPDATE mr_step SET state=@st,error=COALESCE(@err,error) WHERE mission_id=@mid AND seq=@seq",
+            string extra = state == StepState.Wait ? "" : ",start_time=COALESCE(start_time,NOW())";
+            if (state == StepState.Done || state == StepState.Failed || state == StepState.Skipped)
+                extra += ",end_time=COALESCE(end_time,NOW())";
+            Exec("UPDATE mr_step SET state=@st,error=COALESCE(@err,error)" + extra + " WHERE mission_id=@mid AND seq=@seq",
                 P("@st", state.ToString()), P("@err", error), P("@mid", missionId), P("@seq", seq));
         }
 
@@ -363,8 +393,22 @@ namespace AML
         /// <summary>啟動時將上次未完成的 Mission 標為 Aborted (重啟清理)</summary>
         public static int AbortUnfinishedMissions(string reason)
         {
-            return Exec("UPDATE mr_mission SET state='Aborted',error=@r,end_time=NOW() WHERE state IN ('Started','Executing','Paused')",
-                P("@r", reason));
+            lock (_lock)
+            {
+                using (var conn = new MySqlConnection(MySQL.ConnString))
+                {
+                    conn.Open();
+                    using (var transaction = conn.BeginTransaction())
+                    {
+                        ExecInTransaction(conn, transaction, @"UPDATE mr_step s INNER JOIN mr_mission m ON s.mission_id=m.mission_id
+                            SET s.state='Failed',s.error=@r,s.end_time=COALESCE(s.end_time,NOW())
+                            WHERE m.state IN ('Started','Executing','Paused') AND s.start_time IS NOT NULL AND s.state NOT IN ('Done','Failed','Skipped')", P("@r", reason));
+                        int count = ExecInTransaction(conn, transaction, "UPDATE mr_mission SET state='Aborted',error=@r,end_time=NOW() WHERE state IN ('Started','Executing','Paused')", P("@r", reason));
+                        transaction.Commit();
+                        return count;
+                    }
+                }
+            }
         }
 
         //===== Event log =====
@@ -410,6 +454,15 @@ namespace AML
                     conn.Open();
                     return cmd.ExecuteNonQuery();
                 }
+            }
+        }
+
+        private static int ExecInTransaction(MySqlConnection conn, MySqlTransaction transaction, string sql, params KeyValuePair<string, object>[] parameters)
+        {
+            using (var cmd = new MySqlCommand(sql, conn, transaction))
+            {
+                foreach (var parameter in parameters) cmd.Parameters.AddWithValue(parameter.Key, parameter.Value);
+                return cmd.ExecuteNonQuery();
             }
         }
 

@@ -20,10 +20,10 @@ namespace MRMPHostSimulator
         private void InitLogic()
         {
             // 預設值：To MRMP Sample LogV2.txt 的 4 筆 TRANSFER_SWAP
-            SetTransfer(0, "MATERIAL-0001", "FEEDER-0001", "LOHBM1", "LWDA77", "2", "1");
-            SetTransfer(1, "MATERIAL-0002", "FEEDER-0002", "LOHBM1", "LWDA77", "3", "2");
-            SetTransfer(2, "MATERIAL-0003", "FEEDER-0003", "LWDA77", "LOHBM1", "1", "4");
-            SetTransfer(3, "MATERIAL-0004", "FEEDER-0004", "LWDA77", "LOHBM1", "2", "7");
+            SetTransfer(0, "CARRIER-0001", "FEEDER-0001", "LOHBM1", "LWDA77", "2", "1");
+            SetTransfer(1, "CARRIER-0002", "FEEDER-0002", "LOHBM1", "LWDA77", "3", "2");
+            SetTransfer(2, "CARRIER-0003", "FEEDER-0003", "LWDA77", "LOHBM1", "3", "4");
+            SetTransfer(3, "CARRIER-0004", "FEEDER-0004", "LWDA77", "LOHBM1", "4", "7");
             LoadSettings();
             ApplySwapForm();
             LoadScenarioList();
@@ -36,7 +36,8 @@ namespace MRMPHostSimulator
             for (int i = 1; i < TransferRows; i++)
             {
                 int row = i;
-                chkRow[row].CheckedChanged += (s, e) => { txtMaterial[row].Enabled = txtFeeder[row].Enabled = cboSource[row].Enabled = cboDest[row].Enabled = txtSourcePort[row].Enabled = txtTargetPort[row].Enabled = chkRow[row].Checked; };
+                chkRow[row].CheckedChanged += (s, e) => { txtMaterial[row].Enabled = txtFeeder[row].Enabled = txtMaterialType[row].Enabled = cboSource[row].Enabled = cboDest[row].Enabled = txtSourcePort[row].Enabled = txtTargetPort[row].Enabled = chkRow[row].Checked; };
+                txtMaterial[row].Enabled = txtFeeder[row].Enabled = txtMaterialType[row].Enabled = cboSource[row].Enabled = cboDest[row].Enabled = txtSourcePort[row].Enabled = txtTargetPort[row].Enabled = chkRow[row].Checked;
             }
             cboScenario.SelectedIndexChanged += (s, e) => LoadMissionList();
             btnLoadMission.Click += (s, e) => LoadScenarioMission();
@@ -157,8 +158,11 @@ namespace MRMPHostSimulator
             for (int i = 0; i < TransferRows; i++)
             {
                 if (!chkRow[i].Checked) continue;
-                var transfer = new JObject { ["material_id"] = txtMaterial[i].Text.Trim() };
-                if (txtFeeder[i].Text.Trim() != "") transfer["feeder_id"] = txtFeeder[i].Text.Trim();
+                var transfer = new JObject
+                {
+                    ["carrier_id"] = txtMaterial[i].Text.Trim(),
+                    ["carrier_info"] = new JObject { ["feeder_id"] = txtFeeder[i].Text.Trim(), ["material_type"] = txtMaterialType[i].Text.Trim() }
+                };
                 transfer["source"] = Location(cboSource[i].Text, txtSourcePort[i].Text);
                 transfer["dest"] = Location(cboDest[i].Text, txtTargetPort[i].Text);
                 info.Add(transfer);

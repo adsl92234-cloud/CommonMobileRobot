@@ -265,6 +265,23 @@ namespace MobileRobot
             }
         }
 
+        public async Task DisconnectMqttAsync()
+        {
+            if (mqttClient != null)
+                await mqttClient.DisconnectAsync();
+        }
+
+        public async Task<bool> ReconnectMqttAsync()
+        {
+            if (mqttClient == null)
+                return false;
+
+            await mqttClient.DisconnectAsync();
+            await Task.Delay(500);
+            await MQTTClientConnectAsync(BrokerIP, BrokerPort, ClientId);
+            return mqttClient.IsConnected;
+        }
+
         /// <summary>
         /// 訂閱此機器人的相關主題
         /// </summary>
@@ -1325,7 +1342,9 @@ namespace MobileRobot
 
             bool dockDone = string.IsNullOrEmpty(_pendingDockActionId) || DockState == VdaDockState.Docked;
             bool translateDone = string.IsNullOrEmpty(_pendingTranslateActionId) || TranslateDone;
-            if (_orderArrived && dockDone && translateDone)
+            bool actionsDone = st.actionStates == null || st.actionStates.TrueForAll(action => action == null
+                || string.Equals(action.actionStatus, "FINISHED", StringComparison.OrdinalIgnoreCase));
+            if (_orderArrived && dockDone && translateDone && actionsDone)
             {
                 if (LastFinalMove == VdaFinalMoveType.TranslateKeepingYaw) TranslateDone = true;
                 _orderCompleted = true;
@@ -1628,11 +1647,13 @@ namespace MobileRobot
             return e84Panel1.WaitHandoverFinishAsync(index, timeoutMs);
         }
 
-        /// <summary>連續取放結束/中斷：解除所有交握單元的 CONT</summary>
-        public void E84ReleaseCont()
+        /// <summary>確認所有交握單元的 CONT 已解除；中斷時可能需要人工復歸</summary>
+        public bool E84ReleaseCont()
         {
+            bool success = true;
             for (int i = 0; i < e84Panel1.HandshakeCount; i++)
-                e84Panel1.ReleaseCont(i);
+                if (!e84Panel1.ReleaseCont(i)) success = false;
+            return success;
         }
 
         /// <summary>人工復歸：所有 E84 DO 歸零</summary>

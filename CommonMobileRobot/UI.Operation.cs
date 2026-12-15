@@ -27,25 +27,31 @@ namespace AML
 
         private void InitialOperationPage()
         {
-            var font = new Font("微軟正黑體", 11F);
-            var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(4) };
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-
-            pnlOpMap = new Panel { Dock = DockStyle.Fill, BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(4), BackColor = Color.FromArgb(20, 20, 20) };
-            root.Controls.Add(pnlOpMap, 0, 0);
-
-            var right = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Margin = new Padding(0) };
-            right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            foreach (float percent in new[] { 21F, 17F, 34F, 28F })
-                right.RowStyles.Add(new RowStyle(SizeType.Percent, percent));
-            right.Controls.Add(BuildOpMrStatus(font), 0, 0);
-            right.Controls.Add(BuildOpRobotStatus(font), 0, 1);
-            right.Controls.Add(BuildOpStepList(font), 0, 2);
-            right.Controls.Add(BuildOpButtons(font), 0, 3);
-            root.Controls.Add(right, 1, 0);
-            PageOp.Controls.Add(root);
+            pnlOpMap = operationPage1.pnlOpMap;
+            lblOpMrLink = operationPage1.lblOpMrLink;
+            lblOpMrMode = operationPage1.lblOpMrMode;
+            lblOpMrBattery = operationPage1.lblOpMrBattery;
+            lblOpMrPoint = operationPage1.lblOpMrPoint;
+            lblOpMrPose = operationPage1.lblOpMrPose;
+            lblOpMrError = operationPage1.lblOpMrError;
+            lblOpUrLink = operationPage1.lblOpUrLink;
+            lblOpUrControl = operationPage1.lblOpUrControl;
+            lblOpUrState = operationPage1.lblOpUrState;
+            lblOpUrGripper = operationPage1.lblOpUrGripper;
+            lblOpBuffer = new[] { operationPage1.lblBuffer1, operationPage1.lblBuffer2, operationPage1.lblBuffer3, operationPage1.lblBuffer4 };
+            gbOpStep = operationPage1.gbOpStep;
+            dgvOpStep = operationPage1.dgvOpStep;
+            operationPage1.btnNavigation.Click += btnNavigation_Click;
+            operationPage1.btnInterrupt.Click += btnInterrupt_Click;
+            operationPage1.btnDispatch.Click += btnDispatch_Click;
+            operationPage1.btnCycle.Click += btnCycle_Click;
+            operationPage1.btnMRDetail.Click += btnMRDetail_Click;
+            operationPage1.btnCharging.Click += btnCharging_Click;
+            operationPage1.btnManualMove.Click += btnManualMove_Click;
+            operationPage1.btnCamera.Click += btnCamera_Click;
+            operationPage1.btnDiagnostics.Click += btnDiagnostics_Click;
+            operationPage1.btnEmergencyStop.Click += btnEmergencyStop_Click;
+            InitialLaneTestPanel(operationPage1.pageLane);
 
             _mapDetailBounds = agvMapControl1.Bounds;
             Optab.SelectedIndexChanged += (s, e) => PlaceMap();
@@ -68,138 +74,6 @@ namespace AML
             agvMapControl1.Dock = compact ? DockStyle.Fill : DockStyle.None;
             if (!compact) agvMapControl1.Bounds = _mapDetailBounds;
             agvMapControl1.CompactView = compact;
-        }
-
-        // ============================
-        // 版面
-        // ============================
-        private static TableLayoutPanel NewOpFieldTable(int rows)
-        {
-            var table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = rows };
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            for (int i = 0; i < rows; i++) table.RowStyles.Add(new RowStyle(SizeType.Percent, 100F / rows));
-            return table;
-        }
-
-        private static void AddOpTitle(TableLayoutPanel table, string title, int col, int row)
-        {
-            table.Controls.Add(new Label { Text = title, AutoSize = true, Anchor = AnchorStyles.Left, ForeColor = Color.DimGray, Margin = new Padding(6, 0, 4, 0) }, col, row);
-        }
-
-        private static Label AddOpField(TableLayoutPanel table, string title, int col, int row, int span = 1)
-        {
-            AddOpTitle(table, title, col, row);
-            var value = new Label { Text = "-", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Font = new Font(table.Font, FontStyle.Bold), Margin = new Padding(0) };
-            table.Controls.Add(value, col + 1, row);
-            if (span > 1) table.SetColumnSpan(value, span);
-            return value;
-        }
-
-        private Control BuildOpMrStatus(Font font)
-        {
-            var group = new GroupBox { Text = "MR Status", Dock = DockStyle.Fill, Font = font, Margin = new Padding(4) };
-            var table = NewOpFieldTable(4);
-            table.Font = font;
-            lblOpMrLink = AddOpField(table, "連線", 0, 0);
-            lblOpMrMode = AddOpField(table, "狀態", 2, 0);
-            lblOpMrBattery = AddOpField(table, "電量", 0, 1);
-            lblOpMrPoint = AddOpField(table, "目前點位", 2, 1);
-            lblOpMrPose = AddOpField(table, "位置", 0, 2, 3);
-            lblOpMrError = AddOpField(table, "異常", 0, 3, 3);
-            group.Controls.Add(table);
-            return group;
-        }
-
-        private Control BuildOpRobotStatus(Font font)
-        {
-            var group = new GroupBox { Text = "MR Robot (UR 手臂)", Dock = DockStyle.Fill, Font = font, Margin = new Padding(4) };
-            var table = NewOpFieldTable(3);
-            table.Font = font;
-            lblOpUrLink = AddOpField(table, "連線", 0, 0);
-            lblOpUrControl = AddOpField(table, "控制模式", 2, 0);
-            lblOpUrState = AddOpField(table, "狀態", 0, 1);
-            lblOpUrGripper = AddOpField(table, "夾爪", 2, 1);
-
-            AddOpTitle(table, "Buffer", 0, 2);
-            var slots = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, Margin = new Padding(0) };
-            lblOpBuffer = new Label[MR_Buffer.SlotCount];
-            for (int i = 0; i < lblOpBuffer.Length; i++)
-            {
-                lblOpBuffer[i] = new Label { Text = (i + 1) + ": -", Size = new Size(120, 26), TextAlign = ContentAlignment.MiddleCenter, BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(0, 3, 6, 0) };
-                slots.Controls.Add(lblOpBuffer[i]);
-            }
-            table.Controls.Add(slots, 1, 2);
-            table.SetColumnSpan(slots, 3);
-            group.Controls.Add(table);
-            return group;
-        }
-
-        private Control BuildOpStepList(Font font)
-        {
-            gbOpStep = new GroupBox { Text = "mr_step", Dock = DockStyle.Fill, Font = font, Margin = new Padding(4) };
-            dgvOpStep = new DataGridView
-            {
-                Dock = DockStyle.Fill,
-                Font = new Font("微軟正黑體", 10F),
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
-                ReadOnly = true,
-                MultiSelect = false,
-                RowHeadersVisible = false,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
-                BackgroundColor = Color.White,
-                BorderStyle = BorderStyle.None
-            };
-            dgvOpStep.RowTemplate.Height = 26;
-            dgvOpStep.DefaultCellStyle.SelectionForeColor = OpColorText;
-            void Col(string header, float weight) => dgvOpStep.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = header, FillWeight = weight, SortMode = DataGridViewColumnSortMode.NotSortable });
-            Col("Seq", 30);
-            Col("Station", 90);
-            Col("Action", 65);
-            Col("Carrier", 100);
-            Col("Buffer", 45);
-            Col("State", 65);
-            Col("Error", 120);
-            gbOpStep.Controls.Add(dgvOpStep);
-            return gbOpStep;
-        }
-
-        private Control BuildOpButtons(Font font)
-        {
-            var tabs = new TabControl { Dock = DockStyle.Fill, Font = font, Margin = new Padding(4) };
-            var pageButtons = new TabPage("Operation") { BackColor = PageOp.BackColor };
-            var pageLane = new TabPage("窄巷測試") { BackColor = PageOp.BackColor };
-
-            const int columns = 5;
-            var buttons = new[]
-            {
-                btnNavigation, btnInterrupt, btnDispatch, btnCycle, btnMRDetail,
-                btnCharging, btnManualMove, btnPayloadControl, btnDiagnostics, btnEmergencyStop
-            };
-            int rows = (buttons.Length + columns - 1) / columns;
-            var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = columns, RowCount = rows, Padding = new Padding(2) };
-            for (int i = 0; i < columns; i++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F / columns));
-            for (int i = 0; i < rows; i++) grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F / rows));
-            var buttonFont = new Font("微軟正黑體", 11F, FontStyle.Bold);
-            for (int i = 0; i < buttons.Length; i++)
-            {
-                buttons[i].Dock = DockStyle.Fill;
-                buttons[i].Margin = new Padding(4);
-                buttons[i].Font = buttonFont;
-                grid.Controls.Add(buttons[i], i % columns, i / columns);
-            }
-            pageButtons.Controls.Add(grid);
-            InitialLaneTestPanel(pageLane);
-
-            tabs.TabPages.Add(pageButtons);
-            tabs.TabPages.Add(pageLane);
-            return tabs;
         }
 
         // ============================

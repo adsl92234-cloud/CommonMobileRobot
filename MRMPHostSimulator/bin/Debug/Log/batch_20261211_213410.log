@@ -1,0 +1,41 @@
+﻿21:34:10.798 已連線 127.0.0.1:1883 robot=06bd4748-c983-11ef-80f9-43210b617fb8
+21:34:10.800 [1] 派送 acquire_deposit (ACQ_DEP_20261211213410_1)
+21:34:10.808     下發 MissionByPlan：UUIDA [STATION_ACQUIRE CARRIER-0001] → UUIDB [STATION_DEPOSIT CARRIER-0001]
+21:34:10.809         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/remote_command/mission
+21:34:10.809         JSON : {"command_type":"MissionByPlan","mission_id":"ACQ_DEP_20261211213410_1","mission_plan":[{"type":"station","station_id":"UUIDA","action_list":[{"action_id":"STATION_ACQUIRE","parameters":{"carrier_id":"CARRIER-0001"}}]},{"type":"station","station_id":"UUIDB","action_list":[{"action_id":"STATION_DEPOSIT","parameters":{"carrier_id":"CARRIER-0001"}}]}]}
+21:34:20.826 Mission ACQ_DEP_20261211213410_1：10 秒內未收到回應 (req-0001)
+21:34:20.827     => FAIL 10 秒內未收到回覆（規格檢查：不符 0、提示 0）
+21:34:20.827 [2] 派送 station_swap (SWAP_20261211213410_2)
+21:34:20.828     下發 MissionByPlan：UUIDA [STATION_ACQUIRE CARRIER-0001] → UUIDB [STATION_ACQUIRE CARRIER-0002, STATION_DEPOSIT CARRIER-0001] → UUIDA [STATION_DEPOSIT CARRIER-0002]
+21:34:20.828         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/remote_command/mission
+21:34:20.829         JSON : {"command_type":"MissionByPlan","mission_id":"SWAP_20261211213410_2","mission_plan":[{"type":"station","station_id":"UUIDA","action_list":[{"action_id":"STATION_ACQUIRE","parameters":{"carrier_id":"CARRIER-0001"}}]},{"type":"station","station_id":"UUIDB","action_list":[{"action_id":"STATION_ACQUIRE","parameters":{"carrier_id":"CARRIER-0002"}},{"action_id":"STATION_DEPOSIT","parameters":{"carrier_id":"CARRIER-0001"}}]},{"type":"station","station_id":"UUIDA","action_list":[{"action_id":"STATION_DEPOSIT","parameters":{"carrier_id":"CARRIER-0002"}}]}]}
+21:34:30.837     => FAIL 10 秒內未收到回覆（規格檢查：不符 0、提示 0）
+21:34:30.837 [3] 派送 transfer_swap_rejected (BAD_SWAP_20261211213410_3)
+21:34:30.838     下發 MissionByPlan：TRANSFER_SWAP 
+21:34:30.839         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/remote_command/mission
+21:34:30.839         JSON : {"command_type":"MissionByPlan","mission_id":"BAD_SWAP_20261211213410_3","mission_plan":[{"type":"action","value":"TRANSFER_SWAP","parameters":{"transfer_info":[]}}]}
+21:34:30.843 Mission SWAP_20261211213410_2：10 秒內未收到回應 (req-0002)
+21:34:40.852 Mission BAD_SWAP_20261211213410_3：10 秒內未收到回應 (req-0003)
+21:34:40.854     => FAIL 10 秒內未收到回覆（規格檢查：不符 0、提示 0）
+21:34:40.854 [4] 派送 capacity_exceeded (BAD_CAP_20261211213410_4)
+21:34:40.855     下發 MissionByPlan：UUIDA [STATION_ACQUIRE CARRIER-0011, STATION_ACQUIRE CARRIER-0012, STATION_ACQUIRE CARRIER-0013]
+21:34:40.856         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/remote_command/mission
+21:34:40.856         JSON : {"command_type":"MissionByPlan","mission_id":"BAD_CAP_20261211213410_4","mission_plan":[{"type":"station","station_id":"UUIDA","action_list":[{"action_id":"STATION_ACQUIRE","parameters":{"carrier_id":"CARRIER-0011"}},{"action_id":"STATION_ACQUIRE","parameters":{"carrier_id":"CARRIER-0012"}},{"action_id":"STATION_ACQUIRE","parameters":{"carrier_id":"CARRIER-0013"}}]}]}
+21:34:50.863     => FAIL 10 秒內未收到回覆（規格檢查：不符 0、提示 0）
+21:34:50.863 [5] 派送 deposit_without_acquire (BAD_DEP_20261211213410_5)
+21:34:50.864     下發 MissionByPlan：UUIDB [STATION_DEPOSIT CARRIER-0021]
+21:34:50.865         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/remote_command/mission
+21:34:50.865         JSON : {"command_type":"MissionByPlan","mission_id":"BAD_DEP_20261211213410_5","mission_plan":[{"type":"station","station_id":"UUIDB","action_list":[{"action_id":"STATION_DEPOSIT","parameters":{"carrier_id":"CARRIER-0021"}}]}]}
+21:34:50.868 Mission BAD_CAP_20261211213410_4：10 秒內未收到回應 (req-0004)
+21:35:00.882 Mission BAD_DEP_20261211213410_5：10 秒內未收到回應 (req-0005)
+21:35:00.882     => FAIL 10 秒內未收到回覆（規格檢查：不符 0、提示 0）
+21:35:00.884 [6] 派送 unsupported_action (BAD_ACT_20261211213410_6)
+21:35:00.885     下發 MissionByPlan：UUIDA [STATION_UNKNOWN CARRIER-0031]
+21:35:00.885         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/remote_command/mission
+21:35:00.886         JSON : {"command_type":"MissionByPlan","mission_id":"BAD_ACT_20261211213410_6","mission_plan":[{"type":"station","station_id":"UUIDA","action_list":[{"action_id":"STATION_UNKNOWN","parameters":{"carrier_id":"CARRIER-0031"}}]}]}
+21:35:10.892     => FAIL 10 秒內未收到回覆（規格檢查：不符 0、提示 0）
+21:35:10.892 [7] 先派送一次 (重複 mission_id 測試) DUP_20261211213410_7
+21:35:10.893     下發 MissionByPlan：UUIDA [STATION_ACQUIRE CARRIER-0041] → UUIDB [STATION_DEPOSIT CARRIER-0041]
+21:35:10.893         Topic: mrmp/06bd4748-c983-11ef-80f9-43210b617fb8/remote_command/mission
+21:35:10.893         JSON : {"command_type":"MissionByPlan","mission_id":"DUP_20261211213410_7","mission_plan":[{"type":"station","station_id":"UUIDA","action_list":[{"action_id":"STATION_ACQUIRE","parameters":{"carrier_id":"CARRIER-0041"}}]},{"type":"station","station_id":"UUIDB","action_list":[{"action_id":"STATION_DEPOSIT","parameters":{"carrier_id":"CARRIER-0041"}}]}]}
+21:35:10.923 Mission BAD_ACT_20261211213410_6：10 秒內未收到回應 (req-0006)
