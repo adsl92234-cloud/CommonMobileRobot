@@ -1,0 +1,196 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{FA0B9BC6-18D6-4C5B-9D87-CB8C5EA52031}|URLogAnalyzer.csproj|c:\\aml\\code\\commonmobilerobot\\urloganalyzer\\analysis.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FA0B9BC6-18D6-4C5B-9D87-CB8C5EA52031}|URLogAnalyzer.csproj|solutionrelative:analysis.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FA0B9BC6-18D6-4C5B-9D87-CB8C5EA52031}|URLogAnalyzer.csproj|C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\mainform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FA0B9BC6-18D6-4C5B-9D87-CB8C5EA52031}|URLogAnalyzer.csproj|solutionrelative:mainform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\Tests\\Tests.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Tests\\Tests.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\README.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:README.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FA0B9BC6-18D6-4C5B-9D87-CB8C5EA52031}|URLogAnalyzer.csproj|C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\directionsettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FA0B9BC6-18D6-4C5B-9D87-CB8C5EA52031}|URLogAnalyzer.csproj|solutionrelative:directionsettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FA0B9BC6-18D6-4C5B-9D87-CB8C5EA52031}|URLogAnalyzer.csproj|C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\app.config||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{FA0B9BC6-18D6-4C5B-9D87-CB8C5EA52031}|URLogAnalyzer.csproj|solutionrelative:app.config||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FA0B9BC6-18D6-4C5B-9D87-CB8C5EA52031}|URLogAnalyzer.csproj|C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\tests\\app.config||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{FA0B9BC6-18D6-4C5B-9D87-CB8C5EA52031}|URLogAnalyzer.csproj|solutionrelative:tests\\app.config||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\Tests\\URLogAnalyzer.Tests.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Tests\\URLogAnalyzer.Tests.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FA0B9BC6-18D6-4C5B-9D87-CB8C5EA52031}|URLogAnalyzer.csproj|C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\export.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FA0B9BC6-18D6-4C5B-9D87-CB8C5EA52031}|URLogAnalyzer.csproj|solutionrelative:export.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FA0B9BC6-18D6-4C5B-9D87-CB8C5EA52031}|URLogAnalyzer.csproj|C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FA0B9BC6-18D6-4C5B-9D87-CB8C5EA52031}|URLogAnalyzer.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 11,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{40ea2e6b-2121-4bb8-a43e-c83c04b51041}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\Program.cs",
+              "RelativeDocumentMoniker": "Program.cs",
+              "ToolTip": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\Program.cs",
+              "RelativeToolTip": "Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-17T12:16:02.718Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "Export.cs",
+              "DocumentMoniker": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\Export.cs",
+              "RelativeDocumentMoniker": "Export.cs",
+              "ToolTip": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\Export.cs",
+              "RelativeToolTip": "Export.cs",
+              "ViewState": "AgIAAEYAAAAAAAAAAMBUwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-17T12:16:02.719Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "URLogAnalyzer.Tests.csproj",
+              "DocumentMoniker": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\Tests\\URLogAnalyzer.Tests.csproj",
+              "RelativeDocumentMoniker": "Tests\\URLogAnalyzer.Tests.csproj",
+              "ToolTip": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\Tests\\URLogAnalyzer.Tests.csproj",
+              "RelativeToolTip": "Tests\\URLogAnalyzer.Tests.csproj",
+              "ViewState": "AgIAABQAAAAAAAAAAABBwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-12-17T12:16:02.726Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "App.config",
+              "DocumentMoniker": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\Tests\\App.config",
+              "RelativeDocumentMoniker": "Tests\\App.config",
+              "ToolTip": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\Tests\\App.config",
+              "RelativeToolTip": "Tests\\App.config",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000601|",
+              "WhenOpened": "2026-12-17T12:16:02.73Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "App.config",
+              "DocumentMoniker": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\App.config",
+              "RelativeDocumentMoniker": "App.config",
+              "ToolTip": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\App.config",
+              "RelativeToolTip": "App.config",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000601|",
+              "WhenOpened": "2026-12-17T12:16:02.73Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "DirectionSettings.cs",
+              "DocumentMoniker": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\DirectionSettings.cs",
+              "RelativeDocumentMoniker": "DirectionSettings.cs",
+              "ToolTip": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\DirectionSettings.cs",
+              "RelativeToolTip": "DirectionSettings.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAHoAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-17T12:16:02.731Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "README.md",
+              "DocumentMoniker": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\README.md",
+              "RelativeDocumentMoniker": "README.md",
+              "ToolTip": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\README.md",
+              "RelativeToolTip": "README.md",
+              "ViewState": "AgIAAAkAAAAAAAAAAABBwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-12-17T12:16:02.734Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Tests.cs",
+              "DocumentMoniker": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\Tests\\Tests.cs",
+              "RelativeDocumentMoniker": "Tests\\Tests.cs",
+              "ToolTip": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\Tests\\Tests.cs",
+              "RelativeToolTip": "Tests\\Tests.cs",
+              "ViewState": "AgIAAGwAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-17T12:16:02.738Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "MainForm.cs",
+              "DocumentMoniker": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\MainForm.cs",
+              "RelativeDocumentMoniker": "MainForm.cs",
+              "ToolTip": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\MainForm.cs",
+              "RelativeToolTip": "MainForm.cs",
+              "ViewState": "AgIAABIAAAAAAAAAAMBYwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-17T12:16:02.74Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Analysis.cs",
+              "DocumentMoniker": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\Analysis.cs",
+              "RelativeDocumentMoniker": "Analysis.cs",
+              "ToolTip": "C:\\AML\\code\\CommonMobileRobot\\URLogAnalyzer\\Analysis.cs",
+              "RelativeToolTip": "Analysis.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-17T12:16:02.743Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

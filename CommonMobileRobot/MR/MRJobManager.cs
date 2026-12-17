@@ -130,23 +130,33 @@ namespace MobileRobot
                     return Fail(job, swapLoad, "Move", AlarmTable.MRDockFail);
             }
 
-            SetState(job, MRJob.JobStatus.Running, "E84Ready", 0);
-            bool ready;
-            if (swapLoad != null)
-                ready = await mr.E84SwapStartAsync(job.StationNo, swapLoad.StationNo);
-            else if (job.Action == MRJob.JobAction.Unload)
-                ready = await mr.E84UnloadStartAsync(job.StationNo);
-            else
-                ready = await mr.E84LoadStartAsync(job.StationNo);
-            if (!ready)
-                return Fail(job, swapLoad, "E84Ready", AlarmTable.E84GoHoAvTimeout);
+            var e84 = mr.E84Cantops;
+            bool handshakeStarted = e84 != null && e84.BeginStandaloneHandshakeLog(0, "JOB", swapLoad != null);
+            bool success = false;
+            try
+            {
+                SetState(job, MRJob.JobStatus.Running, "E84Ready", 0);
+                bool ready;
+                if (swapLoad != null)
+                    ready = await mr.E84SwapStartAsync(job.StationNo, swapLoad.StationNo);
+                else if (job.Action == MRJob.JobAction.Unload)
+                    ready = await mr.E84UnloadStartAsync(job.StationNo);
+                else
+                    ready = await mr.E84LoadStartAsync(job.StationNo);
+                if (!ready)
+                    return Fail(job, swapLoad, "E84Ready", AlarmTable.E84GoHoAvTimeout);
 
-            if (!await TransferAsync(job))
-                return false;
+                if (!await TransferAsync(job))
+                    return false;
 
-            if (swapLoad != null)
-                return await TransferAsync(swapLoad);
-            return true;
+                success = swapLoad == null || await TransferAsync(swapLoad);
+                return success;
+            }
+            finally
+            {
+                if (handshakeStarted && !success)
+                    e84.EndStandaloneHandshakeLog(0, "FAILED");
+            }
         }
 
         /// <summary>BUSY ON -> Robot 取/放 -> BUSY OFF/COMPT</summary>

@@ -743,6 +743,12 @@ namespace AML.E84
         //Level0:Trace   Level1:Debug    Level2:Info 
         public delegate void LogEvent(int LogLevel, string Description);
         public event LogEvent WriteLog;
+        public event Action<int, bool, int, string> WriteSignalLog;
+
+        private void LogSignal(int index, bool output, int level, string description)
+        {
+            WriteSignalLog?.Invoke(index, output, level, description);
+        }
 
         //===== Initialize =====
         public void InitStation(int[] stationDO, int valid2DO, int go2DI)
@@ -791,7 +797,7 @@ namespace AML.E84
                     SetRawDO(StationDO[i], bit);
                     if (bit) onList.Add("STN_" + (i + 1));
                 }
-                WriteLog(2, "Station output slot " + stn + " (" + string.Join("+", onList) + ") ON");
+                LogSignal(1, true, 2, "Command station output slot " + stn + " (" + string.Join("+", onList) + ") ON");
             }
             else
             {
@@ -800,7 +806,7 @@ namespace AML.E84
                 stationOutputOn = false;
                 for (int i = 0; i < StationDO.Length; i++)
                     SetRawDO(StationDO[i], false);
-                WriteLog(2, "Station output STN OFF");
+                LogSignal(1, true, 2, "Command station output STN OFF");
             }
         }
 
@@ -810,12 +816,12 @@ namespace AML.E84
                 return;
             valid2On = on;
             SetRawDO(Valid2DO, on);
-            WriteLog(2, "Station output VALID2 " + (on ? "ON" : "OFF"));
+            LogSignal(1, true, 2, "Command station output VALID2 " + (on ? "ON" : "OFF"));
         }
 
         public void Initialize(int index, int[] DI_Index, int[] DO_Index)
         {
-            Unitname = "E84_" + (index + 1).ToString();
+            Unitname = "E84#" + (index + 1).ToString();
             e84index = index;
 
             DI_E84in_index = DI_Index;
@@ -1594,7 +1600,7 @@ namespace AML.E84
                     break;
             }
             if (changed)
-                WriteLog(1, "Output signal " + Changed_DO.ToString() + (Result ? " ON" : " OFF"));
+                LogSignal(e84index, true, 1, "Output signal " + Changed_DO.ToString() + (Result ? " ON" : " OFF"));
         }
 
         public void DAQ_DI_Change(string ModuleName, int Index, bool Result)
@@ -1603,7 +1609,7 @@ namespace AML.E84
             {
                 go2 = Result;
                 if (UpdateSignalState(lastDIState, Index, Result))
-                    WriteLog(1, "Input signal GO2" + (Result ? " ON" : " OFF"));
+                    LogSignal(1, false, 1, "Input signal GO2" + (Result ? " ON" : " OFF"));
             }
             if (!DI_E84in_index.Contains(Index))
                 return;
@@ -1632,7 +1638,7 @@ namespace AML.E84
                     break;
             }
             if (changed)
-                WriteLog(1, "Input signal " + Changed_DI.ToString() + (Result ? " ON" : " OFF"));
+                LogSignal(e84index, false, 1, "Input signal " + Changed_DI.ToString() + (Result ? " ON" : " OFF"));
         }
 
         public bool SetE84DO(e84output target, bool OnOff)
@@ -1650,7 +1656,7 @@ namespace AML.E84
                     bool lastLogged;
                     if (!lastDOLoggedCmd.TryGetValue(target, out lastLogged) || lastLogged != OnOff)
                     {
-                        WriteLog(1, "Command output " + target.ToString() + " -> " + (OnOff ? "ON" : "OFF"));
+                        LogSignal(e84index, true, 1, "Command output " + target.ToString() + " -> " + (OnOff ? "ON" : "OFF"));
                         lastDOLoggedCmd[target] = OnOff;
                     }
 
@@ -1664,8 +1670,7 @@ namespace AML.E84
             }
             catch (Exception ex)
             {
-                if (WriteLog != null)
-                    WriteLog(2, "Command output " + target + " -> " + (OnOff ? "ON" : "OFF") + " failed: " + ex.Message);
+                LogSignal(e84index, true, 2, "Command output " + target + " -> " + (OnOff ? "ON" : "OFF") + " failed: " + ex.Message);
                 return false;
             }
         }

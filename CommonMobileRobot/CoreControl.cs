@@ -921,22 +921,36 @@ namespace AML
                 MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.E84);
                 if (e84Units == 0) { reason = "E84Fail"; return false; }
                 if (!E84PrepareStation(st, out reason)) return false;
-                // 同站連續步驟用 CONT；STN 依 station_slot 以二進位輸出 (slot 3 = STN_1 + STN_2)
-                if (cont) _e84ContPending = true;
-                if (!E84Begin(e84Units, acquire, stationSlot, cont, out reason)) return false;
             }
 
-            MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Handling);
-            if (ur)
+            string handshakeResult = "FAILED";
+            if (e84) WriteE84HandshakeSeparator("START", st.StationId, stationSlot);
+            try
             {
-                if (!(Mobile_Robot.UR?.IsReady ?? false)) { reason = "UrNotReady"; return false; }
-                string urReason;
-                if (!UrTransferAndWait(st, stationSlot, bufferSlot, acquire, out urReason, skipCompensation, step, continueAction)) { reason = urReason ?? "UrFail"; return false; }
-            }
+                if (e84)
+                {
+                    // 同站連續步驟用 CONT；STN 依 station_slot 以二進位輸出 (slot 3 = STN_1 + STN_2)
+                    if (cont) _e84ContPending = true;
+                    if (!E84Begin(e84Units, acquire, stationSlot, cont, out reason)) return false;
+                }
 
-            if (e84 && !E84End(e84Units, out reason)) return false;
-            if (e84) _e84ContPending = cont;
-            return true;
+                MrmpDb.SetStepState(step.MissionId, step.Seq, StepState.Handling);
+                if (ur)
+                {
+                    if (!(Mobile_Robot.UR?.IsReady ?? false)) { reason = "UrNotReady"; return false; }
+                    string urReason;
+                    if (!UrTransferAndWait(st, stationSlot, bufferSlot, acquire, out urReason, skipCompensation, step, continueAction)) { reason = urReason ?? "UrFail"; return false; }
+                }
+
+                if (e84 && !E84End(e84Units, out reason)) return false;
+                if (e84) _e84ContPending = cont;
+                handshakeResult = e84 && Mobile_Robot.E84Cantops.SimulationMode ? "SIMULATED" : "COMPLETED";
+                return true;
+            }
+            finally
+            {
+                if (e84) WriteE84HandshakeSeparator("END (" + (BreakFlag && handshakeResult == "FAILED" ? "INTERRUPTED" : handshakeResult) + ")", st.StationId, stationSlot);
+            }
         }
 
         /// <summary>任務中 E84 CONT 尚未解除 (同站連續取放中或途中失敗)</summary>
@@ -961,7 +975,7 @@ namespace AML
                 if (!string.IsNullOrWhiteSpace(id)) ids[u] = id.Trim();
                 if (ch.HasValue) chs[u] = ch;
             }
-            E84Log($"站點 {st.StationId} 切換 ID/CH：E84_1={ids[0]}/{chs[0]}，E84_2={ids[1]}/{chs[1]}");
+            E84Log($"站點 {st.StationId} 切換 ID/CH：E84#1={ids[0]}/{chs[0]}，E84#2={ids[1]}/{chs[1]}");
             if (!RunWithTimeout(() => Mobile_Robot.E84SetStationChannelsAsync(ids, chs), E84ChannelTimeoutMs, "E84 切換 ID/CH"))
             { reason = "E84SetChannelFail"; E84Log($"站點 {st.StationId} 切換 ID/CH 失敗", true); return false; }
             _e84ChannelStation = st.StationId;
@@ -972,8 +986,20 @@ namespace AML
         private void E84Log(string message, bool isError = false)
         {
             string logMessage = isError ? "ERROR: " + message : message;
-            Log.WriteSystemLog("E84", logMessage);
             Mobile_Robot.E84Cantops?.WriteFlowLog(logMessage);
+            if (isError)
+                Mobile_Robot.E84Cantops?.WriteSystemSummary("E84 交握異常 / Handshake error: " + message);
+        }
+
+        private void E84Summary(string message, string englishMessage)
+        {
+            Mobile_Robot.E84Cantops?.WriteSystemSummary("E84 " + message + " / " + englishMessage);
+        }
+
+        private void WriteE84HandshakeSeparator(string status, string station, int slot)
+        {
+            Mobile_Robot.E84Cantops?.WriteFlowLog("==================== E84 Handshake " + status +
+                " station=" + station + " slot=" + slot + " ====================");
         }
         private bool EnableE84SimulationFallback(string reason)
         {
@@ -994,13 +1020,17 @@ namespace AML
         private bool E84Begin(int units, bool acquire, int stationSlot, bool cont, out string reason)
         {
             reason = null;
+            string action = acquire ? "取料" : "放料";
             E84Log($"交握開始：{(acquire ? "Unload(取)" : "Load(放)")} slot {stationSlot}，CONT={(cont ? "ON" : "OFF")}, 等待 E84 GO/HO_AV 後輸出 CS_0");
+            E84Summary($"開始交握：{action}，儲位 {stationSlot}", $"Handshake started: {(acquire ? "pick" : "place")}, slot {stationSlot}");
             bool cycle_acquire = true;  // 交握流程中，預設 E84 request 均為 uload
             bool ready = RunWithTimeout(() => RunAllE84(units, u => Mobile_Robot.E84StationStartAsync(u, cycle_acquire, stationSlot, cont)),
-                MrmpInt("E84TimeoutSec", 120) * 1000, "E84 交握");
-            if (!ready) { reason = "E84Fail"; E84Log("交握失敗 (未到 READY)", true); return false; }
+                MrmpInt("E84TimeoutSec", 120) * 1000, "E84 交握", out string readyFailReason);
+            if (!ready) { reason = "E84Fail"; E84Log($"交握失敗 ({readyFailReason})", true); return false; }
             if (!RunWithTimeout(() => RunAllE84(units, u => Mobile_Robot.E84TransferStartAsync(u)), SendTimeoutMs, "E84 TransferStart")) { reason = "E84TransferStartFail"; E84Log("交握開始取放失敗", true); return false; }
             E84Log("READY 完成，已 BUSY ON，可開始 UR 動作");
+            if (Mobile_Robot.E84Cantops.SimulationMode)
+                E84Summary("交握就緒，開始取放", "Handshake ready; transfer started");
             return true;
         }
 
@@ -1012,6 +1042,8 @@ namespace AML
             if (!RunWithTimeout(() => RunAllE84(units, u => Mobile_Robot.E84TransferFinishAsync(u)), SendTimeoutMs, "E84 TransferFinish")) { reason = "E84TransferFinishFail"; E84Log("交握完成取放失敗", true); return false; }
             if (!RunWithTimeout(() => RunAllE84(units, u => Mobile_Robot.E84WaitHandoverAsync(u, SendTimeoutMs)), SendTimeoutMs + 2000, "E84 交握結束")) { reason = "E84HandoverFail"; E84Log("等待交握結束失敗", true); return false; }
             E84Log("交握結束 (COMPT/VALID/CS OFF，回到 Idle)");
+            if (Mobile_Robot.E84Cantops.SimulationMode)
+                E84Summary("交握完成", "Handshake completed");
             return true;
         }
 
@@ -1217,13 +1249,31 @@ namespace AML
             Log.WriteSystemLog("Cycle", $"站點 {st.StationId} {(pick ? "取料" : "放料")}，站點槽 {stationSlot}，MR 槽 {mrSlot}，E84={(e84 ? "ON" : "OFF")}，略過補償={(skipCompensation ? "YES" : "NO")}，ContinueAction={continueAction}");
             Mobile_Robot.Log.Write("Cycle", $"{st.StationId} {(pick ? "Pick" : "Place")} station {stationSlot} ↔ MR {mrSlot}" + (e84 ? (cont ? " (E84 CONT)" : " (E84 最後一輪)") : " (E84 略過)") + (skipCompensation ? " (同站略過補償)" : ""));
             E84Log($"Cycle TransferOne {st.StationId} {(pick ? "取料" : "放料")} station slot {stationSlot}, MR slot {mrSlot}, E84={(e84 ? "ON" : "OFF")}");
-            if (e84 && !E84Begin(units, pick, stationSlot, cont, out reason)
-                && !EnableE84SimulationFallback(reason))
-                throw new Exception("E84 交握失敗：" + (BreakFlag ? "Break" : reason));
-            if (!UrTransferAndWait(st, stationSlot, mrSlot, pick, out reason, skipCompensation, null, continueAction)) throw new Exception("Transfer 失敗：" + reason);
-            if (e84 && !E84End(units, out reason)
-                && !EnableE84SimulationFallback(reason))
-                throw new Exception("E84 交握結束失敗：" + (BreakFlag ? "Break" : reason));
+            string handshakeResult = "FAILED";
+            bool simulationFallback = false;
+            if (e84) WriteE84HandshakeSeparator("START", st.StationId, stationSlot);
+            try
+            {
+                if (e84 && !E84Begin(units, pick, stationSlot, cont, out reason))
+                {
+                    if (!EnableE84SimulationFallback(reason))
+                        throw new Exception("E84 交握失敗：" + (BreakFlag ? "Break" : reason));
+                    simulationFallback = true;
+                }
+                if (!UrTransferAndWait(st, stationSlot, mrSlot, pick, out reason, skipCompensation, null, continueAction)) throw new Exception("Transfer 失敗：" + reason);
+                if (e84 && !E84End(units, out reason))
+                {
+                    if (!EnableE84SimulationFallback(reason))
+                        throw new Exception("E84 交握結束失敗：" + (BreakFlag ? "Break" : reason));
+                    simulationFallback = true;
+                }
+                handshakeResult = simulationFallback ? "SIMULATION FALLBACK" :
+                    (e84 && Mobile_Robot.E84Cantops.SimulationMode ? "SIMULATED" : "COMPLETED");
+            }
+            finally
+            {
+                if (e84) WriteE84HandshakeSeparator("END (" + (BreakFlag && handshakeResult == "FAILED" ? "INTERRUPTED" : handshakeResult) + ")", st.StationId, stationSlot);
+            }
             MR_Buffer.BufferState expected = pick ? MR_Buffer.BufferState.Loaded : MR_Buffer.BufferState.Empty;
             if (Mobile_Robot.Buffer.GetState(mrSlot) != expected)
                 throw new Exception($"Transfer 完成後 MR{mrSlot} 帳籍不符，預期 {expected}，目前 {Mobile_Robot.Buffer.GetState(mrSlot)}");
@@ -1812,19 +1862,29 @@ namespace AML
         /// <summary>以有限時間同步等待非同步作業；在 ThreadPool 執行避免同步內容死鎖，逾時視為失敗</summary>
         private bool RunWithTimeout(Func<Task<bool>> func, int timeoutMs, string what)
         {
+            string ignored;
+            return RunWithTimeout(func, timeoutMs, what, out ignored);
+        }
+
+        private bool RunWithTimeout(Func<Task<bool>> func, int timeoutMs, string what, out string failReason)
+        {
+            failReason = "未到 READY";
             var task = Task.Run(func);
             try
             {
                 var sw = Stopwatch.StartNew();
                 while (!task.Wait(50))
                 {
-                    if (BreakFlag) { Log.WriteSystemLog(ModuleName, $"{what} 被中斷"); return false; }
-                    if (sw.ElapsedMilliseconds > timeoutMs) { Log.WriteSystemLog(ModuleName, $"{what} 逾時 ({timeoutMs} ms)"); return false; }
+                    if (BreakFlag) { failReason = "流程被中斷"; Log.WriteSystemLog(ModuleName, $"{what} 被中斷"); return false; }
+                    if (sw.ElapsedMilliseconds > timeoutMs) { failReason = $"逾時 ({timeoutMs} ms)"; Log.WriteSystemLog(ModuleName, $"{what} 逾時 ({timeoutMs} ms)"); return false; }
                 }
-                return task.Result;
+                bool result = task.Result;
+                if (!result) failReason = "未到 READY";
+                return result;
             }
             catch (AggregateException ex)
             {
+                failReason = "例外";
                 Log.WriteSystemLog(ModuleName, $"{what} 例外: {ex.InnerException?.Message ?? ex.Message}");
             }
             return false;

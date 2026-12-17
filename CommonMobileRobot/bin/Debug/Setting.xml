@@ -21,9 +21,9 @@
     <SaveDirectory value="CameraCaptures" /> <!-- 相對路徑以執行檔目錄為準 -->
   </Camera>
   <AGVMap>
-    <MapUrl value="http://192.168.68.68/api/get_map_tsm" /> <!-- 地圖 API 網址；空白時使用 MapPath，GT : http://192.168.68.68/api/get_map_tsm -->
-    <MapPath value="1208 GT MAP.txt" />    <!-- 預設地圖檔 -->
-    <MmPerPixel value="20" />             <!-- 地圖解析度 (mm/pixel) -->
+    <MapUrl value="" /> <!-- 地圖 API 網址；空白時使用 MapPath，GT : http://192.168.68.68/api/get_map_tsm 、GPM http://192.168.0.100:7025/api/MrmpMap/get-map-->
+    <MapPath value="1216 GPM MAP.txt" />    <!-- 預設地圖檔 -->
+    <MmPerPixel value="100" />             <!-- 地圖解析度 (mm/pixel) -->
     <SafeMargin value="50" />             <!-- 車體外擴安全距離 (mm) -->
     <MrLength value="940" />              <!-- 車體長度，前進方向 (mm) -->
     <MrWidth value="510" />               <!-- 車體寬度，側向 (mm) -->
@@ -55,8 +55,8 @@
     <ClientId value="AML_TEST1" />        <!-- MQTT Client ID -->
     <Username value="" />                 <!-- 帳號 (空白 = 不驗證) -->
     <Password value="" />                 <!-- 密碼 -->
-    <Manufacturer value="GreenTrans" />   <!-- VDA5050 manufacturer (topic 路徑) -->
-    <SerialNumber value="carter01" />     <!-- VDA5050 serialNumber (topic 路徑) -->
+    <Manufacturer value="GMP" />   <!-- VDA5050 manufacturer (topic 路徑) -->
+    <SerialNumber value="gpm-1" />     <!-- VDA5050 serialNumber (topic 路徑) -->
     <WaypointDeviation value="0.05" />     <!-- VDA 中間點及 translate 起點 allowedDeviationXY (m) -->
     <UndockTimeoutMs value="60000" />     <!-- Undock 等待逾時 (ms) -->
   </MQTT>

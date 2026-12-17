@@ -1,0 +1,51 @@
+{
+  "reason_code": 0,
+  "description": "Successfully retrieved current map data.",
+  "map_id": "gpm-3f-demo",
+  "map_name": "gpm-3f-demo",
+  "update_time": 1797239690824,
+  "image": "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",
+  "area_info": [],
+  "station_info": [
+    {
+      "id": "station_01",
+      "name": "station_01",
+      "type": "PASSNODE",
+      "node_x": 114.882506527415,
+      "node_y": 172.323759791123,
+      "theta": 0
+    },
+    {
+      "id": "station_02",
+      "name": "station_02",
+      "type": "PASSNODE",
+      "node_x": 155.026109660574,
+      "node_y": 173.302872062663,
+      "theta": 0
+    },
+    {
+      "id": "station_03",
+      "name": "station_03",
+      "type": "PASSNODE",
+      "node_x": 156.331592689295,
+      "node_y": 152.088772845953,
+      "theta": 0
+    },
+    {
+      "id": "station_04",
+      "name": "station_04",
+      "type": "PASSNODE",
+      "node_x": 112.271540469974,
+      "node_y": 153.720626631854,
+      "theta": 0
+    },
+    {
+      "id": "station_05",
+      "name": "station_05",
+      "type": "PASSNODE",
+      "node_x": 318.537859007833,
+      "node_y": 193.537859007833,
+      "theta": 0
+    }
+  ]
+}

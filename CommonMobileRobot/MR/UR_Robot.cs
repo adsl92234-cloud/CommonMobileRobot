@@ -951,10 +951,10 @@ namespace MobileRobot
                     return false;
                 }
 
-                if (!DashboardCheckReply("load " + Dashboard_Program, "Loading program"))
-                    return false;
-                if (!DashboardCheckLoadedProgram())
-                    return false;
+                //if (!DashboardCheckReply("load " + Dashboard_Program, "Loading program"))
+                //    return false;
+                //if (!DashboardCheckLoadedProgram())
+                //    return false;
                 if (!DashboardWaitRobotRunning())
                     return false;
                 if (!DashboardCheckReply("play", "Starting program"))

@@ -135,7 +135,17 @@ namespace MobileRobot
 
             var unit = e84.E84_Unit[E84Index];
             e84.Log?.Write("E84Panel", "CS_1 開門動作啟動：" + desc);
-            bool ok = unit.HandShakeStart(E84Unit_Cantops.E84ActiveEvt.DoorMovingStart_Unload);
+            bool manualHandshakeStarted = e84.BeginStandaloneHandshakeLog(E84Index, "MANUAL");
+            bool ok = false;
+            try
+            {
+                ok = unit.HandShakeStart(E84Unit_Cantops.E84ActiveEvt.DoorMovingStart_Unload);
+            }
+            finally
+            {
+                if (!ok && manualHandshakeStarted)
+                    e84.EndStandaloneHandshakeLog(E84Index, "FAILED");
+            }
             lblResult.Text = "CS_1 (" + desc + ") " + (ok ? "完成" : "失敗");
         }
 

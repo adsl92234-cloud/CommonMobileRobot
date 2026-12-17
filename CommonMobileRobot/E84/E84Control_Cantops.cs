@@ -32,7 +32,10 @@ namespace AML.E84
 
             AdamLog.Write(message);
             if (!success)
+            {
                 E84ActiveUnit1_WriteLog(2, message);
+                WriteSystemLog("ADAM 輸出失敗 / ADAM output failed: " + message);
+            }
         }
 
         private void WriteSystemLog(string message)
@@ -44,6 +47,11 @@ namespace AML.E84
             }
 
             Log.WriteSystemLog(message);
+        }
+
+        public void WriteSystemSummary(string message)
+        {
+            WriteSystemLog(message);
         }
 
         public E84Unit_Cantops[] E84_Unit;
@@ -97,8 +105,8 @@ namespace AML.E84
                 {
                     if (StationMode && i > 0)
                     {
-                        E84_Unit[i].Unitname = "E84_" + (i + 1);
-                        WriteSystemLog(E84_Unit[i].Unitname + " Station mode: RS232 only (STN/VALID2/GO2 由 E84_1 輸出)");
+                        E84_Unit[i].Unitname = "E84#" + (i + 1);
+                        WriteSystemLog(E84_Unit[i].Unitname + " Station mode: RS232 only (STN/VALID2/GO2 由 E84#1 管理)");
                         continue;
                     }
                     string unitNode = node + "E84_" + (i + 1) + "/";
@@ -121,10 +129,12 @@ namespace AML.E84
                         int valid2DO = Convert.ToInt32(XML.Read("Setting", node + "Station/Valid2DO", "15"));
                         int go2DI = Convert.ToInt32(XML.Read("Setting", node + "Station/Go2DI", "6"));
                         unit.InitStation(Enumerable.Range(stnDOStart, 7).ToArray(), valid2DO, go2DI);
-                        WriteSystemLog(unit.Unitname + " Station STN DO:" + stnDOStart + "~" + (stnDOStart + 6) + " VALID2 DO:" + valid2DO + " GO2 DI:" + go2DI);
+                        WriteSystemLog("E84#2 Station STN DO:" + stnDOStart + "~" + (stnDOStart + 6) + " VALID2 DO:" + valid2DO + " GO2 DI:" + go2DI);
                     }
                     unit.E84DOCtrl += E84ActiveUnit1_E84DOCtrl;
                     unit.WriteLog += (level, description) => E84ActiveUnit1_WriteLog(level, "[" + unit.Unitname + "] " + description);
+                    unit.WriteSignalLog += (index, output, level, description) =>
+                        E84ActiveUnit1_WriteLog(level, "[MR " + (output ? "->" : "<-") + " E84#" + (index + 1) + "] " + description);
                     unit.ErrorTrigger += E84ActiveControl_ErrorTrigger;
                     unit.E84Event += E84ActiveControl_E84Event;
                     Adam6350.DI_Change += unit.DAQ_DI_Change;
@@ -429,6 +439,7 @@ namespace AML.E84
             for (int t = 1; t <= RS232Retry; t++)
             {
                 com.DiscardInBuffer();
+                E84ActiveUnit1_WriteLog(1, "[MR -> E84#" + (index + 1) + "] RS232 attempt " + t + " TX: " + cmd);
                 com.Write(cmd);
                 string resp = "";
                 DateTime end = DateTime.Now.AddMilliseconds(RS232Timeout);
@@ -438,7 +449,10 @@ namespace AML.E84
                     else System.Threading.Thread.Sleep(20);
                 }
                 code = ParseBcResponse(resp, cmd);
-                E84ActiveUnit1_WriteLog(1, E84_Unit[index].Unitname + " RS232 第" + t + "次 TX:" + cmd + " RX:" + resp + " 結果:" + code);
+                if (resp.Length > 0)
+                    E84ActiveUnit1_WriteLog(1, "[MR <- E84#" + (index + 1) + "] RS232 attempt " + t + " RX: " + resp + " 結果:" + code);
+                else
+                    E84ActiveUnit1_WriteLog(2, "[E84#" + (index + 1) + "] RS232 attempt " + t + " no response, 結果:" + code);
                 if (code == 0) break;
                 if (t < RS232Retry)
                 {
@@ -651,6 +665,24 @@ namespace AML.E84
             if (E84ActiveEvent != null)
                 E84ActiveEvent(index, EventType, Result);
 
+            string unit = "E84#" + (index + 1);
+            switch (EventType)
+            {
+                case E84Unit_Cantops.E84ActiveEvt.E84Ready:
+                    WriteSystemLog(unit + (Result ? " 交握就緒 / Handshake ready" : " 交握未就緒 / Handshake not ready"));
+                    break;
+                case E84Unit_Cantops.E84ActiveEvt.TransferStart:
+                    WriteSystemLog(unit + (Result ? " 開始取放 / Transfer started" : " 取放未開始 / Transfer did not start"));
+                    break;
+                case E84Unit_Cantops.E84ActiveEvt.CarrierDetect:
+                    if (Result)
+                        WriteSystemLog(unit + " 載具確認完成 / Carrier check completed");
+                    break;
+                case E84Unit_Cantops.E84ActiveEvt.HandoverFInish:
+                    WriteSystemLog(unit + (Result ? " 交握完成 / Handshake completed" : " 交握未完成 / Handshake incomplete"));
+                    break;
+            }
+
             //DEMO
             if (EventType == E84Unit_Cantops.E84ActiveEvt.E84Ready)
             {
@@ -668,6 +700,7 @@ namespace AML.E84
         }
         private void E84ActiveControl_ErrorTrigger(int index, int errcode, string Description)
         {
+            WriteSystemLog("E84#" + (index + 1) + " 交握異常 / Handshake error: " + Description);
             if (E84ActiveErrorTrigger != null)
                 E84ActiveErrorTrigger(index, errcode, Description);
         }
@@ -713,7 +746,6 @@ namespace AML.E84
         //Log Event
         private void E84ActiveUnit1_WriteLog(int LogLevel, string Description)
         {
-            WriteSystemLog(Description);
             if (WriteLogEvt != null)
                 WriteLogEvt(LogLevel, Description);
         }

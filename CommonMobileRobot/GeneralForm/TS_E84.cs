@@ -147,6 +147,8 @@ namespace AML
 
             commandInProgress = true;
             bool sendEnabled = SendE84Command.Enabled;
+            bool manualHandshakeStarted = false;
+            bool manualTransferCommand = false;
             SendE84Command.Enabled = false;
             E84Command.Enabled = false;
             try
@@ -154,6 +156,8 @@ namespace AML
                 E84CommandList Cmd;
                 if (!Enum.TryParse<E84CommandList>(E84Command.Text, out Cmd))
                     return;
+                manualTransferCommand = Cmd == E84CommandList.Cmd_TransferStart ||
+                    Cmd == E84CommandList.Cmd_TransferFinish || Cmd == E84CommandList.Cmd_CarrierDone;
                 int station = 0, loadStation = 0;
                 if (panGeneral.Enabled)
                 {
@@ -172,6 +176,10 @@ namespace AML
                 if (Cmd == E84CommandList.Cmd_ClearDOExceptSelect &&
                     MessageBox.Show("將關閉所有非 SELECT 的 ADAM DO，並中斷目前 E84 交握。確定要執行嗎？", "E84 清除 DO", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                     return;
+
+                if (Cmd == E84CommandList.Cmd_Unload || Cmd == E84CommandList.Cmd_Load || Cmd == E84CommandList.Cmd_Swap)
+                    manualHandshakeStarted = panel.E84Cantops != null &&
+                        panel.E84Cantops.BeginStandaloneHandshakeLog(E84Index, "MANUAL", Cmd == E84CommandList.Cmd_Swap);
 
                 bool ok;
                 switch (Cmd)
@@ -211,6 +219,10 @@ namespace AML
                     default:
                         return;
                 }
+                if (manualHandshakeStarted && !ok)
+                    panel.E84Cantops.EndStandaloneHandshakeLog(E84Index, "FAILED");
+                if (!ok && manualTransferCommand && panel.E84Cantops != null)
+                    panel.E84Cantops.EndStandaloneHandshakeLog(E84Index, "FAILED");
                 if (!ok)
                     MsgBox.ShowMsg(Cmd == E84CommandList.Cmd_ClearDOExceptSelect
                         ? "清除 DO 失敗，請檢查 ADAM 連線及 E84 日誌"
@@ -222,6 +234,8 @@ namespace AML
             }
             catch (Exception ex)
             {
+                if ((manualHandshakeStarted || manualTransferCommand) && panel.E84Cantops != null)
+                    panel.E84Cantops.EndStandaloneHandshakeLog(E84Index, "FAILED");
                 MsgBox.ShowMsg("指令執行錯誤: " + ex.Message);
             }
             finally

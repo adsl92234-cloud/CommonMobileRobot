@@ -39,6 +39,47 @@ namespace AML.E84
         List<bool> _HandoverFInish = new List<bool>();
 
         int _E84Count = 0;
+        private readonly object standaloneHandshakeLogLock = new object();
+        private readonly object completedEventLogLock = new object();
+        private readonly HashSet<int> completedEventLogged = new HashSet<int>();
+        private int? standaloneHandshakeIndex;
+        private int simulatedTransfersRemaining;
+
+        public bool BeginStandaloneHandshakeLog(int index, string source, bool swap = false)
+        {
+            lock (standaloneHandshakeLogLock)
+            {
+                if (standaloneHandshakeIndex.HasValue)
+                    return false;
+                standaloneHandshakeIndex = index;
+                simulatedTransfersRemaining = swap ? 2 : 1;
+                lock (completedEventLogLock)
+                    completedEventLogged.Remove(index);
+                e84Control_Cantops1.WriteSystemSummary("E84#" + (index + 1) + " 開始交握 / Handshake started (" + source + ")");
+                Logger("Flow", "==================== E84 Handshake START (" + source + ") E84#" + (index + 1) + " ====================");
+                return true;
+            }
+        }
+
+        public void EndStandaloneHandshakeLog(int index, string result)
+        {
+            lock (standaloneHandshakeLogLock)
+            {
+                if (standaloneHandshakeIndex != index)
+                    return;
+                standaloneHandshakeIndex = null;
+                Logger("Flow", "==================== E84 Handshake END (" + result + ") E84#" + (index + 1) + " ====================");
+            }
+        }
+
+        private void FinishSimulatedStandaloneTransfer(int index)
+        {
+            lock (standaloneHandshakeLogLock)
+            {
+                if (standaloneHandshakeIndex == index && --simulatedTransfersRemaining == 0)
+                    EndStandaloneHandshakeLog(index, "SIMULATED");
+            }
+        }
 
         public int E84Count
         {
@@ -108,8 +149,9 @@ namespace AML.E84
         private void E84ActiveControl1_E84ActiveErrorTrigger(int index, int errcode, string Description)
         {
             errcode = AlarmTable.E84Base + errcode;
-            Description = "E84-" + index + ",Description-" + Description;
+            Description = "E84#" + (index + 1) + ", Description-" + Description;
             Logger("Alarm", Description, "E84");
+            EndStandaloneHandshakeLog(index, "FAILED");
 
             if (Alarm != null)
                 Alarm(errcode.ToString(), AlarmTable.GetDescription(errcode));
@@ -139,7 +181,16 @@ namespace AML.E84
         private void E84ActiveControl1_E84ActiveEvent(int index, E84Unit_Cantops.E84ActiveEvt EventType, bool Result)
         {
             //  throw new NotImplementedException();
-            string Description = "E84-" + index + ",Event-" + EventType.ToString() + ",Result-";
+            string Description = "E84#" + (index + 1) + ", Event-" + EventType.ToString() + ", Result-";
+            bool writeEvent = true;
+
+            lock (completedEventLogLock)
+            {
+                if (Result && (EventType == E84Unit_Cantops.E84ActiveEvt.E84Ready || EventType == E84Unit_Cantops.E84ActiveEvt.TransferStart))
+                    completedEventLogged.Remove(index);
+                else if (Result && EventType == E84Unit_Cantops.E84ActiveEvt.HandoverFInish)
+                    writeEvent = completedEventLogged.Add(index);
+            }
 
             if (Result)
                 Description += "True";
@@ -150,13 +201,14 @@ namespace AML.E84
             {
                 if (EventType == E84Unit_Cantops.E84ActiveEvt.HandoverFInish)
                 {
-                    Logger("E84", "HandoverFInish index:" + index, "System");
-
                     _HandoverFInish[index] = true;
                 }
             }
 
-            Logger("E84", Description, "E84");
+            if (writeEvent)
+                Logger("E84", Description, "E84");
+            if (Result && EventType == E84Unit_Cantops.E84ActiveEvt.HandoverFInish)
+                EndStandaloneHandshakeLog(index, "COMPLETED");
         }
 
 
@@ -176,21 +228,25 @@ namespace AML.E84
                 return;
             }
 
-            log.Write("[" + SubTitle + "]:" + Description);
+            log.Write(SubTitle == "E84" ? Description : "[" + SubTitle + "] " + Description);
         }
 
         /// <summary>上層流程 (Mission/Cycle) 的 E84 動作也寫入 E84 log</summary>
         public void WriteFlowLog(string description)
         {
-            try { Logger("Flow", description, "E84"); }
-            catch { }
+            Logger("Flow", description, "E84");
         }
 
+        public void WriteSystemSummary(string message)
+        {
+            e84Control_Cantops1.WriteSystemSummary(message);
+        }
 
         public void Reset(int index)
         {
             if (index < 0 || index >= _HandoverFInish.Count)
                 return;
+            EndStandaloneHandshakeLog(index, "RESET");
             _HandoverFInish[index] = false;
             // Station 模式的 E84 #2 沒有交握狀態機 (DO8~15 為 E84 #1 的 STN/VALID2)
             if (index >= HandshakeCount)
@@ -219,9 +275,17 @@ namespace AML.E84
 
         public bool ClearOutputsExceptSelect()
         {
-            if (SimulationMode)
-                return SimOk("ClearOutputsExceptSelect", 0);
-            return e84Control_Cantops1.ClearOutputsExceptSelect();
+            try
+            {
+                if (SimulationMode)
+                    return SimOk("ClearOutputsExceptSelect");
+                return e84Control_Cantops1.ClearOutputsExceptSelect();
+            }
+            finally
+            {
+                for (int i = 0; i < _E84Count; i++)
+                    EndStandaloneHandshakeLog(i, "OUTPUT CLEAR REQUESTED");
+            }
         }
 
         /// <summary>依站點切換各 E84 的 ID/CH，共用 SELECT 所以一次 SELECT ON 內整組設定</summary>
@@ -233,14 +297,14 @@ namespace AML.E84
         public bool SetSelectAll(bool on)
         {
             if (SimulationMode)
-                return SimOk("SetSelectAll " + (on ? "ON" : "OFF"), 0);
+                return SimOk("SetSelectAll " + (on ? "ON" : "OFF"));
             return e84Control_Cantops1.SetE84SelectAll(on);
         }
 
         public bool SetChannelAll()
         {
             if (SimulationMode)
-                return SimOk("SetChannelAll", 0);
+                return SimOk("SetChannelAll");
             return e84Control_Cantops1.SetAllE84Channels();
         }
 
@@ -273,9 +337,10 @@ namespace AML.E84
                 unit.LoadStationNo = loadStation;
         }
 
-        private bool SimOk(string action, int index)
+        private bool SimOk(string action, int? index = null)
         {
-            Logger("E84", "[SIM] " + action + " Active signal OK, index:" + index, "System");
+            Logger("E84", "[SIM] " + action + " Active signal OK" +
+                (index.HasValue ? ", E84#" + (index.Value + 1) : ""), "System");
             return true;
         }
 
@@ -299,9 +364,9 @@ namespace AML.E84
             bool _result = e84Control_Cantops1.E84_Unit[index].E84TheadRun(cmd, cont);
 
             if (_result)
-                Logger("E84", name + (cont ? " (CONT)" : "") + " Done", "System");
+                Logger("E84", "E84#" + (index + 1) + " " + name + (cont ? " (CONT)" : "") + " Done", "System");
             else
-                Logger("E84", name + " Fail", "System");
+                Logger("E84", "E84#" + (index + 1) + " " + name + " Fail", "System");
 
             return _result;
         }
@@ -318,18 +383,18 @@ namespace AML.E84
             {
                 if (unit.IsError)
                 {
-                    Logger("E84", "WaitHandoverFinish Fail (Error state)", "System");
+                    Logger("E84", "E84#" + (index + 1) + " WaitHandoverFinish Fail (Error state)", "System");
                     return false;
                 }
                 // HandoverFInish 事件與 NextState 先變，需等狀態機實際回到 Idle 才能開始下一輪
                 if (unit.IsHandoverIdle)
                 {
-                    Logger("E84", "WaitHandoverFinish Done", "System");
+                    Logger("E84", "E84#" + (index + 1) + " WaitHandoverFinish Done", "System");
                     return true;
                 }
                 Thread.Sleep(50);
             }
-            Logger("E84", "WaitHandoverFinish Timeout", "System");
+            Logger("E84", "E84#" + (index + 1) + " WaitHandoverFinish Timeout", "System");
             return false;
         }
 
@@ -352,9 +417,9 @@ namespace AML.E84
             _result = e84Control_Cantops1.E84_Unit[index].E84TheadRun(E84Unit_Cantops.E84ActiveEvt.SwapStart);
 
             if (_result)
-                Logger("E84", "SwapStart Done", "System");
+                Logger("E84", "E84#" + (index + 1) + " SwapStart Done", "System");
             else
-                Logger("E84", "SwapStart Fail", "System");
+                Logger("E84", "E84#" + (index + 1) + " SwapStart Fail", "System");
 
             return _result;
         }
@@ -369,9 +434,9 @@ namespace AML.E84
             _result = e84Control_Cantops1.E84_Unit[index].TransferStart();
 
             if (_result)
-                Logger("E84", "TransferStart Done", "System");
+                Logger("E84", "E84#" + (index + 1) + " TransferStart Done", "System");
             else
-                Logger("E84", "TransferStart Fail", "System");
+                Logger("E84", "E84#" + (index + 1) + " TransferStart Fail", "System");
 
             return _result;
         }
@@ -386,9 +451,9 @@ namespace AML.E84
             _result = e84Control_Cantops1.E84_Unit[index].TransferCarrierCheck();
 
             if (_result)
-                Logger("E84", "TransferCarrierCheck Done", "System");
+                Logger("E84", "E84#" + (index + 1) + " TransferCarrierCheck Done", "System");
             else
-                Logger("E84", "TransferCarrierCheck Fail", "System");
+                Logger("E84", "E84#" + (index + 1) + " TransferCarrierCheck Fail", "System");
 
 
 
@@ -398,16 +463,20 @@ namespace AML.E84
         public bool TransferFinsih(int index)
         {
             if (SimulationMode)
-                return SimOk("TransferFinish", index);
+            {
+                bool result = SimOk("TransferFinish", index);
+                FinishSimulatedStandaloneTransfer(index);
+                return result;
+            }
 
             bool _result = false;
             _HandoverFInish[index] = false;
             _result = e84Control_Cantops1.E84_Unit[index].TransferFinsih();
 
             if (_result)
-                Logger("E84", "TransferFinsih Done", "System");
+                Logger("E84", "E84#" + (index + 1) + " TransferFinsih Done", "System");
             else
-                Logger("E84", "TransferFinsih Fail", "System");
+                Logger("E84", "E84#" + (index + 1) + " TransferFinsih Fail", "System");
 
             return _result;
         }

@@ -2,3 +2,7 @@
 /CommonMobileRobot/obj/
 /MRSimulator/obj
 /MRMPHostSimulator/obj
+/URLogAnalyzer/bin/
+/URLogAnalyzer/obj/
+/URLogAnalyzer/Tests/bin/
+/URLogAnalyzer/Tests/obj/
