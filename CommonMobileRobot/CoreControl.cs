@@ -1161,7 +1161,7 @@ namespace AML
         /// 可自由增減，允許沒有充電站或多個充電站。
         /// </summary>
         private static readonly string[] CycleStationIds = { "LWDA77", "LOHBM1", "dock_3" };
-        private const int CycleSlotCount = 3;
+        private const int CycleSlotCount = 2;
 
         private sealed class CycleStation
         {
