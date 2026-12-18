@@ -1,0 +1,7 @@
+C:\AML\code\CommonMobileRobot\URLogAnalyzer\bin\Debug\URLogAnalyzer.exe
+C:\AML\code\CommonMobileRobot\URLogAnalyzer\bin\Debug\URLogAnalyzer.pdb
+C:\AML\code\CommonMobileRobot\URLogAnalyzer\obj\Debug\URLogAnalyzer.csproj.AssemblyReference.cache
+C:\AML\code\CommonMobileRobot\URLogAnalyzer\obj\Debug\URLogAnalyzer.csproj.CoreCompileInputs.cache
+C:\AML\code\CommonMobileRobot\URLogAnalyzer\obj\Debug\URLogAnalyzer.exe
+C:\AML\code\CommonMobileRobot\URLogAnalyzer\obj\Debug\URLogAnalyzer.pdb
+C:\AML\code\CommonMobileRobot\URLogAnalyzer\bin\Debug\URLogAnalyzer.exe.config
