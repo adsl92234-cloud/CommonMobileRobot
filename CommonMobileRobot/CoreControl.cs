@@ -131,7 +131,6 @@ namespace AML
 
         public bool Busy
         { get { return (BG_AutoRun.IsBusy || BG_CycleRun.IsBusy || BG_CycleRun_STK.IsBusy || BG_ManualMonitor.IsBusy || BG_HandEyeCalibration.IsBusy || BG_LP1CartAutoRun.IsBusy || BG_LP2CartAutoRun.IsBusy); } }
-        public Button TsMacroBtn = new Button();
         //=====初始化=====
         public CoreControl()
         {
@@ -210,15 +209,6 @@ namespace AML
             InitialMrmp();
 
             //BG_AutoRun.RunWorkerAsync();
-        }
-        private void TsRobotBtn_Click(object sender, EventArgs e)
-        {
-        }
-        private void TsAdvanceBtn_Click(object sender, EventArgs e)
-        {
-        }
-        private void TsMacroBtn_Click(object sender, EventArgs e)
-        {
         }
         private void Initial_UI()
         {
