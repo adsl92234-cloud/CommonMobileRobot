@@ -165,16 +165,8 @@ namespace AML
             {
                 if (Core.BG_CycleRun.IsBusy) Core.Interrupt();
             }));
-            page.Controls.Add(Make("模擬 ACQUIRE_DEPOSIT (A取→B放)", 260, Color.FromArgb(0, 120, 215), (s, e) => RunCycleSim(1, "ACQUIRE_DEPOSIT")));
-            page.Controls.Add(Make("模擬 同站 SWAP (B 先取後放)", 350, Color.FromArgb(0, 150, 136), (s, e) => RunCycleSim(2, "STATION_SWAP")));
-            page.Controls.Add(Make("← 返回 Operation", 440, Color.Gray, (s, e) => Optab.SelectTab("PageOp")));
+            page.Controls.Add(Make("← 返回 Operation", 260, Color.Gray, (s, e) => Optab.SelectTab("PageOp")));
             Optab.TabPages.Add(page);
-        }
-
-        private void RunCycleSim(int type, string name)
-        {
-            WriteLog("Operation", "Cycle simulate: " + name);
-            MessageBox.Show(Core.SimulateMission(type));
         }
 
         private void cmbConnection_SelectedIndexChanged(object sender, EventArgs e)

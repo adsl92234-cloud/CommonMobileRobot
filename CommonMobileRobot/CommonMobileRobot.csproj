@@ -109,7 +109,6 @@
     <Compile Include="CoreControl.designer.cs">
       <DependentUpon>CoreControl.cs</DependentUpon>
     </Compile>
-    <Compile Include="CoreControl.LaneTest.cs" />
     <Compile Include="E84\E84Control_Cantops.cs">
       <SubType>UserControl</SubType>
     </Compile>

@@ -235,34 +235,6 @@ namespace AML
             try { Mobile_Robot?.Shutdown(); } catch { }
         }
 
-        // ====== MRMP 本機模擬 (不經 Broker) ======
-        private int _simSeq;
-
-        /// <summary>mode: 1=ACQUIRE_DEPOSIT (A取→B放)，2=同站 swap (A取0001 → B取0002放0001 → A放0002)</summary>
-        public string SimulateMission(int mode)
-        {
-            if (MrmpService == null) return "MrmpService 尚未初始化";
-            string mid = "m-sim-" + DateTime.Now.ToString("HHmmss") + "-" + (++_simSeq);
-            string json;
-            if (mode == 1)
-                json = "{\"command_type\":\"MissionByPlan\",\"mission_id\":\"" + mid + "\",\"mission_plan\":["
-                    + "{\"type\":\"station\",\"station_id\":\"UUIDA\",\"action_list\":[{\"action_id\":\"STATION_ACQUIRE\",\"parameters\":{\"carrier_id\":\"CARRIER-0001\"}}]},"
-                    + "{\"type\":\"station\",\"station_id\":\"UUIDB\",\"action_list\":[{\"action_id\":\"STATION_DEPOSIT\",\"parameters\":{\"carrier_id\":\"CARRIER-0001\"}}]}]}";
-            else
-                json = "{\"command_type\":\"MissionByPlan\",\"mission_id\":\"" + mid + "\",\"mission_plan\":["
-                    + "{\"type\":\"station\",\"station_id\":\"UUIDA\",\"action_list\":[{\"action_id\":\"STATION_ACQUIRE\",\"parameters\":{\"carrier_id\":\"CARRIER-0001\"}}]},"
-                    + "{\"type\":\"station\",\"station_id\":\"UUIDB\",\"action_list\":[{\"action_id\":\"STATION_ACQUIRE\",\"parameters\":{\"carrier_id\":\"CARRIER-0002\"}},{\"action_id\":\"STATION_DEPOSIT\",\"parameters\":{\"carrier_id\":\"CARRIER-0001\"}}]},"
-                    + "{\"type\":\"station\",\"station_id\":\"UUIDA\",\"action_list\":[{\"action_id\":\"STATION_DEPOSIT\",\"parameters\":{\"carrier_id\":\"CARRIER-0002\"}}]}]}";
-
-            var msg = new MqttMessageInfo { Topic = "sim", Payload = json };
-            msg.UserProperties["job_id"] = "JOB-SIM";
-            var reply = MrmpService.Handle(msg, JObject.Parse(json));
-            if (reply.AfterSent != null) Task.Run(reply.AfterSent);
-            string result = $"[模擬 {mid}] code={reply.ReturnCode} {reply.Description}";
-            Log.WriteSystemLog("MRMP", result);
-            return result;
-        }
-
         // ====== MRMP 初始化 ======
         private System.Threading.Timer _mrmpTimer;
         private readonly object _mrmpTimerLock = new object();

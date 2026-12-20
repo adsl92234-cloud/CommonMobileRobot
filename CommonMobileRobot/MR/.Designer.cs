@@ -1,4 +1,4 @@
-﻿namespace MobileRobot
+namespace MobileRobot
 {
     partial class MRControl
     {
@@ -25,8 +25,6 @@
             this.lblErrorCodeTitle = new System.Windows.Forms.Label();
             this.lblErrorCodeVal = new System.Windows.Forms.Label();
             this.gbRobotControl = new System.Windows.Forms.GroupBox();
-            this.BT_InstantTest = new System.Windows.Forms.Button();
-            this.BT_OrderTest = new System.Windows.Forms.Button();
             this.mrBuffer1 = new MobileRobot.MR_Buffer();
             this.gbMotorStatus = new System.Windows.Forms.GroupBox();
             this.e84Panel1 = new MobileRobot.E84Panel();
@@ -201,32 +199,8 @@
             this.gbRobotControl.TabStop = false;
             this.gbRobotControl.Text = "MR Buffer";
             // 
-            // BT_InstantTest
-            // 
-            this.BT_InstantTest.Font = new System.Drawing.Font("微軟正黑體", 10F);
-            this.BT_InstantTest.Location = new System.Drawing.Point(145, 3);
-            this.BT_InstantTest.Name = "BT_InstantTest";
-            this.BT_InstantTest.Size = new System.Drawing.Size(115, 30);
-            this.BT_InstantTest.TabIndex = 15;
-            this.BT_InstantTest.Text = "InstantTest";
-            this.BT_InstantTest.UseVisualStyleBackColor = true;
-            this.BT_InstantTest.Click += new System.EventHandler(this.BT_InstantTest_Click);
-            // 
-            // BT_OrderTest
-            // 
-            this.BT_OrderTest.Font = new System.Drawing.Font("微軟正黑體", 10F);
-            this.BT_OrderTest.Location = new System.Drawing.Point(275, 3);
-            this.BT_OrderTest.Name = "BT_OrderTest";
-            this.BT_OrderTest.Size = new System.Drawing.Size(115, 30);
-            this.BT_OrderTest.TabIndex = 14;
-            this.BT_OrderTest.Text = "OrderTest";
-            this.BT_OrderTest.UseVisualStyleBackColor = true;
-            this.BT_OrderTest.Click += new System.EventHandler(this.BT_OrderTest_Click);
-            // 
             // mrBuffer1
             // 
-            this.mrBuffer1.Controls.Add(this.BT_InstantTest);
-            this.mrBuffer1.Controls.Add(this.BT_OrderTest);
             this.mrBuffer1.Font = new System.Drawing.Font("微軟正黑體", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.mrBuffer1.Location = new System.Drawing.Point(6, 23);
             this.mrBuffer1.Name = "mrBuffer1";
@@ -607,7 +581,5 @@
         public System.Windows.Forms.Button BT_MqttReconnect;
         private System.Windows.Forms.Panel PelMqttOperation;
         public System.Windows.Forms.Button BT_MqttDisconnect;
-        public System.Windows.Forms.Button BT_InstantTest;
-        public System.Windows.Forms.Button BT_OrderTest;
     }
 }
