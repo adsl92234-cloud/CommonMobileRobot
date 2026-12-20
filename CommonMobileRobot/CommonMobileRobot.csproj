@@ -197,7 +197,9 @@
     <Compile Include="MR\UR_Robot.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="MR\UR_Robot.Dashboard.cs" />
+    <Compile Include="MR\UR_Robot.SystemSocket.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="MR\UR_Robot.Designer.cs">
       <DependentUpon>UR_Robot.cs</DependentUpon>
     </Compile>

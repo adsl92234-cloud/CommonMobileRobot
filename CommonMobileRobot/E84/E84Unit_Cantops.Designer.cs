@@ -1,4 +1,4 @@
-﻿
+
 namespace AML.E84
 {
 	partial class E84Unit_Cantops
@@ -91,7 +91,6 @@ namespace AML.E84
 			this.groupBox_E84.TabIndex = 1;
 			this.groupBox_E84.TabStop = false;
 			this.groupBox_E84.Text = "E84_Active1";
-			this.groupBox_E84.Enter += new System.EventHandler(this.groupBox_E84_Enter);
 			// 
 			// btn_DoorMove_L
 			// 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
@@ -898,11 +898,6 @@ namespace AML.E84
                 ErrorTrigger(e84index, errcode, description);
         }
 
-        private void groupBox_E84_Enter(object sender, EventArgs e)
-        {
-
-        }
-
         //===== Internal Function =====
         private bool CheckAllSignalAndTimeout()
         {
@@ -1508,14 +1503,11 @@ namespace AML.E84
                 case E84State.Tr_req:
                     break;
                 case E84State.ReadyOn:
-                    //TEST
-                    //SetE84DO(e84output.Busy, true);
                     break;
                 case E84State.Tr_Start:
                     SetE84DO(e84output.Cont, ExpectCont);
                     break;
                 case E84State.Carrier_Done:
-                    //TEST
                     if (Cs1)
                     {
                         SetE84DO(e84output.Busy, false);

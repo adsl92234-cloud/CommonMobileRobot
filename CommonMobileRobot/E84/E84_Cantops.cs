@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
@@ -180,7 +180,6 @@ namespace AML.E84
 
         private void E84ActiveControl1_E84ActiveEvent(int index, E84Unit_Cantops.E84ActiveEvt EventType, bool Result)
         {
-            //  throw new NotImplementedException();
             string Description = "E84#" + (index + 1) + ", Event-" + EventType.ToString() + ", Result-";
             bool writeEvent = true;
 
@@ -216,7 +215,6 @@ namespace AML.E84
         private void E84ActiveControl1_WriteLogEvt(int level, string Description)
         {
             Logger("E84", Description);
-            //  throw new NotImplementedException();
         }
 
         public void Logger(string SubTitle, string Description, string Key = "E84")
