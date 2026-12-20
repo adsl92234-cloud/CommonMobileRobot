@@ -1,4 +1,4 @@
-namespace MobileRobot
+﻿namespace MobileRobot
 {
     partial class MRControl
     {
