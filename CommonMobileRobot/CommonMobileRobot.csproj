@@ -186,7 +186,7 @@
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="MR\MRJobManager.cs" />
-    <Compile Include="MR\MRModels.cs" />
+    <Compile Include="MRMP\MrmpProtocolModels.cs" />
     <Compile Include="MR\MR_Buffer.cs">
       <SubType>UserControl</SubType>
     </Compile>
