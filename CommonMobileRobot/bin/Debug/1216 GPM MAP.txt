@@ -1,51 +1,153 @@
 {
-  "reason_code": 0,
-  "description": "Successfully retrieved current map data.",
   "map_id": "gpm-3f-demo",
   "map_name": "gpm-3f-demo",
-  "update_time": 1797239690824,
-  "image": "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",
+  "update_time": 1797581394139,
+  "image": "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",
   "area_info": [],
   "station_info": [
     {
-      "id": "station_01",
-      "name": "station_01",
-      "type": "PASSNODE",
-      "node_x": 114.882506527415,
-      "node_y": 172.323759791123,
-      "theta": 0
+      "id": "137",
+      "name": "LWDA77",
+      "type": "WORK_STATION",
+      "node_x": 96.652,
+      "node_y": 73.3,
+      "yaw": 3.141592653589793,
+      "gateway": false,
+      "interaction_point": "station_69"
     },
     {
-      "id": "station_02",
-      "name": "station_02",
-      "type": "PASSNODE",
-      "node_x": 155.026109660574,
-      "node_y": 173.302872062663,
-      "theta": 0
+      "id": "159",
+      "name": "DEMO002",
+      "type": "WORK_STATION",
+      "node_x": 160.22297650130554,
+      "node_y": 156.879635,
+      "yaw": 1.0471975511965976,
+      "gateway": false,
+      "interaction_point": "station_13"
     },
     {
-      "id": "station_03",
-      "name": "station_03",
+      "id": "186",
+      "name": "RFYW1",
       "type": "PASSNODE",
-      "node_x": 156.331592689295,
-      "node_y": 152.088772845953,
-      "theta": 0
+      "node_x": 62.39,
+      "node_y": 223.59,
+      "yaw": 0,
+      "gateway": true
     },
     {
-      "id": "station_04",
-      "name": "station_04",
+      "id": "187",
+      "name": "地洞站點",
       "type": "PASSNODE",
-      "node_x": 112.271540469974,
-      "node_y": 153.720626631854,
-      "theta": 0
+      "node_x": 136,
+      "node_y": 223.59,
+      "yaw": -1.5707963267948966,
+      "gateway": true
     },
     {
-      "id": "station_05",
-      "name": "station_05",
+      "id": "188",
+      "name": "RFYW4",
       "type": "PASSNODE",
-      "node_x": 318.537859007833,
-      "node_y": 193.537859007833,
-      "theta": 0
+      "node_x": 190.61,
+      "node_y": 222.92,
+      "yaw": 0,
+      "gateway": true
+    },
+    {
+      "id": "190",
+      "name": "地洞站點",
+      "type": "PASSNODE",
+      "node_x": 151,
+      "node_y": 223.59,
+      "yaw": -1.5707963267948966,
+      "gateway": true
+    },
+    {
+      "id": "204",
+      "name": "無線充電站",
+      "type": "CHARGE_STATION",
+      "node_x": 112,
+      "node_y": 220.05,
+      "yaw": 3.141592653589793,
+      "gateway": true
+    },
+    {
+      "id": "206",
+      "name": "206",
+      "type": "PASSNODE",
+      "node_x": 85.5,
+      "node_y": 223.59,
+      "yaw": 0,
+      "gateway": true
+    },
+    {
+      "id": "208",
+      "name": "208",
+      "type": "PASSNODE",
+      "node_x": 112,
+      "node_y": 223.59,
+      "yaw": 3.141592653589793,
+      "gateway": true
+    },
+    {
+      "id": "220",
+      "name": "220",
+      "type": "PASSNODE",
+      "node_x": 165.59118798955612,
+      "node_y": 72.148564,
+      "yaw": 3.141592653589793,
+      "gateway": true,
+	  "interaction_point_peers": [
+        "station_70"
+      ]
+    },
+    {
+      "id": "station_69",
+      "name": "station_69",
+      "type": "INTERACTION_POINT",
+      "node_x": 130.7588832487309,
+      "node_y": 73.055838,
+      "yaw": 3.141592653589793,
+      "gateway": false,
+      "interaction_point_peers": [
+        "station_70"
+      ]
+    },
+    {
+      "id": "station_70",
+      "name": "station_70",
+      "type": "INTERACTION_POINT",
+      "node_x": 138.91815217823483,
+      "node_y": 83.208906,
+      "yaw": 3.141592653589793,
+      "gateway": false,
+      "interaction_point_peers": [
+        "station_69",
+        "220"
+      ]
+    },
+    {
+      "id": "station_13",
+      "name": "station_13",
+      "type": "INTERACTION_POINT",
+      "node_x": 160.2480417754569,
+      "node_y": 131.853786,
+      "yaw": 1.0471975511965976,
+      "gateway": false,
+      "interaction_point_peers": [
+        "station_16"
+      ]
+    },
+    {
+      "id": "station_16",
+      "name": "station_16",
+      "type": "PASSNODE",
+      "node_x": 162.53263707571801,
+      "node_y": 110.313316,
+      "yaw": 1.0471975511965976,
+      "gateway": true,
+	  "interaction_point_peers": [
+        "station_13"
+      ]
     }
   ]
 }

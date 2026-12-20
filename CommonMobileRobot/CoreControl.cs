@@ -137,11 +137,17 @@ namespace AML
         {
             InitializeComponent();
         }
+
+        public StationEditControl StationEdit
+        { get { return stationEdit; } }
+
         public void Initial(AML_LogTab Ref_Log, AGVMapControl Ref_MR_PathFinder, MRControl Ref_Mobile_Robot)
         {
             Log = Ref_Log;
             MR_PathFinder = Ref_MR_PathFinder;
             Mobile_Robot = Ref_Mobile_Robot;
+            stationEdit.OperationLogger = msg => Log.WriteOperationLog(msg);
+            stationEdit.MapPointProvider = () => MR_PathFinder.IsMapLoaded ? MR_PathFinder.GetNamedPoints() : null;
 
             if (MrmpLog != null)
                 MrmpLog.Dispose();
@@ -391,7 +397,7 @@ namespace AML
             lock (_autoRunLock)
             {
                 if (BG_AutoRun.IsBusy) return;
-                if (BG_CycleRun.IsBusy || LaneTestBusy)
+                if (BG_CycleRun.IsBusy)
                 {
                     Log.WriteSystemLog("Mission", "流程執行中，Mission 暫不啟動");
                     return;
@@ -405,7 +411,7 @@ namespace AML
         {
             lock (_autoRunLock)
             {
-                if (Busy || LaneTestBusy) return false;
+                if (Busy) return false;
                 BreakFlag = false;
                 BG_CycleRun.RunWorkerAsync();
                 return true;
@@ -786,6 +792,34 @@ namespace AML
 			return Math.Sqrt(dx * dx + dy * dy) * MR_PathFinder.MetersPerPixel;
 		}
 
+		/// <summary>在 fromLane 所在窄巷內，找出離開到最接近 (targetX, targetY) 地圖座標的最佳 gateway 與其路徑</summary>
+		private bool TryFindExitGate(MapPoint fromLane, double targetX, double targetY, out MapPoint exitGate, out List<MapPoint> exitPath)
+		{
+			exitGate = null; exitPath = null; double best = double.MaxValue;
+			foreach (var g in MR_PathFinder.GetLaneGateways())
+			{
+				var lp = MR_PathFinder.FindLanePath(fromLane.ID, g.ID, out double len);
+				if (lp == null) continue;
+				double cost = len + MapDistM(g, targetX, targetY);
+				if (cost < best) { best = cost; exitGate = g; exitPath = lp; }
+			}
+			return exitGate != null;
+		}
+
+		/// <summary>從地圖座標 (fromX, fromY) 找出進入 targetId 所在窄巷的最佳 gateway 與其路徑</summary>
+		private bool TryFindEntryGate(double fromX, double fromY, string targetId, out MapPoint entryGate, out List<MapPoint> entryPath)
+		{
+			entryGate = null; entryPath = null; double best = double.MaxValue;
+			foreach (var g in MR_PathFinder.GetLaneGateways())
+			{
+				var lp = MR_PathFinder.FindLanePath(g.ID, targetId, out double len);
+				if (lp == null) continue;
+				double cost = MapDistM(g, fromX, fromY) + len;
+				if (cost < best) { best = cost; entryGate = g; entryPath = lp; }
+			}
+			return entryGate != null;
+		}
+
 		/// <summary>以 AGVMap A* 規劃並派送至站點，等待到站；目標或起點在窄巷圖內時改以 translate 路徑通過窄巷</summary>
 		private bool MoveToStation(MrStation st, out string reason)
 		{
@@ -835,20 +869,22 @@ namespace AML
 			if (cur != null && targetInLane)
 			{
 				var lane = MR_PathFinder.FindLanePath(cur.ID, pt.ID, out double _);
-				if (lane == null) { reason = "LanePathFail:" + cur.ID + "->" + pt.ID; return false; }
-				return TranslateAlongLane(lane.Skip(1).ToList(), null, out reason);
+				if (lane != null)
+					return TranslateAlongLane(lane.Skip(1).ToList(), null, out reason);
+
+				// 起終點分屬不同窄巷連通區 (不連通)：先退出目前巷道，再視同「起點在自由導航區」繼續處理，
+				// 後面會自動尋找目標巷道的最佳入口 gateway 並自由導航過去。
+				if (!TryFindExitGate(cur, pt.X, pt.Y, out var crossExitGate, out var crossExitPath))
+				{ reason = "LaneNoGateway:" + cur.ID; return false; }
+				Mobile_Robot.Log.Write("Interaction", $"跨巷：離開窄巷 {FormatMapPoint(cur)} → gateway {FormatMapPoint(crossExitGate)}");
+				if (crossExitPath.Count > 1 && !TranslateAlongLane(crossExitPath.Skip(1).ToList(), null, out reason)) return false;
+				MR_PathFinder.WorldToMap(Mobile_Robot.LastState?.agvPosition?.x ?? pose.x, Mobile_Robot.LastState?.agvPosition?.y ?? pose.y, out sx, out sy);
+				cur = null;
 			}
 			if (cur != null)
 			{
-				MapPoint exitGate = null; List<MapPoint> exitPath = null; double best = double.MaxValue;
-				foreach (var g in MR_PathFinder.GetLaneGateways())
-				{
-					var lp = MR_PathFinder.FindLanePath(cur.ID, g.ID, out double len);
-					if (lp == null) continue;
-					double cost = len + MapDistM(g, pt.X, pt.Y);
-					if (cost < best) { best = cost; exitGate = g; exitPath = lp; }
-				}
-				if (exitGate == null) { reason = "LaneNoGateway:" + cur.ID; return false; }
+				if (!TryFindExitGate(cur, pt.X, pt.Y, out var exitGate, out var exitPath))
+				{ reason = "LaneNoGateway:" + cur.ID; return false; }
 				Mobile_Robot.Log.Write("Interaction", $"離開窄巷：{FormatMapPoint(cur)} → gateway {FormatMapPoint(exitGate)}");
 				if (exitPath.Count > 1 && !TranslateAlongLane(exitPath.Skip(1).ToList(), null, out reason)) return false;
 				if (exitGate.ID == pt.ID) return true;
@@ -856,15 +892,8 @@ namespace AML
 			}
 			else if (targetInLane)
 			{
-				MapPoint entryGate = null; List<MapPoint> entryPath = null; double best = double.MaxValue;
-				foreach (var g in MR_PathFinder.GetLaneGateways())
-				{
-					var lp = MR_PathFinder.FindLanePath(g.ID, pt.ID, out double len);
-					if (lp == null) continue;
-					double cost = MapDistM(g, sx, sy) + len;
-					if (cost < best) { best = cost; entryGate = g; entryPath = lp; }
-				}
-				if (entryGate == null) { reason = "LaneNoGateway:" + pt.ID; return false; }
+				if (!TryFindEntryGate(sx, sy, pt.ID, out var entryGate, out var entryPath))
+				{ reason = "LaneNoGateway:" + pt.ID; return false; }
 				Mobile_Robot.Log.Write("Interaction", $"進入窄巷：先導航到 gateway {FormatMapPoint(entryGate)}，再 translate 到 {FormatMapPoint(pt)}");
 				navTarget = entryGate;
 				afterLane = entryPath.Skip(1).ToList();
@@ -1160,8 +1189,9 @@ namespace AML
         /// TOOL 以 TOOL 槽 1~3 與 MR Buffer 交換 Feeder；STATION 先放後取，維持站內全空；CHARGE_STATION = Dock 充電。
         /// 可自由增減，允許沒有充電站或多個充電站。
         /// </summary>
-        private static readonly string[] CycleStationIds = { "LWDA77", "LOHBM1", "dock_3" };
-        private const int CycleSlotCount = 2;
+        //private static readonly string[] CycleStationIds = { "LWDA77", "LOHBM1", "dock_3" };
+        private static readonly string[] CycleStationIds = { "LWDA77", "DEMO002" };
+        private const int CycleSlotCount = 3;
 
         private sealed class CycleStation
         {

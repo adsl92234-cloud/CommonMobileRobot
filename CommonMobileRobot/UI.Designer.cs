@@ -1,4 +1,4 @@
-﻿namespace AML
+namespace AML
 {
     partial class UI
     {
@@ -25,7 +25,7 @@
             this.MainSplit = new System.Windows.Forms.SplitContainer();
             this.ControlModeSplit = new System.Windows.Forms.SplitContainer();
             this.StatusSplit = new System.Windows.Forms.SplitContainer();
-            this.lblControlMode = new System.Windows.Forms.Label();
+            this.lblControlModeStatus = new System.Windows.Forms.PictureBox();
             this.lblConnectionStatus = new System.Windows.Forms.Label();
             this.SystemLogOnTop = new AML.AML_LogPage();
             this.ToolBarSplit = new System.Windows.Forms.SplitContainer();
@@ -94,10 +94,18 @@
             this.tabHistory = new System.Windows.Forms.TabPage();
             this.tabSetting = new System.Windows.Forms.TabPage();
             this.SettingSplit = new System.Windows.Forms.SplitContainer();
+            this.connectionGroup = new System.Windows.Forms.GroupBox();
+            this.connectionTableLayout = new System.Windows.Forms.TableLayoutPanel();
+            this.cmbConnection = new System.Windows.Forms.ComboBox();
+            this.btnConnectionDisconnect = new System.Windows.Forms.Button();
+            this.btnConnectionReconnect = new System.Windows.Forms.Button();
             this.Core = new AML.CoreControl();
             this.tabAbout = new System.Windows.Forms.TabPage();
             this.TimeSplit = new System.Windows.Forms.SplitContainer();
             this.ShowTime = new System.Windows.Forms.TextBox();
+            this.lblRobotConnect = new System.Windows.Forms.Label();
+            this.lblMobileRobotConnect = new System.Windows.Forms.Label();
+            this.lblMrmpConnect = new System.Windows.Forms.Label();
             this.LOGOSplit = new System.Windows.Forms.SplitContainer();
             this.TopRightLogo = new System.Windows.Forms.Panel();
             this.AMLLogo = new System.Windows.Forms.PictureBox();
@@ -167,10 +175,14 @@
             this.GB_LogDataLoad.SuspendLayout();
             this.tabSetting.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.SettingSplit)).BeginInit();
+            this.SettingSplit.Panel1.SuspendLayout();
             this.SettingSplit.Panel2.SuspendLayout();
             this.SettingSplit.SuspendLayout();
+            this.connectionGroup.SuspendLayout();
+            this.connectionTableLayout.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.TimeSplit)).BeginInit();
             this.TimeSplit.Panel1.SuspendLayout();
+            this.TimeSplit.Panel2.SuspendLayout();
             this.TimeSplit.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.LOGOSplit)).BeginInit();
             this.LOGOSplit.Panel1.SuspendLayout();
@@ -256,7 +268,7 @@
             // 
             // StatusSplit.Panel1
             // 
-            this.StatusSplit.Panel1.Controls.Add(this.lblControlMode);
+            this.StatusSplit.Panel1.Controls.Add(this.lblControlModeStatus);
             // 
             // StatusSplit.Panel2
             // 
@@ -265,17 +277,15 @@
             this.StatusSplit.SplitterDistance = 55;
             this.StatusSplit.TabIndex = 0;
             // 
-            // lblControlMode
+            // lblControlModeStatus
             // 
-            this.lblControlMode.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblControlMode.Font = new System.Drawing.Font("微軟正黑體", 14F, System.Drawing.FontStyle.Bold);
-            this.lblControlMode.ForeColor = System.Drawing.Color.DarkBlue;
-            this.lblControlMode.Location = new System.Drawing.Point(0, 0);
-            this.lblControlMode.Name = "lblControlMode";
-            this.lblControlMode.Size = new System.Drawing.Size(346, 51);
-            this.lblControlMode.TabIndex = 0;
-            this.lblControlMode.Text = "Mode: Local";
-            this.lblControlMode.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblControlModeStatus.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblControlModeStatus.Location = new System.Drawing.Point(0, 0);
+            this.lblControlModeStatus.Name = "lblControlModeStatus";
+            this.lblControlModeStatus.Size = new System.Drawing.Size(346, 51);
+            this.lblControlModeStatus.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
+            this.lblControlModeStatus.TabIndex = 0;
+            this.lblControlModeStatus.TabStop = false;
             // 
             // lblConnectionStatus
             // 
@@ -1041,16 +1051,89 @@
             // SettingSplit
             // 
             this.SettingSplit.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.SettingSplit.FixedPanel = System.Windows.Forms.FixedPanel.Panel1;
+            this.SettingSplit.IsSplitterFixed = true;
             this.SettingSplit.Location = new System.Drawing.Point(0, 0);
             this.SettingSplit.Name = "SettingSplit";
             this.SettingSplit.Orientation = System.Windows.Forms.Orientation.Horizontal;
+            // 
+            // SettingSplit.Panel1
+            // 
+            this.SettingSplit.Panel1.Controls.Add(this.connectionGroup);
             // 
             // SettingSplit.Panel2
             // 
             this.SettingSplit.Panel2.Controls.Add(this.Core);
             this.SettingSplit.Size = new System.Drawing.Size(1738, 881);
-            this.SettingSplit.SplitterDistance = 120;
+            this.SettingSplit.SplitterDistance = 72;
             this.SettingSplit.TabIndex = 0;
+            // 
+            // connectionGroup
+            // 
+            this.connectionGroup.Controls.Add(this.connectionTableLayout);
+            this.connectionGroup.Dock = System.Windows.Forms.DockStyle.Top;
+            this.connectionGroup.Location = new System.Drawing.Point(0, 0);
+            this.connectionGroup.Name = "connectionGroup";
+            this.connectionGroup.Padding = new System.Windows.Forms.Padding(8);
+            this.connectionGroup.Size = new System.Drawing.Size(1738, 72);
+            this.connectionGroup.TabIndex = 0;
+            this.connectionGroup.TabStop = false;
+            this.connectionGroup.Text = "Connection";
+            // 
+            // connectionTableLayout
+            // 
+            this.connectionTableLayout.ColumnCount = 3;
+            this.connectionTableLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 34F));
+            this.connectionTableLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33F));
+            this.connectionTableLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33F));
+            this.connectionTableLayout.Controls.Add(this.cmbConnection, 0, 0);
+            this.connectionTableLayout.Controls.Add(this.btnConnectionDisconnect, 1, 0);
+            this.connectionTableLayout.Controls.Add(this.btnConnectionReconnect, 2, 0);
+            this.connectionTableLayout.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.connectionTableLayout.Location = new System.Drawing.Point(8, 30);
+            this.connectionTableLayout.Name = "connectionTableLayout";
+            this.connectionTableLayout.Padding = new System.Windows.Forms.Padding(2);
+            this.connectionTableLayout.RowCount = 1;
+            this.connectionTableLayout.Size = new System.Drawing.Size(1722, 34);
+            this.connectionTableLayout.TabIndex = 0;
+            // 
+            // cmbConnection
+            // 
+            this.cmbConnection.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.cmbConnection.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbConnection.Font = new System.Drawing.Font("微軟正黑體", 11F);
+            this.cmbConnection.Location = new System.Drawing.Point(6, 6);
+            this.cmbConnection.Margin = new System.Windows.Forms.Padding(4);
+            this.cmbConnection.Name = "cmbConnection";
+            this.cmbConnection.Size = new System.Drawing.Size(576, 27);
+            this.cmbConnection.TabIndex = 0;
+            this.cmbConnection.SelectedIndexChanged += new System.EventHandler(this.cmbConnection_SelectedIndexChanged);
+            // 
+            // btnConnectionDisconnect
+            // 
+            this.btnConnectionDisconnect.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnConnectionDisconnect.Font = new System.Drawing.Font("微軟正黑體", 11F);
+            this.btnConnectionDisconnect.Location = new System.Drawing.Point(590, 6);
+            this.btnConnectionDisconnect.Margin = new System.Windows.Forms.Padding(4);
+            this.btnConnectionDisconnect.Name = "btnConnectionDisconnect";
+            this.btnConnectionDisconnect.Size = new System.Drawing.Size(558, 27);
+            this.btnConnectionDisconnect.TabIndex = 1;
+            this.btnConnectionDisconnect.Text = "Disconnect";
+            this.btnConnectionDisconnect.UseVisualStyleBackColor = true;
+            this.btnConnectionDisconnect.Click += new System.EventHandler(this.btnConnectionDisconnect_Click);
+            // 
+            // btnConnectionReconnect
+            // 
+            this.btnConnectionReconnect.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnConnectionReconnect.Font = new System.Drawing.Font("微軟正黑體", 11F);
+            this.btnConnectionReconnect.Location = new System.Drawing.Point(1156, 6);
+            this.btnConnectionReconnect.Margin = new System.Windows.Forms.Padding(4);
+            this.btnConnectionReconnect.Name = "btnConnectionReconnect";
+            this.btnConnectionReconnect.Size = new System.Drawing.Size(560, 27);
+            this.btnConnectionReconnect.TabIndex = 2;
+            this.btnConnectionReconnect.Text = "Reconnect";
+            this.btnConnectionReconnect.UseVisualStyleBackColor = true;
+            this.btnConnectionReconnect.Click += new System.EventHandler(this.btnConnectionReconnect_Click);
             // 
             // Core
             // 
@@ -1059,7 +1142,7 @@
             this.Core.Location = new System.Drawing.Point(0, 0);
             this.Core.Margin = new System.Windows.Forms.Padding(5);
             this.Core.Name = "Core";
-            this.Core.Size = new System.Drawing.Size(1738, 757);
+            this.Core.Size = new System.Drawing.Size(1738, 805);
             this.Core.TabIndex = 0;
             // 
             // tabAbout
@@ -1082,6 +1165,12 @@
             // TimeSplit.Panel1
             // 
             this.TimeSplit.Panel1.Controls.Add(this.ShowTime);
+            // 
+            // TimeSplit.Panel2
+            // 
+            this.TimeSplit.Panel2.Controls.Add(this.lblRobotConnect);
+            this.TimeSplit.Panel2.Controls.Add(this.lblMobileRobotConnect);
+            this.TimeSplit.Panel2.Controls.Add(this.lblMrmpConnect);
             this.TimeSplit.Size = new System.Drawing.Size(1746, 26);
             this.TimeSplit.SplitterDistance = 250;
             this.TimeSplit.TabIndex = 0;
@@ -1097,6 +1186,48 @@
             this.ShowTime.TabIndex = 0;
             this.ShowTime.Text = "yyyy-MM-dd HH:mm:ss";
             this.ShowTime.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            // 
+            // lblRobotConnect
+            // 
+            this.lblRobotConnect.BackColor = System.Drawing.Color.Red;
+            this.lblRobotConnect.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.lblRobotConnect.Dock = System.Windows.Forms.DockStyle.Left;
+            this.lblRobotConnect.Font = new System.Drawing.Font("微軟正黑體", 9F, System.Drawing.FontStyle.Bold);
+            this.lblRobotConnect.ForeColor = System.Drawing.Color.White;
+            this.lblRobotConnect.Location = new System.Drawing.Point(360, 0);
+            this.lblRobotConnect.Name = "lblRobotConnect";
+            this.lblRobotConnect.Size = new System.Drawing.Size(180, 26);
+            this.lblRobotConnect.TabIndex = 3;
+            this.lblRobotConnect.Text = "Robot";
+            this.lblRobotConnect.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // lblMobileRobotConnect
+            // 
+            this.lblMobileRobotConnect.BackColor = System.Drawing.Color.Red;
+            this.lblMobileRobotConnect.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.lblMobileRobotConnect.Dock = System.Windows.Forms.DockStyle.Left;
+            this.lblMobileRobotConnect.Font = new System.Drawing.Font("微軟正黑體", 9F, System.Drawing.FontStyle.Bold);
+            this.lblMobileRobotConnect.ForeColor = System.Drawing.Color.White;
+            this.lblMobileRobotConnect.Location = new System.Drawing.Point(180, 0);
+            this.lblMobileRobotConnect.Name = "lblMobileRobotConnect";
+            this.lblMobileRobotConnect.Size = new System.Drawing.Size(180, 26);
+            this.lblMobileRobotConnect.TabIndex = 2;
+            this.lblMobileRobotConnect.Text = "MobileRobot";
+            this.lblMobileRobotConnect.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // lblMrmpConnect
+            // 
+            this.lblMrmpConnect.BackColor = System.Drawing.Color.Red;
+            this.lblMrmpConnect.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.lblMrmpConnect.Dock = System.Windows.Forms.DockStyle.Left;
+            this.lblMrmpConnect.Font = new System.Drawing.Font("微軟正黑體", 9F, System.Drawing.FontStyle.Bold);
+            this.lblMrmpConnect.ForeColor = System.Drawing.Color.White;
+            this.lblMrmpConnect.Location = new System.Drawing.Point(0, 0);
+            this.lblMrmpConnect.Name = "lblMrmpConnect";
+            this.lblMrmpConnect.Size = new System.Drawing.Size(180, 26);
+            this.lblMrmpConnect.TabIndex = 1;
+            this.lblMrmpConnect.Text = "MRMP";
+            this.lblMrmpConnect.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // LOGOSplit
             // 
@@ -1410,11 +1541,15 @@
             this.GB_LogDataLoad.ResumeLayout(false);
             this.GB_LogDataLoad.PerformLayout();
             this.tabSetting.ResumeLayout(false);
+            this.SettingSplit.Panel1.ResumeLayout(false);
             this.SettingSplit.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.SettingSplit)).EndInit();
             this.SettingSplit.ResumeLayout(false);
+            this.connectionGroup.ResumeLayout(false);
+            this.connectionTableLayout.ResumeLayout(false);
             this.TimeSplit.Panel1.ResumeLayout(false);
             this.TimeSplit.Panel1.PerformLayout();
+            this.TimeSplit.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.TimeSplit)).EndInit();
             this.TimeSplit.ResumeLayout(false);
             this.LOGOSplit.Panel1.ResumeLayout(false);
@@ -1437,11 +1572,14 @@
         private System.Windows.Forms.SplitContainer MainSplit;
         private System.Windows.Forms.SplitContainer ControlModeSplit;
         private System.Windows.Forms.SplitContainer StatusSplit;
-        private System.Windows.Forms.Label lblControlMode;
+        private System.Windows.Forms.PictureBox lblControlModeStatus;
         private System.Windows.Forms.Label lblConnectionStatus;
         private System.Windows.Forms.SplitContainer ToolBarSplit;
         private System.Windows.Forms.SplitContainer TimeSplit;
         private System.Windows.Forms.TextBox ShowTime;
+        private System.Windows.Forms.Label lblMrmpConnect;
+        private System.Windows.Forms.Label lblMobileRobotConnect;
+        private System.Windows.Forms.Label lblRobotConnect;
 
         private System.Windows.Forms.TabControl SystemPanel;
         private System.Windows.Forms.TabPage tabMain;
@@ -1524,6 +1662,11 @@
         private System.Windows.Forms.Label LabelLogDueDate;
         private System.Windows.Forms.Label LabelLogDateFrom;
         private System.Windows.Forms.SplitContainer SettingSplit;
+        private System.Windows.Forms.GroupBox connectionGroup;
+        private System.Windows.Forms.TableLayoutPanel connectionTableLayout;
+        private System.Windows.Forms.ComboBox cmbConnection;
+        private System.Windows.Forms.Button btnConnectionDisconnect;
+        private System.Windows.Forms.Button btnConnectionReconnect;
         private CoreControl Core;
 
         private AGVMap.AGVMapControl agvMapControl1;

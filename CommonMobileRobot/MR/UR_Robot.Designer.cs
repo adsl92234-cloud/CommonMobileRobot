@@ -22,10 +22,12 @@ namespace MobileRobot
             this.lblAction = new System.Windows.Forms.Label();
             this.btnSend = new System.Windows.Forms.Button();
             this.lblBarcode = new System.Windows.Forms.Label();
-            this.lblListenIp = new System.Windows.Forms.Label();
-            this.lblPort = new System.Windows.Forms.Label();
             this.picRobot = new System.Windows.Forms.PictureBox();
             this.picLight = new System.Windows.Forms.PictureBox();
+            this.picMotionConnect = new System.Windows.Forms.PictureBox();
+            this.lblMotionConnect = new System.Windows.Forms.Label();
+            this.picSystemConnect = new System.Windows.Forms.PictureBox();
+            this.lblSystemConnect = new System.Windows.Forms.Label();
             this.lblRobotTitle = new System.Windows.Forms.Label();
             this.lblRobotState = new System.Windows.Forms.Label();
             this.lblRobotGripper = new System.Windows.Forms.Label();
@@ -33,6 +35,8 @@ namespace MobileRobot
             ((System.ComponentModel.ISupportInitialize)(this.picRobot)).BeginInit();
             this.picRobot.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picLight)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picMotionConnect)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picSystemConnect)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.picRobotHome)).BeginInit();
             this.SuspendLayout();
             // 
@@ -87,29 +91,15 @@ namespace MobileRobot
             this.lblBarcode.Text = "Barcode : -";
             this.lblBarcode.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblListenIp
-            // 
-            this.lblListenIp.Location = new System.Drawing.Point(171, 42);
-            this.lblListenIp.Name = "lblListenIp";
-            this.lblListenIp.Size = new System.Drawing.Size(188, 32);
-            this.lblListenIp.TabIndex = 9;
-            this.lblListenIp.Text = "Listen IP : -";
-            this.lblListenIp.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblPort
-            // 
-            this.lblPort.Location = new System.Drawing.Point(365, 42);
-            this.lblPort.Name = "lblPort";
-            this.lblPort.Size = new System.Drawing.Size(140, 32);
-            this.lblPort.TabIndex = 10;
-            this.lblPort.Text = "Port : -";
-            this.lblPort.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
             // picRobot
             // 
             this.picRobot.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.picRobot.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
             this.picRobot.Controls.Add(this.picLight);
+            this.picRobot.Controls.Add(this.picMotionConnect);
+            this.picRobot.Controls.Add(this.lblMotionConnect);
+            this.picRobot.Controls.Add(this.picSystemConnect);
+            this.picRobot.Controls.Add(this.lblSystemConnect);
             this.picRobot.InitialImage = global::CommonMobileRobot.Properties.Resources.UR_Robot;
             this.picRobot.Location = new System.Drawing.Point(18, 159);
             this.picRobot.Name = "picRobot";
@@ -127,6 +117,52 @@ namespace MobileRobot
             this.picLight.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.picLight.TabIndex = 0;
             this.picLight.TabStop = false;
+            // 
+            // picMotionConnect
+            // 
+            this.picMotionConnect.BackColor = System.Drawing.Color.Transparent;
+            this.picMotionConnect.Image = global::CommonMobileRobot.Properties.Resources.E84_Green_Off;
+            this.picMotionConnect.Location = new System.Drawing.Point(8, 8);
+            this.picMotionConnect.Name = "picMotionConnect";
+            this.picMotionConnect.Size = new System.Drawing.Size(12, 12);
+            this.picMotionConnect.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
+            this.picMotionConnect.TabIndex = 15;
+            this.picMotionConnect.TabStop = false;
+            // 
+            // lblMotionConnect
+            // 
+            this.lblMotionConnect.AutoSize = true;
+            this.lblMotionConnect.BackColor = System.Drawing.Color.Transparent;
+            this.lblMotionConnect.Font = new System.Drawing.Font("微軟正黑體", 6.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblMotionConnect.ForeColor = System.Drawing.Color.Black;
+            this.lblMotionConnect.Location = new System.Drawing.Point(22, 6);
+            this.lblMotionConnect.Name = "lblMotionConnect";
+            this.lblMotionConnect.Size = new System.Drawing.Size(38, 14);
+            this.lblMotionConnect.TabIndex = 16;
+            this.lblMotionConnect.Text = "Motion";
+            // 
+            // picSystemConnect
+            // 
+            this.picSystemConnect.BackColor = System.Drawing.Color.Transparent;
+            this.picSystemConnect.Image = global::CommonMobileRobot.Properties.Resources.E84_Green_Off;
+            this.picSystemConnect.Location = new System.Drawing.Point(8, 24);
+            this.picSystemConnect.Name = "picSystemConnect";
+            this.picSystemConnect.Size = new System.Drawing.Size(12, 12);
+            this.picSystemConnect.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
+            this.picSystemConnect.TabIndex = 17;
+            this.picSystemConnect.TabStop = false;
+            // 
+            // lblSystemConnect
+            // 
+            this.lblSystemConnect.AutoSize = true;
+            this.lblSystemConnect.BackColor = System.Drawing.Color.Transparent;
+            this.lblSystemConnect.Font = new System.Drawing.Font("微軟正黑體", 6.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblSystemConnect.ForeColor = System.Drawing.Color.Black;
+            this.lblSystemConnect.Location = new System.Drawing.Point(22, 22);
+            this.lblSystemConnect.Name = "lblSystemConnect";
+            this.lblSystemConnect.Size = new System.Drawing.Size(37, 14);
+            this.lblSystemConnect.TabIndex = 18;
+            this.lblSystemConnect.Text = "System";
             // 
             // lblRobotTitle
             // 
@@ -176,8 +212,6 @@ namespace MobileRobot
             this.Controls.Add(this.lblAction);
             this.Controls.Add(this.btnSend);
             this.Controls.Add(this.lblBarcode);
-            this.Controls.Add(this.lblListenIp);
-            this.Controls.Add(this.lblPort);
             this.Controls.Add(this.lblRobotTitle);
             this.Controls.Add(this.lblRobotState);
             this.Controls.Add(this.lblRobotGripper);
@@ -188,7 +222,10 @@ namespace MobileRobot
             this.Size = new System.Drawing.Size(510, 360);
             ((System.ComponentModel.ISupportInitialize)(this.picRobot)).EndInit();
             this.picRobot.ResumeLayout(false);
+            this.picRobot.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picLight)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picMotionConnect)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picSystemConnect)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.picRobotHome)).EndInit();
             this.ResumeLayout(false);
 
@@ -201,10 +238,12 @@ namespace MobileRobot
         private System.Windows.Forms.Label lblAction;
         private System.Windows.Forms.Button btnSend;
         private System.Windows.Forms.Label lblBarcode;
-        private System.Windows.Forms.Label lblListenIp;
-        private System.Windows.Forms.Label lblPort;
         private System.Windows.Forms.PictureBox picRobot;
         private System.Windows.Forms.PictureBox picLight;
+        private System.Windows.Forms.PictureBox picMotionConnect;
+        private System.Windows.Forms.Label lblMotionConnect;
+        private System.Windows.Forms.PictureBox picSystemConnect;
+        private System.Windows.Forms.Label lblSystemConnect;
         private System.Windows.Forms.Label lblRobotTitle;
         private System.Windows.Forms.Label lblRobotState;
         private System.Windows.Forms.Label lblRobotGripper;

@@ -22,14 +22,9 @@ namespace AML
 
         private WT_MsgBox MsgBox = new WT_MsgBox();
         private AML_LogPage OperationLog = new AML_LogPage();
-        private StationEditControl stationEdit;
         private bool mrStationTableReady;
         private bool stationPromptPending;
         private bool stationPromptScheduled;
-        private GroupBox connectionGroup;
-        private ComboBox cmbConnection;
-        private Button btnConnectionDisconnect;
-        private Button btnConnectionReconnect;
         private bool connectionActionRunning;
 
         private enum ConnectionTarget
@@ -62,7 +57,7 @@ namespace AML
 
 
         //===== 變數 =====
-        private string AML_Version = "V1.0.20261217.22"; // 版本號
+        private string AML_Version = "V1.0.20261221.00"; // 版本號
 
         public UI()
         {
@@ -91,7 +86,10 @@ namespace AML
 
             Core.Alarm += AlarmControl;
             mrControl1.Alarm += AlarmControl;
-            
+
+            TimeSplit.Panel2.Resize += (s, ev) => ResizeConnectionIndicators();
+            ResizeConnectionIndicators();
+
 
             string LogFolder = XML.Read("Setting/Form1/Logfolder", "C:\\AML");
             int LogCountLimit = Convert.ToUInt16(XML.Read("Setting/Form1/LogCountLimit", "200"));
@@ -179,70 +177,18 @@ namespace AML
             MessageBox.Show(Core.SimulateMission(type));
         }
 
-        private void BuildStationSetting()
+        private void cmbConnection_SelectedIndexChanged(object sender, EventArgs e)
         {
-            stationEdit = new StationEditControl
-            {
-                OperationLogger = msg => WriteLog("Operation", msg),
-                MapPointProvider = () => agvMapControl1.IsMapLoaded ? agvMapControl1.GetNamedPoints() : null
-            };
-            SettingSplit.Panel1.Controls.Add(stationEdit);
-            connectionGroup = new GroupBox
-            {
-                Text = "Connection",
-                Dock = DockStyle.Top,
-                Height = 72,
-                Padding = new Padding(8)
-            };
-            var connectionRow = new TableLayoutPanel
-            {
-                ColumnCount = 3,
-                RowCount = 1,
-                Dock = DockStyle.Fill,
-                Padding = new Padding(2)
-            };
-            connectionRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
-            connectionRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33F));
-            connectionRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33F));
-            cmbConnection = new ComboBox
-            {
-                Dock = DockStyle.Fill,
-                DropDownStyle = ComboBoxStyle.DropDownList,
-                Font = new Font("微軟正黑體", 11F),
-                Margin = new Padding(4)
-            };
-            cmbConnection.SelectedIndexChanged += (sender, e) => RefreshConnectionManagement();
-            btnConnectionDisconnect = new Button
-            {
-                Text = "Disconnect",
-                Dock = DockStyle.Fill,
-                Font = new Font("微軟正黑體", 11F),
-                Margin = new Padding(4)
-            };
-            btnConnectionReconnect = new Button
-            {
-                Text = "Reconnect",
-                Dock = DockStyle.Fill,
-                Font = new Font("微軟正黑體", 11F),
-                Margin = new Padding(4)
-            };
-            btnConnectionDisconnect.Click += btnConnectionDisconnect_Click;
-            btnConnectionReconnect.Click += btnConnectionReconnect_Click;
-            connectionRow.Controls.Add(cmbConnection, 0, 0);
-            connectionRow.Controls.Add(btnConnectionDisconnect, 1, 0);
-            connectionRow.Controls.Add(btnConnectionReconnect, 2, 0);
-            connectionGroup.Controls.Add(connectionRow);
-            SettingSplit.Panel1.Controls.Add(connectionGroup);
-            SettingSplit.SplitterDistance = 400;
+            RefreshConnectionManagement();
         }
 
         private void InitializeConnectionManagement()
         {
             cmbConnection.Items.Clear();
             cmbConnection.Items.Add(new ConnectionChoice(ConnectionTarget.MrVda, "MR / VDA5050 MQTT"));
-            cmbConnection.Items.Add(new ConnectionChoice(ConnectionTarget.UrTool, "UR Tool Socket"));
+            cmbConnection.Items.Add(new ConnectionChoice(ConnectionTarget.UrTool, "UR Motion (3001)"));
             if (mrControl1.UR.DashboardConfigured)
-                cmbConnection.Items.Add(new ConnectionChoice(ConnectionTarget.UrDashboard, "UR Dashboard"));
+                cmbConnection.Items.Add(new ConnectionChoice(ConnectionTarget.UrDashboard, "UR System (29999)"));
             if (Core.Mrmp != null && Core.Mrmp.Enabled)
                 cmbConnection.Items.Add(new ConnectionChoice(ConnectionTarget.Mrmp, "MRMP MQTT"));
             if (cmbConnection.Items.Count > 0)
@@ -257,9 +203,9 @@ namespace AML
                 case ConnectionTarget.MrVda:
                     return mrControl1.IsConnected;
                 case ConnectionTarget.UrTool:
-                    return mrControl1.UR.Connect;
+                    return mrControl1.UR.MotionConnect;
                 case ConnectionTarget.UrDashboard:
-                    return mrControl1.UR.DashboardConnect;
+                    return mrControl1.UR.SystemConnect;
                 case ConnectionTarget.Mrmp:
                     return Core.Mrmp != null && Core.Mrmp.IsConnected;
                 default:
@@ -269,7 +215,7 @@ namespace AML
 
         private bool IsConnectionChangeBlocked()
         {
-            return Core.Busy || Core.LaneTestBusy || mrControl1.UR.Busy || mrControl1.IsMoving;
+            return Core.Busy || mrControl1.UR.Busy || mrControl1.IsMoving;
         }
 
         private void RefreshConnectionManagement()
@@ -313,10 +259,10 @@ namespace AML
                         await mrControl1.DisconnectMqttAsync();
                         break;
                     case ConnectionTarget.UrTool:
-                        mrControl1.UR.ToolSocketDisconnect();
+                        mrControl1.UR.MotionSocketDisconnect();
                         break;
                     case ConnectionTarget.UrDashboard:
-                        mrControl1.UR.DashboardSocketDisconnect();
+                        mrControl1.UR.SystemSocketDisconnect();
                         break;
                     case ConnectionTarget.Mrmp:
                         await Core.Mrmp.StopAsync();
@@ -352,10 +298,10 @@ namespace AML
                         connected = await mrControl1.ReconnectMqttAsync();
                         break;
                     case ConnectionTarget.UrTool:
-                        connected = await mrControl1.UR.ToolSocketReconnectAsync();
+                        connected = await mrControl1.UR.MotionSocketReconnectAsync();
                         break;
                     case ConnectionTarget.UrDashboard:
-                        connected = await mrControl1.UR.DashboardSocketReconnectAsync();
+                        connected = await mrControl1.UR.SystemSocketReconnectAsync();
                         break;
                     case ConnectionTarget.Mrmp:
                         await Core.Mrmp.StopAsync();
@@ -399,6 +345,7 @@ namespace AML
 
         private void PromptForMissingStations()
         {
+            StationEditControl stationEdit = Core == null ? null : Core.StationEdit;
             if (!mrStationTableReady || !agvMapControl1.IsMapLoaded || stationEdit == null) return;
 
             IWin32Window messageOwner = this;
@@ -454,7 +401,6 @@ namespace AML
         private void Initial_config()
         {
             BuildCyclePage();
-            BuildStationSetting();
             string dbHost = XML.Read("Setting/Form1/DB_IP", "127.0.0.1");
             string dbUser = XML.Read("Setting/Form1/DB_User", "root");
             string dbPass = XML.Read("Setting/Form1/DB_Password", "admin");
@@ -656,7 +602,9 @@ namespace AML
         private void Timer1_Tick(object sender, EventArgs e)
         {
             ShowTime.Text = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+            UpdateConnectionLabels();
             UpdateMrmpStatus();
+            UpdateControlModeStatusImage();
             RefreshConnectionManagement();
             RefreshDispatchList();
             RefreshMonitorPage();
@@ -706,6 +654,67 @@ namespace AML
         }
 
         // ============================
+        // 連線狀態顯示
+        // ============================
+        private void ResizeConnectionIndicators()
+        {
+            int panelWidth = TimeSplit.Panel2.Width;
+            if (panelWidth <= 0) return;
+            int w = panelWidth / 3;
+            lblMrmpConnect.Width = w;
+            lblMobileRobotConnect.Width = w;
+            // 最後一個補足剩餘寬度，確保三個區塊完全填滿 Panel2
+            lblRobotConnect.Width = panelWidth - (w * 2);
+        }
+
+        private void UpdateConnectionLabels()
+        {
+            bool mrmpConnected = Core.Mrmp != null && Core.Mrmp.Enabled && Core.Mrmp.IsConnected;
+            bool mobileRobotConnected = mrControl1 != null && mrControl1.IsConnected && mrControl1.LastState != null;
+            bool robotConnected = mrControl1 != null && mrControl1.UR != null && mrControl1.UR.Connect;
+
+            UpdateConnectionLabel(lblMrmpConnect, "MRMP", mrmpConnected);
+            UpdateConnectionLabel(lblMobileRobotConnect, "MobileRobot", mobileRobotConnected);
+            UpdateConnectionLabel(lblRobotConnect, "Robot", robotConnected);
+        }
+
+        private static void UpdateConnectionLabel(Label label, string name, bool connected)
+        {
+            label.Text = name;
+            label.BackColor = connected ? Color.LightGreen : Color.Red;
+            label.ForeColor = connected ? Color.DarkGreen : Color.White;
+        }
+
+        private void UpdateControlModeStatusImage()
+        {
+            var mrmp = Core == null ? null : Core.Mrmp;
+            bool mrmpConnected = mrmp != null && mrmp.Enabled && mrmp.IsConnected;
+
+            string resourceName = !mrmpConnected
+                ? "StatusStop"
+                : (Core != null && Core.Busy ? "StatusRun" : "StatusIdle");
+
+            if (string.Equals(lblControlModeStatus.Tag as string, resourceName, StringComparison.Ordinal))
+                return;
+
+            try
+            {
+                Image source = new ComponentResourceManager(typeof(UI)).GetObject(resourceName) as Image;
+                if (source == null)
+                    throw new InvalidOperationException("找不到執行狀態圖片資源：" + resourceName);
+
+                Image previousImage = lblControlModeStatus.Image;
+                lblControlModeStatus.Image = new Bitmap(source);
+                lblControlModeStatus.Tag = resourceName;
+                if (previousImage != null) previousImage.Dispose();
+            }
+            catch (Exception ex)
+            {
+                WriteLog("UI", "載入執行狀態圖片失敗：" + ex.Message);
+            }
+        }
+
+        // ============================
         // MRMP 狀態顯示
         // ============================
         private void UpdateMrmpStatus()
@@ -729,10 +738,6 @@ namespace AML
                     lblConnectionStatus.ForeColor = Color.Red;
                 }
 
-                string mid = Core.CurrentMissionId;
-                lblControlMode.Text = string.IsNullOrEmpty(mid)
-                    ? "Mission: 閒置"
-                    : "Mission: " + mid + "\r\n" + Core.CurrentStepText;
             }
             catch { }
         }

@@ -43,12 +43,14 @@ namespace MobileRobot
         private string UR_IP;
         private int UR_Port;
 
-        //========Dashboard Server (Port 29999)========
+        //========System Server (Port 29999)========
         private SocketClient DashboardSocket = new SocketClient();
         private BlockQueue<string> DashboardReplyQueue = new BlockQueue<string>();
         private readonly StringBuilder DashboardRecvBuffer = new StringBuilder();
         private readonly object DashboardLock = new object();
-        private volatile bool _dashboardConnect;
+        private volatile bool _motionConnect;
+        private volatile bool _systemConnect;
+        private readonly ToolTip _connectTip = new ToolTip();
         private int _dashboardFlowRunning;
         private string Dashboard_IP;
         private int Dashboard_Port;
@@ -59,8 +61,14 @@ namespace MobileRobot
         private const string DashboardGreeting = "Connected: Universal Robots Dashboard Server";
         private volatile bool _toolConnectionEnabled = true;
 
-        /// <summary>Dashboard Server (29999) 是否連線</summary>
-        public bool DashboardConnect { get { return _dashboardConnect; } }
+        /// <summary>Motion Socket (3001) 是否連線</summary>
+        public bool MotionConnect { get { return _motionConnect; } }
+        /// <summary>System Socket (29999) 是否連線</summary>
+        public bool SystemConnect { get { return _systemConnect; } }
+        /// <summary>Motion 與 System 都連線時才成立</summary>
+        public bool Connect { get { return MotionConnect && SystemConnect; } }
+        /// <summary>相容舊名稱：System Socket 是否連線</summary>
+        public bool DashboardConnect { get { return SystemConnect; } }
         public bool DashboardConfigured { get { return !string.IsNullOrWhiteSpace(Dashboard_IP); } }
 
         private class PendingCmd
@@ -134,18 +142,17 @@ namespace MobileRobot
         public const int SlotMax = 108;
 
         //========設定========
-        public bool Connect
+        private void UpdateConnectionDisplay()
         {
-            set
+            bool connected = MotionConnect && SystemConnect;
+            _connect = connected;
+            RunOnUI(() =>
             {
-                _connect = value;
-                RunOnUI(() =>
-                {
-                    lblConnect.BackColor = value ? Color.LightGreen : Color.Red;
-                    UpdateRobotDisplay();
-                });
-            }
-            get { return _connect; }
+                lblConnect.BackColor = connected ? Color.LightGreen : Color.Red;
+                picMotionConnect.Image = MotionConnect ? CommonMobileRobot.Properties.Resources.E84_Green_On : CommonMobileRobot.Properties.Resources.E84_Green_Off;
+                picSystemConnect.Image = SystemConnect ? CommonMobileRobot.Properties.Resources.E84_Green_On : CommonMobileRobot.Properties.Resources.E84_Green_Off;
+                UpdateRobotDisplay();
+            });
         }
         public bool Busy
         {
@@ -235,7 +242,7 @@ namespace MobileRobot
             int LogFolderLimit = Convert.ToUInt16(XML.Read("Setting", "Setting/Form1/LogFolderLimit", "30"));
             string XmlNode = "Setting/UR_Robot/";
             UR_IP = XML.Read("Setting", XmlNode + "ListenIP", "0.0.0.0");
-            UR_Port = Convert.ToInt32(XML.Read("Setting", XmlNode + "Port", "5000"));
+            UR_Port = Convert.ToInt32(XML.Read("Setting", XmlNode + "Port", "3001"));
             TimeOut = Convert.ToInt32(XML.Read("Setting", XmlNode + "TimeOut", "60"));
             Dashboard_IP = XML.Read("Setting", XmlNode + "DashboardIP", "").Trim();
             Dashboard_Port = Convert.ToInt32(XML.Read("Setting", XmlNode + "DashboardPort", "29999"));
@@ -243,12 +250,16 @@ namespace MobileRobot
             DashboardTimeOut = Convert.ToInt32(XML.Read("Setting", XmlNode + "DashboardTimeOut", "60"));
             RunOnUI(() =>
             {
-                lblListenIp.Text = "Listen IP : " + UR_IP;
-                lblPort.Text = "Port : " + UR_Port;
+                string motionTip = "Motion (" + UR_Port + ")";
+                string systemTip = "System (" + Dashboard_Port + ")";
+                _connectTip.SetToolTip(picMotionConnect, motionTip);
+                _connectTip.SetToolTip(lblMotionConnect, motionTip);
+                _connectTip.SetToolTip(picSystemConnect, systemTip);
+                _connectTip.SetToolTip(lblSystemConnect, systemTip);
             });
             Log.Initial(ModuleName, false, true, LogPath, LogCounterLimit, LogFolderLimit);
-            Log.Write("ListenIP: " + UR_IP + ", Port: " + UR_Port + ", TimeOut: " + TimeOut + "s");
-            Log.Write("DashboardIP: " + Dashboard_IP + ", DashboardPort: " + Dashboard_Port + ", DashboardProgram: " + Dashboard_Program + ", DashboardTimeOut: " + DashboardTimeOut + "s");
+            Log.Write("MotionIP: " + UR_IP + ", MotionPort: " + UR_Port + ", TimeOut: " + TimeOut + "s");
+            Log.Write("SystemIP: " + Dashboard_IP + ", SystemPort: " + Dashboard_Port + ", SystemProgram: " + Dashboard_Program + ", SystemTimeOut: " + DashboardTimeOut + "s");
             #endregion
 
             //===== Tool Socket Initial =====
@@ -313,16 +324,16 @@ namespace MobileRobot
         {
             _shutdown = true;
             try { ToolSocket?.Socket_Close(); } catch { }
-            DashboardSocketDisconnect();
+            SystemSocketDisconnect();
         }
-        public void ToolSocketDisconnect()
+        public void MotionSocketDisconnect()
         {
             _toolConnectionEnabled = false;
             ToolSocket?.Socket_Close();
             ConnectionLost();
-            Log.WriteSystemLog(ModuleName, "手動中斷 UR Tool Socket");
+            Log.WriteSystemLog(ModuleName, "手動中斷 UR Motion Socket");
         }
-        public async Task<bool> ToolSocketReconnectAsync()
+        public async Task<bool> MotionSocketReconnectAsync()
         {
             if (ToolSocket == null || _shutdown)
                 return false;
@@ -337,6 +348,10 @@ namespace MobileRobot
             _toolConnectionEnabled = true;
             return SocketListen();
         }
+        [Obsolete("請改用 MotionSocketDisconnect")]
+        public void ToolSocketDisconnect() { MotionSocketDisconnect(); }
+        [Obsolete("請改用 MotionSocketReconnectAsync")]
+        public Task<bool> ToolSocketReconnectAsync() { return MotionSocketReconnectAsync(); }
         private void RestartListen()
         {
             if (_shutdown || !_toolConnectionEnabled) return;
@@ -353,10 +368,11 @@ namespace MobileRobot
         {
             lock (RecvLock)
                 RecvBuffer.Clear();
-            Connect = true;
+            _motionConnect = true;
+            UpdateConnectionDisplay();
             QryBufferStatus();
             QryRobotStatus();
-            Log.WriteSystemLog(ModuleName, "UR 手臂已連線");
+            Log.WriteSystemLog(ModuleName, "UR Motion 已連線");
             CmdRemote();
         }
         private void DisconnectEvent()
@@ -385,7 +401,8 @@ namespace MobileRobot
         }
         private void ConnectionLost()
         {
-            Connect = false;
+            _motionConnect = false;
+            UpdateConnectionDisplay();
             ControlState = ToolControlState.Offline;
             SetRobotPosition(null, null);
             ClearPending();
@@ -787,7 +804,7 @@ namespace MobileRobot
         {
             if (string.IsNullOrEmpty(Dashboard_IP))
             {
-                Log.WriteSystemLog(ModuleName, "DashboardIP 未設定，無法連線 Dashboard Server");
+                Log.WriteSystemLog(ModuleName, "SystemIP 未設定，無法連線 UR System Server");
                 return;
             }
             try
@@ -795,53 +812,62 @@ namespace MobileRobot
                 if (DashboardSocket.SckState == ClientState.Connect)
                     DashboardSocket.Socket_Close();
                 DashboardSocket.Socket_Connect(Dashboard_IP, Dashboard_Port);
-                Log.Write("Dashboard connecting " + Dashboard_IP + ":" + Dashboard_Port);
+                Log.Write("System connecting " + Dashboard_IP + ":" + Dashboard_Port);
             }
             catch (Exception ex)
-            { Log.WriteSystemLog(ModuleName + " Dashboard connect fail: " + ex.Message); }
+            { Log.WriteSystemLog(ModuleName + " System connect fail: " + ex.Message); }
         }
-        public void DashboardSocketDisconnect()
+        public void SystemSocketDisconnect()
         {
-            _dashboardConnect = false;
+            _systemConnect = false;
+            UpdateConnectionDisplay();
             try { DashboardSocket.Socket_Close(); } catch { }
         }
-        public async Task<bool> DashboardSocketReconnectAsync()
+        public async Task<bool> SystemSocketReconnectAsync()
         {
             if (!DashboardConfigured)
             {
-                Log.WriteSystemLog(ModuleName, "DashboardIP 未設定，無法重新連線");
+                Log.WriteSystemLog(ModuleName, "SystemIP 未設定，無法重新連線");
                 return false;
             }
 
-            DashboardSocketDisconnect();
+            SystemSocketDisconnect();
             await Task.Delay(500);
             DashboardSocketConnect();
             DateTime deadline = DateTime.UtcNow.AddMilliseconds(DashboardConnectTimeOut);
-            while (!_dashboardConnect && !_shutdown && DateTime.UtcNow < deadline)
+            while (!SystemConnect && !_shutdown && DateTime.UtcNow < deadline)
                 await Task.Delay(50);
-            return _dashboardConnect;
+            return SystemConnect;
         }
+        [Obsolete("請改用 SystemSocketDisconnect")]
+        public void DashboardSocketDisconnect() { SystemSocketDisconnect(); }
+        [Obsolete("請改用 SystemSocketReconnectAsync")]
+        public Task<bool> DashboardSocketReconnectAsync() { return SystemSocketReconnectAsync(); }
         private void Dashboard_ConnectEvent()
         {
             lock (DashboardRecvBuffer)
                 DashboardRecvBuffer.Clear();
-            _dashboardConnect = true;
-            Log.WriteSystemLog(ModuleName, "UR Dashboard 已連線");
+            _systemConnect = true;
+            UpdateConnectionDisplay();
+            Log.WriteSystemLog(ModuleName, "UR System 已連線");
         }
         private void Dashboard_DisconnectEvent()
         {
-            _dashboardConnect = false;
-            Log.WriteSystemLog(ModuleName, "UR Dashboard 已斷線");
+            _systemConnect = false;
+            UpdateConnectionDisplay();
+            Log.WriteSystemLog(ModuleName, "UR System 已斷線");
         }
         private void Dashboard_ErrorEvent(string EX)
         {
-            _dashboardConnect = false;
-            Log.WriteSystemLog(ModuleName, "UR Dashboard 異常斷線：" + EX);
+            _systemConnect = false;
+            UpdateConnectionDisplay();
+            Log.WriteSystemLog(ModuleName, "UR System 異常斷線：" + EX);
         }
         private void Dashboard_CloseEvent()
         {
-            _dashboardConnect = false;
-            Log.Write("Stop UR Dashboard connection");
+            _systemConnect = false;
+            UpdateConnectionDisplay();
+            Log.Write("Stop UR System connection");
         }
         private void Dashboard_DataArrivalEvent(string Data)
         {
@@ -860,7 +886,7 @@ namespace MobileRobot
                 }
                 if (buffer.Length > RecvBufferLimit)
                 {
-                    Log.Write("UR Dashboard -> AML buffer overflow, discard " + buffer.Length + " chars");
+                    Log.Write("UR System -> AML buffer overflow, discard " + buffer.Length + " chars");
                     buffer = string.Empty;
                 }
                 DashboardRecvBuffer.Clear();
@@ -869,7 +895,7 @@ namespace MobileRobot
 
             foreach (string line in lines)
             {
-                Log.Write("UR Dashboard -> AML", line);
+                Log.Write("UR System -> AML", line);
                 if (line.StartsWith(DashboardGreeting, StringComparison.OrdinalIgnoreCase))
                     continue;
                 DashboardReplyQueue.EnQueue(line);
@@ -884,42 +910,42 @@ namespace MobileRobot
         {
             if (IsOnUIThread)
             {
-                Log.WriteSystemLog(ModuleName, "UR Dashboard 指令需等待回覆，不可在 UI 執行緒呼叫：" + Cmd);
+                Log.WriteSystemLog(ModuleName, "UR System 指令需等待回覆，不可在 UI 執行緒呼叫：" + Cmd);
                 return null;
             }
             lock (DashboardLock)
             {
                 if (!WaitDashboardConnect())
                 {
-                    Log.WriteSystemLog(ModuleName, "UR Dashboard 未連線，無法送出：" + Cmd);
+                    Log.WriteSystemLog(ModuleName, "UR System 未連線，無法送出：" + Cmd);
                     return null;
                 }
                 DashboardReplyQueue.Clear();
-                Log.Write("AML -> UR Dashboard", Cmd);
+                Log.Write("AML -> UR System", Cmd);
                 if (!DashboardSocket.SendData(Cmd + "\n"))
                 {
-                    Log.WriteSystemLog(ModuleName, "UR Dashboard 送出失敗：" + Cmd);
+                    Log.WriteSystemLog(ModuleName, "UR System 送出失敗：" + Cmd);
                     return null;
                 }
                 string reply = DashboardReplyQueue.DeQueue(DashboardReplyTimeOut);
                 if (reply == null)
                 {
-                    Log.WriteSystemLog(ModuleName, "UR Dashboard 回覆逾時：" + Cmd);
+                    Log.WriteSystemLog(ModuleName, "UR System 回覆逾時：" + Cmd);
                     // 斷線重連，避免遲到的回覆被下一個指令誤收
-                    DashboardSocketDisconnect();
+                    SystemSocketDisconnect();
                 }
                 return reply;
             }
         }
         private bool WaitDashboardConnect()
         {
-            if (_dashboardConnect)
+            if (SystemConnect)
                 return true;
             DashboardSocketConnect();
             DateTime deadline = DateTime.Now.AddMilliseconds(DashboardConnectTimeOut);
-            while (!_dashboardConnect && !_shutdown && DateTime.Now < deadline)
+            while (!SystemConnect && !_shutdown && DateTime.Now < deadline)
                 Thread.Sleep(50);
-            return _dashboardConnect;
+            return SystemConnect;
         }
 
         /// <summary>
@@ -1008,15 +1034,15 @@ namespace MobileRobot
         {
             if (IsOnUIThread)
             {
-                Log.WriteSystemLog(ModuleName, "UR Dashboard " + Name + " 需等待手臂回覆，不可在 UI 執行緒呼叫");
+                Log.WriteSystemLog(ModuleName, "UR System " + Name + " 需等待手臂回覆，不可在 UI 執行緒呼叫");
                 return false;
             }
             if (Interlocked.CompareExchange(ref _dashboardFlowRunning, 1, 0) != 0)
             {
-                Log.WriteSystemLog(ModuleName, "UR Dashboard 流程執行中，忽略 " + Name);
+                Log.WriteSystemLog(ModuleName, "UR System 流程執行中，忽略 " + Name);
                 return false;
             }
-            Log.Write("UR Dashboard " + Name + " begin");
+            Log.Write("UR System " + Name + " begin");
             return true;
         }
         private void EndDashboardFlow()
@@ -1136,7 +1162,7 @@ namespace MobileRobot
                 return false;
             if (!reply.StartsWith(ExpectedPrefix, StringComparison.OrdinalIgnoreCase))
             {
-                Log.WriteSystemLog(ModuleName, "UR Dashboard " + Cmd + " 失敗：" + reply);
+                Log.WriteSystemLog(ModuleName, "UR System " + Cmd + " 失敗：" + reply);
                 return false;
             }
             return true;

@@ -56,7 +56,6 @@ namespace AML
             this.colError = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.tabs = new System.Windows.Forms.TabControl();
             this.pageButtons = new System.Windows.Forms.TabPage();
-            this.pageLane = new System.Windows.Forms.TabPage();
             this.buttonGrid = new System.Windows.Forms.TableLayoutPanel();
             this.btnNavigation = new System.Windows.Forms.Button();
             this.btnInterrupt = new System.Windows.Forms.Button();
@@ -228,9 +227,8 @@ namespace AML
             this.colState.Name = "colState"; this.colState.HeaderText = "State"; this.colState.FillWeight = 65F; this.colState.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.colError.Name = "colError"; this.colError.HeaderText = "Error"; this.colError.FillWeight = 120F; this.colError.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             // tabs
-            this.tabs.Controls.Add(this.pageButtons); this.tabs.Controls.Add(this.pageLane); this.tabs.Dock = System.Windows.Forms.DockStyle.Fill; this.tabs.Margin = new System.Windows.Forms.Padding(4); this.tabs.Name = "tabs";
+            this.tabs.Controls.Add(this.pageButtons); this.tabs.Dock = System.Windows.Forms.DockStyle.Fill; this.tabs.Margin = new System.Windows.Forms.Padding(4); this.tabs.Name = "tabs";
             this.pageButtons.BackColor = System.Drawing.Color.FromArgb(231, 231, 231); this.pageButtons.Controls.Add(this.buttonGrid); this.pageButtons.Name = "pageButtons"; this.pageButtons.Text = "Operation";
-            this.pageLane.BackColor = System.Drawing.Color.FromArgb(231, 231, 231); this.pageLane.Name = "pageLane"; this.pageLane.Text = "窄巷測試";
             // buttonGrid
             this.buttonGrid.ColumnCount = 5;
             this.buttonGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F)); this.buttonGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F)); this.buttonGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F)); this.buttonGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F)); this.buttonGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
@@ -271,7 +269,6 @@ namespace AML
         private System.Windows.Forms.DataGridViewTextBoxColumn colSeq, colStation, colAction, colCarrier, colBuffer, colState, colError;
         private System.Windows.Forms.TabControl tabs;
         private System.Windows.Forms.TabPage pageButtons;
-        internal System.Windows.Forms.TabPage pageLane;
         internal System.Windows.Forms.Button btnNavigation, btnInterrupt, btnDispatch, btnCycle, btnMRDetail, btnCharging, btnManualMove, btnCamera, btnDiagnostics, btnEmergencyStop;
     }
 }

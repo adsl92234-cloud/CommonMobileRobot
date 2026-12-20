@@ -17,30 +17,11 @@ namespace AML
 
         private Panel pnlOpMap;
         private Rectangle _mapDetailBounds;
-        private Label lblOpMrLink, lblOpMrMode, lblOpMrBattery, lblOpMrPoint, lblOpMrPose, lblOpMrError;
-        private Label lblOpUrLink, lblOpUrControl, lblOpUrState, lblOpUrGripper;
-        private Label[] lblOpBuffer;
-        private GroupBox gbOpStep;
-        private DataGridView dgvOpStep;
         private volatile bool _opStepRefreshing;
-        private string _opStepShownKey;
 
         private void InitialOperationPage()
         {
             pnlOpMap = operationPage1.pnlOpMap;
-            lblOpMrLink = operationPage1.lblOpMrLink;
-            lblOpMrMode = operationPage1.lblOpMrMode;
-            lblOpMrBattery = operationPage1.lblOpMrBattery;
-            lblOpMrPoint = operationPage1.lblOpMrPoint;
-            lblOpMrPose = operationPage1.lblOpMrPose;
-            lblOpMrError = operationPage1.lblOpMrError;
-            lblOpUrLink = operationPage1.lblOpUrLink;
-            lblOpUrControl = operationPage1.lblOpUrControl;
-            lblOpUrState = operationPage1.lblOpUrState;
-            lblOpUrGripper = operationPage1.lblOpUrGripper;
-            lblOpBuffer = new[] { operationPage1.lblBuffer1, operationPage1.lblBuffer2, operationPage1.lblBuffer3, operationPage1.lblBuffer4 };
-            gbOpStep = operationPage1.gbOpStep;
-            dgvOpStep = operationPage1.dgvOpStep;
             operationPage1.btnNavigation.Click += btnNavigation_Click;
             operationPage1.btnInterrupt.Click += btnInterrupt_Click;
             operationPage1.btnDispatch.Click += btnDispatch_Click;
@@ -51,7 +32,6 @@ namespace AML
             operationPage1.btnCamera.Click += btnCamera_Click;
             operationPage1.btnDiagnostics.Click += btnDiagnostics_Click;
             operationPage1.btnEmergencyStop.Click += btnEmergencyStop_Click;
-            InitialLaneTestPanel(operationPage1.pageLane);
 
             _mapDetailBounds = agvMapControl1.Bounds;
             Optab.SelectedIndexChanged += (s, e) => PlaceMap();
@@ -82,8 +62,8 @@ namespace AML
         private void RefreshOperationPage()
         {
             if (pnlOpMap == null || SystemPanel.SelectedTab != tabMain || Optab.SelectedTab != PageOp) return;
-            UpdateOpMrStatus();
-            UpdateOpRobotStatus();
+            operationPage1.UpdateMrStatus(mrControl1.MrConnectionState, mrControl1.IsConnected, mrControl1.LastState, mrControl1.PoseX, mrControl1.PoseY, mrControl1.PoseTheta);
+            operationPage1.UpdateUrStatus(mrControl1.UR, mrControl1.Buffer);
             RefreshOpStepList();
         }
 
@@ -91,76 +71,6 @@ namespace AML
         {
             if (label.Text != text) label.Text = text;
             if (label.ForeColor != color) label.ForeColor = color;
-        }
-
-        private void UpdateOpMrStatus()
-        {
-            string link = mrControl1.MrConnectionState;
-            if (!mrControl1.IsConnected) SetOp(lblOpMrLink, "MQTT 未連線", OpColorNg);
-            else if (link == null) SetOp(lblOpMrLink, "MQTT 已連線", OpColorOk);
-            else SetOp(lblOpMrLink, "MR " + link, link == "ONLINE" ? OpColorOk : OpColorNg);
-
-            var state = mrControl1.LastState;
-            if (state == null)
-            {
-                SetOp(lblOpMrMode, "-", OpColorText);
-                SetOp(lblOpMrBattery, "-", OpColorText);
-                SetOp(lblOpMrPoint, "-", OpColorText);
-                SetOp(lblOpMrPose, "-", OpColorText);
-                SetOp(lblOpMrError, "尚未收到 MR State", Color.Gray);
-                return;
-            }
-
-            SetOp(lblOpMrMode, state.operatingMode + " / " + (state.paused ? "Paused" : state.driving ? "Driving" : "Idle"),
-                state.paused ? OpColorWarn : state.driving ? Color.DodgerBlue : OpColorText);
-
-            var battery = state.batteryState;
-            if (battery == null) SetOp(lblOpMrBattery, "-", OpColorText);
-            else SetOp(lblOpMrBattery, $"{battery.batteryCharge:F1} %" + (battery.charging ? "  ● Charging" : ""),
-                battery.batteryCharge < 20 ? Color.OrangeRed : battery.batteryCharge < 50 ? OpColorWarn : OpColorOk);
-
-            SetOp(lblOpMrPoint, string.IsNullOrEmpty(state.lastNodeId) ? "-" : state.lastNodeId, OpColorText);
-            SetOp(lblOpMrPose, $"X {mrControl1.PoseX:F2} m,  Y {mrControl1.PoseY:F2} m,  θ {mrControl1.PoseTheta * 180.0 / Math.PI:F1}°", OpColorText);
-
-            string eStop = state.safetyState?.eStop;
-            bool stopped = !string.IsNullOrEmpty(eStop) && !string.Equals(eStop, "NONE", StringComparison.OrdinalIgnoreCase);
-            if (state.errors != null && state.errors.Count > 0)
-            {
-                var error = state.errors[0];
-                string text = $"[{error.errorLevel}] {error.errorType}" + (state.errors.Count > 1 ? $" (+{state.errors.Count - 1})" : "");
-                SetOp(lblOpMrError, stopped ? "eStop=" + eStop + "  " + text : text, stopped || error.errorLevel == "FATAL" ? OpColorNg : OpColorWarn);
-            }
-            else if (stopped) SetOp(lblOpMrError, "eStop=" + eStop, OpColorNg);
-            else SetOp(lblOpMrError, "None", OpColorOk);
-        }
-
-        private void UpdateOpRobotStatus()
-        {
-            var ur = mrControl1.UR;
-            SetOp(lblOpUrLink, ur.Connect ? "Connected" : "Offline", ur.Connect ? OpColorOk : OpColorNg);
-            SetOp(lblOpUrControl, ur.ControlState.ToString(),
-                ur.ControlState == UR_Robot.ToolControlState.Remote ? OpColorOk : ur.ControlState == UR_Robot.ToolControlState.Local ? OpColorWarn : OpColorNg);
-            string urState = !ur.Connect ? "Offline"
-                : !ur.Busy ? "Ready"
-                : string.IsNullOrWhiteSpace(ur.CurrentAction) || ur.CurrentAction == "Idle" ? "Busy"
-                : ur.CurrentAction;
-            SetOp(lblOpUrState, urState,
-                !ur.Connect ? OpColorNg : ur.Busy ? Color.DodgerBlue : OpColorOk);
-            SetOp(lblOpUrGripper, ur.GripperClosed == null ? "Unknown" : ur.GripperClosed == true ? "Clamp" : "Unclamp", OpColorText);
-
-            var buffer = mrControl1.Buffer;
-            for (int i = 0; i < lblOpBuffer.Length; i++)
-            {
-                int slot = i + 1;
-                var slotState = buffer.GetState(slot);
-                bool moving = buffer.IsTransferring(slot);
-                SetOp(lblOpBuffer[i], slot + ": " + slotState + (moving ? " ⇄" : ""), OpColorText);
-                Color back = moving ? Color.LightSkyBlue
-                    : slotState == MR_Buffer.BufferState.Loaded ? Color.LightGreen
-                    : slotState == MR_Buffer.BufferState.Empty ? Color.White
-                    : Color.LightYellow;
-                if (lblOpBuffer[i].BackColor != back) lblOpBuffer[i].BackColor = back;
-            }
         }
 
         // ============================
@@ -190,57 +100,11 @@ namespace AML
                         ? "mr_step：無 Mission"
                         : (live ? "mr_step：Mission " : "mr_step：閒置，上一筆 Mission ") + missionId + (mission != null ? " (" + mission["state"] + ")" : "");
                     if (IsDisposed) return;
-                    BeginInvoke(new MethodInvoker(() => FillOpStepList(title, missionId, live, steps)));
+                    BeginInvoke(new MethodInvoker(() => operationPage1.SetStepList(title, missionId, live, steps)));
                 }
                 catch { }
                 finally { _opStepRefreshing = false; }
             });
-        }
-
-        private void FillOpStepList(string title, string missionId, bool live, DataTable steps)
-        {
-            if (gbOpStep.Text != title) gbOpStep.Text = title;
-            int count = steps == null ? 0 : steps.Rows.Count;
-            while (dgvOpStep.Rows.Count > count)
-                dgvOpStep.Rows.RemoveAt(dgvOpStep.Rows.Count - 1);
-
-            int current = -1;
-            for (int i = 0; i < count; i++)
-            {
-                var row = steps.Rows[i];
-                string state = row["state"].ToString();
-                var cells = new object[]
-                {
-                    row["seq"].ToString(), row["station_id"].ToString(), MrmpDb.IdToAction(row["action_id"].ToString()).ToString(),
-                    row["carrier_id"].ToString(), row["buffer_slot"].ToString(), state, row["error"].ToString()
-                };
-                if (i >= dgvOpStep.Rows.Count) dgvOpStep.Rows.Add(cells);
-                else for (int c = 0; c < cells.Length; c++)
-                    if (!Equals(dgvOpStep.Rows[i].Cells[c].Value, cells[c])) dgvOpStep.Rows[i].Cells[c].Value = cells[c];
-
-                bool finished = state == nameof(StepState.Done) || state == nameof(StepState.Skipped);
-                if (live && current < 0 && !finished) current = i;
-                Color back = state == nameof(StepState.Failed) ? Color.FromArgb(255, 205, 210)
-                    : i == current ? Color.FromArgb(255, 241, 150)
-                    : state == nameof(StepState.Done) ? Color.FromArgb(220, 245, 220)
-                    : state == nameof(StepState.Skipped) ? Color.Gainsboro
-                    : Color.White;
-                var style = dgvOpStep.Rows[i].DefaultCellStyle;
-                if (style.BackColor != back)
-                {
-                    style.BackColor = back;
-                    style.SelectionBackColor = back;
-                }
-            }
-
-            // 只在執行中的 Step 換列時捲動，其餘時間保留使用者自己捲動的位置
-            string key = missionId + ":" + current;
-            if (current >= 0 && key != _opStepShownKey)
-            {
-                try { dgvOpStep.FirstDisplayedScrollingRowIndex = Math.Max(0, current - 1); }
-                catch (InvalidOperationException) { }
-            }
-            _opStepShownKey = key;
         }
     }
 }

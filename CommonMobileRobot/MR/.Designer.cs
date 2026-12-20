@@ -265,7 +265,6 @@
             // urRobot1
             // 
             this.urRobot1.Busy = false;
-            this.urRobot1.Connect = false;
             this.urRobot1.ControlState = MobileRobot.UR_Robot.ToolControlState.Offline;
             this.urRobot1.CurrentAction = "Idle";
             this.urRobot1.Dock = System.Windows.Forms.DockStyle.Fill;

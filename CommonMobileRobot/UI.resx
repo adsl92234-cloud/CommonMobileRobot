@@ -2556,4 +2556,13 @@
         8QQ=
 </value>
   </data>
+  <data name="StatusRun" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Run.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
+  <data name="StatusIdle" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Idle.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
+  <data name="StatusStop" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Stop.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
 </root>

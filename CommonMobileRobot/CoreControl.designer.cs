@@ -1,4 +1,4 @@
-﻿namespace AML
+namespace AML
 {
     partial class CoreControl
     {
@@ -38,6 +38,8 @@
             this.BT_RefreshCJList = new System.Windows.Forms.Button();
             this.DGV_CJList = new System.Windows.Forms.DataGridView();
             this.AdjustmentTabPage = new System.Windows.Forms.TabPage();
+            this.StationManageTabPage = new System.Windows.Forms.TabPage();
+            this.stationEdit = new AML.StationEditControl();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
             this.label8 = new System.Windows.Forms.Label();
             this.label9 = new System.Windows.Forms.Label();
@@ -66,6 +68,7 @@
             this.GB_CJList.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.DGV_CJList)).BeginInit();
             this.AdjustmentTabPage.SuspendLayout();
+            this.StationManageTabPage.SuspendLayout();
             this.groupBox2.SuspendLayout();
             this.groupBox1.SuspendLayout();
             this.SuspendLayout();
@@ -74,6 +77,7 @@
             // 
             this.CoreTabControl.Controls.Add(this.LotManageTabPage);
             this.CoreTabControl.Controls.Add(this.AdjustmentTabPage);
+            this.CoreTabControl.Controls.Add(this.StationManageTabPage);
             this.CoreTabControl.Dock = System.Windows.Forms.DockStyle.Fill;
             this.CoreTabControl.ImeMode = System.Windows.Forms.ImeMode.NoControl;
             this.CoreTabControl.ItemSize = new System.Drawing.Size(200, 25);
@@ -188,6 +192,23 @@
             this.AdjustmentTabPage.Size = new System.Drawing.Size(1726, 734);
             this.AdjustmentTabPage.TabIndex = 1;
             this.AdjustmentTabPage.Text = "Adjustment";
+            // 
+            // StationManageTabPage
+            // 
+            this.StationManageTabPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(231)))), ((int)(((byte)(231)))));
+            this.StationManageTabPage.Controls.Add(this.stationEdit);
+            this.StationManageTabPage.Location = new System.Drawing.Point(4, 29);
+            this.StationManageTabPage.Name = "StationManageTabPage";
+            this.StationManageTabPage.Padding = new System.Windows.Forms.Padding(3);
+            this.StationManageTabPage.Size = new System.Drawing.Size(1726, 734);
+            this.StationManageTabPage.TabIndex = 2;
+            this.StationManageTabPage.Text = "Station Manage";
+            // 
+            // stationEdit
+            // 
+            this.stationEdit.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.stationEdit.Name = "stationEdit";
+            this.stationEdit.TabIndex = 0;
             // 
             // groupBox2
             // 
@@ -431,6 +452,7 @@
             this.GB_CJList.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.DGV_CJList)).EndInit();
             this.AdjustmentTabPage.ResumeLayout(false);
+            this.StationManageTabPage.ResumeLayout(false);
             this.groupBox2.ResumeLayout(false);
             this.groupBox2.PerformLayout();
             this.groupBox1.ResumeLayout(false);
@@ -443,6 +465,8 @@
 
         private System.Windows.Forms.TabPage LotManageTabPage;
         private System.Windows.Forms.TabPage AdjustmentTabPage;
+        private System.Windows.Forms.TabPage StationManageTabPage;
+        private AML.StationEditControl stationEdit;
         public System.Windows.Forms.TabControl CoreTabControl;
         private System.Windows.Forms.GroupBox GB_CJList;
         public System.Windows.Forms.Button BT_RefreshCJList;
