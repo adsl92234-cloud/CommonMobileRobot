@@ -54,6 +54,7 @@ namespace AML
             this.lblMonMoveTitle = new System.Windows.Forms.Label();
             this.lblMonMoveValue = new System.Windows.Forms.Label();
             this.panelMonitorStatus = new System.Windows.Forms.Panel();
+            this._monChargingLabel = new System.Windows.Forms.Label();
             this.gbBattery = new System.Windows.Forms.GroupBox();
             this.progressBattery = new System.Windows.Forms.ProgressBar();
             this.lblBatteryPercent = new System.Windows.Forms.Label();
@@ -79,6 +80,17 @@ namespace AML
             this.mrControl1 = new MobileRobot.MRControl();
             this.PageDispatchDetail = new System.Windows.Forms.TabPage();
             this.agvMapControl1 = new AGVMap.AGVMapControl();
+            this.PageCycle = new System.Windows.Forms.TabPage();
+            this.lblCycleTitle = new System.Windows.Forms.Label();
+            this.btnCycleStart = new System.Windows.Forms.Button();
+            this.btnCycleStop = new System.Windows.Forms.Button();
+            this.btnCycleBack = new System.Windows.Forms.Button();
+            this.grpCycleStations = new System.Windows.Forms.GroupBox();
+            this.clbCycleStations = new System.Windows.Forms.CheckedListBox();
+            this.btnCycleUp = new System.Windows.Forms.Button();
+            this.btnCycleDown = new System.Windows.Forms.Button();
+            this.btnCycleApply = new System.Windows.Forms.Button();
+            this.btnCycleSave = new System.Windows.Forms.Button();
             this.tabLog = new System.Windows.Forms.TabPage();
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
             this.LogListSplit = new System.Windows.Forms.SplitContainer();
@@ -135,6 +147,7 @@ namespace AML
             this.StatusSplit.Panel1.SuspendLayout();
             this.StatusSplit.Panel2.SuspendLayout();
             this.StatusSplit.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.lblControlModeStatus)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolBarSplit)).BeginInit();
             this.ToolBarSplit.Panel1.SuspendLayout();
             this.ToolBarSplit.Panel2.SuspendLayout();
@@ -163,6 +176,8 @@ namespace AML
             this.PageOp.SuspendLayout();
             this.PageRobotDetail.SuspendLayout();
             this.PageDispatchDetail.SuspendLayout();
+            this.PageCycle.SuspendLayout();
+            this.grpCycleStations.SuspendLayout();
             this.tabLog.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
@@ -499,6 +514,7 @@ namespace AML
             this.Optab.Controls.Add(this.PageOp);
             this.Optab.Controls.Add(this.PageRobotDetail);
             this.Optab.Controls.Add(this.PageDispatchDetail);
+            this.Optab.Controls.Add(this.PageCycle);
             this.Optab.Dock = System.Windows.Forms.DockStyle.Fill;
             this.Optab.Font = new System.Drawing.Font("微軟正黑體", 12F);
             this.Optab.Location = new System.Drawing.Point(0, 0);
@@ -616,6 +632,7 @@ namespace AML
             // 
             // panelMonitorStatus
             // 
+            this.panelMonitorStatus.Controls.Add(this._monChargingLabel);
             this.panelMonitorStatus.Controls.Add(this.gbBattery);
             this.panelMonitorStatus.Controls.Add(this.gbStatus);
             this.panelMonitorStatus.Controls.Add(this.gbDispatchList);
@@ -624,6 +641,17 @@ namespace AML
             this.panelMonitorStatus.Name = "panelMonitorStatus";
             this.panelMonitorStatus.Size = new System.Drawing.Size(800, 828);
             this.panelMonitorStatus.TabIndex = 0;
+            // 
+            // _monChargingLabel
+            // 
+            this._monChargingLabel.AutoSize = true;
+            this._monChargingLabel.ForeColor = System.Drawing.Color.ForestGreen;
+            this._monChargingLabel.Location = new System.Drawing.Point(0, 0);
+            this._monChargingLabel.Name = "_monChargingLabel";
+            this._monChargingLabel.Size = new System.Drawing.Size(99, 20);
+            this._monChargingLabel.TabIndex = 0;
+            this._monChargingLabel.Text = "● Charging";
+            this._monChargingLabel.Visible = false;
             // 
             // gbBattery
             // 
@@ -884,6 +912,133 @@ namespace AML
             this.agvMapControl1.Size = new System.Drawing.Size(1674, 815);
             this.agvMapControl1.TabIndex = 0;
             this.agvMapControl1.UnknownCostFactor = 3D;
+            // 
+            // PageCycle
+            // 
+            this.PageCycle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(231)))), ((int)(((byte)(231)))));
+            this.PageCycle.Controls.Add(this.lblCycleTitle);
+            this.PageCycle.Controls.Add(this.btnCycleStart);
+            this.PageCycle.Controls.Add(this.btnCycleStop);
+            this.PageCycle.Controls.Add(this.btnCycleBack);
+            this.PageCycle.Controls.Add(this.grpCycleStations);
+            this.PageCycle.Location = new System.Drawing.Point(4, 29);
+            this.PageCycle.Name = "PageCycle";
+            this.PageCycle.Padding = new System.Windows.Forms.Padding(3);
+            this.PageCycle.Size = new System.Drawing.Size(1730, 848);
+            this.PageCycle.TabIndex = 4;
+            this.PageCycle.Text = "Cycle";
+            // 
+            // lblCycleTitle
+            // 
+            this.lblCycleTitle.AutoSize = true;
+            this.lblCycleTitle.Font = new System.Drawing.Font("微軟正黑體", 16F, System.Drawing.FontStyle.Bold);
+            this.lblCycleTitle.Location = new System.Drawing.Point(20, 16);
+            this.lblCycleTitle.Name = "lblCycleTitle";
+            this.lblCycleTitle.Size = new System.Drawing.Size(188, 28);
+            this.lblCycleTitle.TabIndex = 0;
+            this.lblCycleTitle.Text = "∞ Cycle 循環搬運";
+            // 
+            // btnCycleStart
+            // 
+            this.btnCycleStart.BackColor = System.Drawing.Color.SeaGreen;
+            this.btnCycleStart.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCycleStart.Font = new System.Drawing.Font("微軟正黑體", 14F, System.Drawing.FontStyle.Bold);
+            this.btnCycleStart.ForeColor = System.Drawing.Color.White;
+            this.btnCycleStart.Location = new System.Drawing.Point(24, 64);
+            this.btnCycleStart.Name = "btnCycleStart";
+            this.btnCycleStart.Size = new System.Drawing.Size(200, 64);
+            this.btnCycleStart.TabIndex = 1;
+            this.btnCycleStart.Text = "開始 Cycle";
+            this.btnCycleStart.UseVisualStyleBackColor = false;
+            // 
+            // btnCycleStop
+            // 
+            this.btnCycleStop.BackColor = System.Drawing.Color.Firebrick;
+            this.btnCycleStop.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCycleStop.Font = new System.Drawing.Font("微軟正黑體", 14F, System.Drawing.FontStyle.Bold);
+            this.btnCycleStop.ForeColor = System.Drawing.Color.White;
+            this.btnCycleStop.Location = new System.Drawing.Point(240, 64);
+            this.btnCycleStop.Name = "btnCycleStop";
+            this.btnCycleStop.Size = new System.Drawing.Size(200, 64);
+            this.btnCycleStop.TabIndex = 2;
+            this.btnCycleStop.Text = "結束 Cycle";
+            this.btnCycleStop.UseVisualStyleBackColor = false;
+            // 
+            // btnCycleBack
+            // 
+            this.btnCycleBack.Font = new System.Drawing.Font("微軟正黑體", 14F);
+            this.btnCycleBack.Location = new System.Drawing.Point(456, 64);
+            this.btnCycleBack.Name = "btnCycleBack";
+            this.btnCycleBack.Size = new System.Drawing.Size(200, 64);
+            this.btnCycleBack.TabIndex = 3;
+            this.btnCycleBack.Text = "返回";
+            this.btnCycleBack.UseVisualStyleBackColor = true;
+            // 
+            // grpCycleStations
+            // 
+            this.grpCycleStations.Controls.Add(this.clbCycleStations);
+            this.grpCycleStations.Controls.Add(this.btnCycleUp);
+            this.grpCycleStations.Controls.Add(this.btnCycleDown);
+            this.grpCycleStations.Controls.Add(this.btnCycleApply);
+            this.grpCycleStations.Controls.Add(this.btnCycleSave);
+            this.grpCycleStations.Font = new System.Drawing.Font("微軟正黑體", 12F);
+            this.grpCycleStations.Location = new System.Drawing.Point(24, 152);
+            this.grpCycleStations.Name = "grpCycleStations";
+            this.grpCycleStations.Size = new System.Drawing.Size(640, 560);
+            this.grpCycleStations.TabIndex = 4;
+            this.grpCycleStations.TabStop = false;
+            this.grpCycleStations.Text = "Cycle 站點 (勾選並依順序執行，來源：mr_station)";
+            // 
+            // clbCycleStations
+            // 
+            this.clbCycleStations.CheckOnClick = true;
+            this.clbCycleStations.Font = new System.Drawing.Font("微軟正黑體", 14F);
+            this.clbCycleStations.FormattingEnabled = true;
+            this.clbCycleStations.IntegralHeight = false;
+            this.clbCycleStations.Location = new System.Drawing.Point(16, 32);
+            this.clbCycleStations.Name = "clbCycleStations";
+            this.clbCycleStations.Size = new System.Drawing.Size(500, 440);
+            this.clbCycleStations.TabIndex = 0;
+            // 
+            // btnCycleUp
+            // 
+            this.btnCycleUp.Font = new System.Drawing.Font("微軟正黑體", 12F);
+            this.btnCycleUp.Location = new System.Drawing.Point(530, 32);
+            this.btnCycleUp.Name = "btnCycleUp";
+            this.btnCycleUp.Size = new System.Drawing.Size(96, 56);
+            this.btnCycleUp.TabIndex = 1;
+            this.btnCycleUp.Text = "▲ 上移";
+            this.btnCycleUp.UseVisualStyleBackColor = true;
+            // 
+            // btnCycleDown
+            // 
+            this.btnCycleDown.Font = new System.Drawing.Font("微軟正黑體", 12F);
+            this.btnCycleDown.Location = new System.Drawing.Point(530, 100);
+            this.btnCycleDown.Name = "btnCycleDown";
+            this.btnCycleDown.Size = new System.Drawing.Size(96, 56);
+            this.btnCycleDown.TabIndex = 2;
+            this.btnCycleDown.Text = "▼ 下移";
+            this.btnCycleDown.UseVisualStyleBackColor = true;
+            // 
+            // btnCycleApply
+            // 
+            this.btnCycleApply.Font = new System.Drawing.Font("微軟正黑體", 12F);
+            this.btnCycleApply.Location = new System.Drawing.Point(16, 488);
+            this.btnCycleApply.Name = "btnCycleApply";
+            this.btnCycleApply.Size = new System.Drawing.Size(240, 56);
+            this.btnCycleApply.TabIndex = 3;
+            this.btnCycleApply.Text = "套用 (本次執行)";
+            this.btnCycleApply.UseVisualStyleBackColor = true;
+            // 
+            // btnCycleSave
+            // 
+            this.btnCycleSave.Font = new System.Drawing.Font("微軟正黑體", 12F);
+            this.btnCycleSave.Location = new System.Drawing.Point(276, 488);
+            this.btnCycleSave.Name = "btnCycleSave";
+            this.btnCycleSave.Size = new System.Drawing.Size(240, 56);
+            this.btnCycleSave.TabIndex = 4;
+            this.btnCycleSave.Text = "存為預設 (Setting.xml)";
+            this.btnCycleSave.UseVisualStyleBackColor = true;
             // 
             // tabLog
             // 
@@ -1500,6 +1655,7 @@ namespace AML
             this.StatusSplit.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.StatusSplit)).EndInit();
             this.StatusSplit.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.lblControlModeStatus)).EndInit();
             this.ToolBarSplit.Panel1.ResumeLayout(false);
             this.ToolBarSplit.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.ToolBarSplit)).EndInit();
@@ -1521,6 +1677,7 @@ namespace AML
             ((System.ComponentModel.ISupportInitialize)(this.picMonitorRobot)).EndInit();
             this.panelMonitorState.ResumeLayout(false);
             this.panelMonitorStatus.ResumeLayout(false);
+            this.panelMonitorStatus.PerformLayout();
             this.gbBattery.ResumeLayout(false);
             this.gbStatus.ResumeLayout(false);
             this.gbDispatchList.ResumeLayout(false);
@@ -1529,6 +1686,9 @@ namespace AML
             this.PageOp.ResumeLayout(false);
             this.PageRobotDetail.ResumeLayout(false);
             this.PageDispatchDetail.ResumeLayout(false);
+            this.PageCycle.ResumeLayout(false);
+            this.PageCycle.PerformLayout();
+            this.grpCycleStations.ResumeLayout(false);
             this.tabLog.ResumeLayout(false);
             this.splitContainer1.Panel1.ResumeLayout(false);
             this.splitContainer1.Panel2.ResumeLayout(false);
@@ -1604,6 +1764,7 @@ namespace AML
         private System.Windows.Forms.Label lblMonMoveTitle;
         private System.Windows.Forms.Label lblMonMoveValue;
         private System.Windows.Forms.Panel panelMonitorStatus;
+        private System.Windows.Forms.Label _monChargingLabel;
         private System.Windows.Forms.GroupBox gbBattery;
         private System.Windows.Forms.ProgressBar progressBattery;
         private System.Windows.Forms.Label lblBatteryPercent;
@@ -1651,6 +1812,17 @@ namespace AML
         private System.Windows.Forms.Button BtAbout;
         private System.Windows.Forms.Button BtExit;
         private System.Windows.Forms.TabPage PageDispatchDetail;
+        private System.Windows.Forms.TabPage PageCycle;
+        private System.Windows.Forms.Label lblCycleTitle;
+        private System.Windows.Forms.Button btnCycleStart;
+        private System.Windows.Forms.Button btnCycleStop;
+        private System.Windows.Forms.Button btnCycleBack;
+        private System.Windows.Forms.GroupBox grpCycleStations;
+        private System.Windows.Forms.CheckedListBox clbCycleStations;
+        private System.Windows.Forms.Button btnCycleUp;
+        private System.Windows.Forms.Button btnCycleDown;
+        private System.Windows.Forms.Button btnCycleApply;
+        private System.Windows.Forms.Button btnCycleSave;
         private CoreControl trash;
         private System.Windows.Forms.TabPage tabSetting;
         private System.Windows.Forms.SplitContainer splitContainer1;

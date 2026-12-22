@@ -10,7 +10,7 @@ using MobileRobot;
 namespace AML
 {
     /// <summary>mr_station 站點編輯 (MRMP station_id → 地圖站點 / E84 / UR)</summary>
-    public class StationEditControl : UserControl
+    public partial class StationEditControl : UserControl
     {
         private static readonly string[] Columns = { "station_id", "name", "type", "map_name", "e84_1_id", "e84_1_ch", "e84_2_id", "e84_2_ch", "e84_enable", "ur_stage", "enable", "update_time" };
         private static readonly string[] IntColumns = { "e84_1_ch", "e84_2_ch" };
@@ -18,9 +18,7 @@ namespace AML
         private static readonly string[] UrStages = Enum.GetNames(typeof(UR_Robot.RobotStageType))
             .Where(n => n != UR_Robot.RobotStageType.MR.ToString()).ToArray();
 
-        private readonly DataGridView grid = new DataGridView();
         private readonly DataTable table = new DataTable();
-        private readonly Label lblInfo = new Label();
         private readonly DataGridViewComboBoxColumn colType = NewCombo("type", MrStationType.All);
         private readonly DataGridViewComboBoxColumn colStage = NewCombo("ur_stage", UrStages);
         private bool dirty;
@@ -35,6 +33,7 @@ namespace AML
 
         public StationEditControl()
         {
+            InitializeComponent();
             Dock = DockStyle.Fill;
             Font = new Font("微軟正黑體", 11F);
 
@@ -45,17 +44,6 @@ namespace AML
             table.Columns["e84_enable"].DefaultValue = true;
             table.Columns["ur_stage"].DefaultValue = UR_Robot.RobotStageType.TOOL.ToString();
             table.Columns["enable"].DefaultValue = true;
-
-            var lblHelp = new Label
-            {
-                Dock = DockStyle.Top,
-                Height = 90,
-                Padding = new Padding(6, 6, 6, 0),
-                Text = "站點設定：station_id / map_name 為地圖站點 ID / 名稱 (map_name 留空則沿用 station_id)；name 為自訂名稱；"
-                     + "type：WORK_STATION 取放站 (執行 UR，可啟用 E84) / CHARGE_STATION 充電站 (不做 E84 / UR，這些欄位儲存時清空)；"
-                     + "e84_1_id / e84_1_ch、e84_2_id / e84_2_ch 為站點兩顆 E84 的目標 RS232 ID / CH，有值時切換至站點設定，兩者空白則沿用目前值；"
-                     + "ur_stage 為 UR 取放對象；enable 取消勾選即停用；update_time 由資料庫自動更新。「從地圖匯入」只新增尚未建立的站點，編輯完成後請按「儲存」。"
-            };
 
             grid.Dock = DockStyle.Fill;
             grid.AllowUserToAddRows = false;
@@ -85,27 +73,12 @@ namespace AML
             table.ColumnChanged += (s, e) => dirty = true;
             table.RowDeleted += (s, e) => dirty = true;
 
-            var panel = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 46, Padding = new Padding(4) };
-            panel.Controls.Add(MakeButton("新增", (s, e) => AddRow()));
-            panel.Controls.Add(MakeButton("從地圖匯入", (s, e) => ImportFromMap()));
-            panel.Controls.Add(MakeButton("儲存", (s, e) => Save()));
-            panel.Controls.Add(MakeButton("刪除選取", (s, e) => DeleteSelected()));
-            panel.Controls.Add(MakeButton("重新載入", (s, e) => Reload()));
-            lblInfo.AutoSize = true;
-            lblInfo.Margin = new Padding(12, 10, 0, 0);
-            panel.Controls.Add(lblInfo);
-
-            Controls.Add(grid);
-            Controls.Add(panel);
-            Controls.Add(lblHelp);
+            btnAdd.Click += (s, e) => AddRow();
+            btnImport.Click += (s, e) => ImportFromMap();
+            btnSave.Click += (s, e) => Save();
+            btnDelete.Click += (s, e) => DeleteSelected();
+            btnReload.Click += (s, e) => Reload();
             VisibleChanged += (s, e) => { if (Visible && !DesignMode && !dirty) LoadData(); };
-        }
-
-        private static Button MakeButton(string text, EventHandler onClick)
-        {
-            var button = new Button { Text = text, Width = 120, Height = 32 };
-            button.Click += onClick;
-            return button;
         }
 
         private static DataGridViewComboBoxColumn NewCombo(string name, string[] items)

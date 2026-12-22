@@ -57,7 +57,7 @@ namespace AML
 
 
         //===== 變數 =====
-        private string AML_Version = "V1.0.20261221.00"; // 版本號
+        private string AML_Version = "V1.0.20261221.23"; // 版本號
 
         public UI()
         {
@@ -107,6 +107,7 @@ namespace AML
             Log.Add(mrControl1.E84Cantops.AdamLog);
             Log.Add(ALM_Page.Log);
             InitialOperationPage();
+            InitializeCyclePage();
 
             ALM_Page.VisibleChanged += new EventHandler(ALM_Page_VisibleChanged);
             ALM_Page.ClearAlarmBtn.Click += new EventHandler(ALM_Page_Clear_Click);
@@ -131,42 +132,93 @@ namespace AML
             else
                 return false;
         }
-        private void BuildCyclePage()
+        private void InitializeCyclePage()
         {
-            var page = new TabPage("Cycle") { Name = "PageCycle", BackColor = PageOp.BackColor };
-            var title = new Label
-            {
-                Text = "∞ Cycle",
-                Font = new Font("微軟正黑體", 16F, FontStyle.Bold),
-                Location = new Point(30, 25),
-                AutoSize = true
-            };
-            Button Make(string text, int y, Color color, EventHandler onClick)
-            {
-                var button = new Button
-                {
-                    Text = text,
-                    Font = new Font("微軟正黑體", 13F, FontStyle.Bold),
-                    ForeColor = Color.White,
-                    BackColor = color,
-                    FlatStyle = FlatStyle.Flat,
-                    Location = new Point(30, y),
-                    Size = new Size(420, 70)
-                };
-                button.Click += onClick;
-                return button;
-            }
-            page.Controls.Add(title);
-            page.Controls.Add(Make("開始連續 Cycle", 80, Color.FromArgb(0, 120, 215), (s, e) =>
+            btnCycleStart.Click += (s, e) =>
             {
                 if (!Core.TriggerCycleRun()) MessageBox.Show("其他流程正在執行，無法啟動 Cycle。", "Cycle", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }));
-            page.Controls.Add(Make("停止 Cycle", 170, Color.FromArgb(200, 80, 60), (s, e) =>
+            };
+            btnCycleStop.Click += (s, e) =>
             {
                 if (Core.BG_CycleRun.IsBusy) Core.Interrupt();
-            }));
-            page.Controls.Add(Make("← 返回 Operation", 260, Color.Gray, (s, e) => Optab.SelectTab("PageOp")));
-            Optab.TabPages.Add(page);
+            };
+            btnCycleBack.Click += (s, e) => Optab.SelectTab("PageOp");
+            btnCycleUp.Click += (s, e) => MoveCheckedListItem(clbCycleStations, -1);
+            btnCycleDown.Click += (s, e) => MoveCheckedListItem(clbCycleStations, 1);
+            btnCycleApply.Click += (s, e) =>
+            {
+                var ids = GetCheckedCycleStationIds();
+                if (ids.Count == 0) { MessageBox.Show("請至少勾選一個站點。", "Cycle", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                try
+                {
+                    Core.SetCycleStationIds(ids);
+                    WriteLog("Operation", "Cycle 站點已套用（本次）：" + string.Join(" → ", ids));
+                    MessageBox.Show("已套用本次執行，重新開始 Cycle 後生效。", "Cycle", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex) { MessageBox.Show(ex.Message, "Cycle", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            };
+            btnCycleSave.Click += (s, e) =>
+            {
+                var ids = GetCheckedCycleStationIds();
+                if (ids.Count == 0) { MessageBox.Show("請至少勾選一個站點。", "Cycle", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                try
+                {
+                    Core.SaveCycleStationIdsAsDefault(ids);
+                    WriteLog("Operation", "Cycle 站點已存為預設：" + string.Join(" → ", ids));
+                    MessageBox.Show("已寫入 Setting.xml，下次啟動沿用此設定。", "Cycle", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex) { MessageBox.Show(ex.Message, "Cycle", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            };
+        }
+
+            /// <summary>依目前 Core.GetAvailableStations() + Core.CycleStationIds 重新整理勾選清單，供開啟 Cycle 頁面時呼叫</summary>
+        private void RefreshCycleStationList()
+        {
+            if (clbCycleStations == null || Core == null) return;
+            var stations = Core.GetAvailableStations() ?? new List<MrStation>();
+            var selected = Core.CycleStationIds ?? new List<string>();
+            clbCycleStations.Items.Clear();
+            // 已選取站點依目前執行順序排前面，其餘站點照 station_id 排序接在後面
+            var ordered = selected
+                .Select(id => stations.FirstOrDefault(st => string.Equals(st.StationId, id, StringComparison.OrdinalIgnoreCase)))
+                .Where(st => st != null)
+                .Concat(stations.Where(st => !selected.Any(id => string.Equals(id, st.StationId, StringComparison.OrdinalIgnoreCase))));
+            foreach (var st in ordered)
+            {
+                string label = st.StationId + (string.IsNullOrEmpty(st.Name) ? "" : $"（{st.Name}）") + (st.Enable ? "" : "［停用］");
+                bool isSelected = selected.Any(id => string.Equals(id, st.StationId, StringComparison.OrdinalIgnoreCase));
+                clbCycleStations.Items.Add(new CycleStationItem(st.StationId, label), isSelected);
+            }
+        }
+
+        private List<string> GetCheckedCycleStationIds()
+        {
+            var result = new List<string>();
+            foreach (var item in clbCycleStations.CheckedItems)
+                if (item is CycleStationItem cs) result.Add(cs.StationId);
+            return result;
+        }
+
+        private sealed class CycleStationItem
+        {
+            public string StationId;
+            private readonly string _label;
+            public CycleStationItem(string stationId, string label) { StationId = stationId; _label = label; }
+            public override string ToString() { return _label; }
+        }
+
+        /// <summary>將 CheckedListBox 中被選取 (SelectedIndex) 的項目往上/下移動一格，並保留勾選狀態</summary>
+        private static void MoveCheckedListItem(CheckedListBox list, int direction)
+        {
+            int index = list.SelectedIndex;
+            int newIndex = index + direction;
+            if (index < 0 || newIndex < 0 || newIndex >= list.Items.Count) return;
+            object item = list.Items[index];
+            bool wasChecked = list.GetItemChecked(index);
+            list.Items.RemoveAt(index);
+            list.Items.Insert(newIndex, item);
+            list.SetItemChecked(newIndex, wasChecked);
+            list.SelectedIndex = newIndex;
         }
 
         private void cmbConnection_SelectedIndexChanged(object sender, EventArgs e)
@@ -357,29 +409,13 @@ namespace AML
             if (originalParent != null) originalParent.Controls.Remove(stationEdit);
             try
             {
-                using (var dialog = new Form
+                using (var dialog = new StationEditDialog(stationEdit))
                 {
-                    Text = "新增地圖站點設定",
-                    StartPosition = FormStartPosition.CenterParent,
-                    Width = 1280,
-                    Height = 520,
-                    MinimumSize = new Size(900, 400),
-                    MaximizeBox = true,
-                    MinimizeBox = false
-                })
-                {
-                    var buttons = new Panel { Dock = DockStyle.Bottom, Height = 42 };
-                    var close = new Button { Text = "關閉", DialogResult = DialogResult.Cancel, Anchor = AnchorStyles.Right | AnchorStyles.Top, Width = 90, Height = 30, Left = 1165, Top = 6 };
-                    buttons.Controls.Add(close);
-                    dialog.CancelButton = close;
                     dialog.FormClosing += (sender, e) =>
                     {
                         if (stationEdit.HasUnsavedChanges && MessageBox.Show(dialog, "尚有未儲存的站點設定，確定放棄？", "確認", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                             e.Cancel = true;
                     };
-                    dialog.Controls.Add(stationEdit);
-                    dialog.Controls.Add(buttons);
-                    stationEdit.Dock = DockStyle.Fill;
                     dialog.ShowDialog(this);
                     dialog.Controls.Remove(stationEdit);
                 }
@@ -392,7 +428,6 @@ namespace AML
 
         private void Initial_config()
         {
-            BuildCyclePage();
             string dbHost = XML.Read("Setting/Form1/DB_IP", "127.0.0.1");
             string dbUser = XML.Read("Setting/Form1/DB_User", "root");
             string dbPass = XML.Read("Setting/Form1/DB_Password", "admin");
@@ -691,17 +726,23 @@ namespace AML
 
             try
             {
-                Image source = new ComponentResourceManager(typeof(UI)).GetObject(resourceName) as Image;
+                Image source = resourceName == "StatusStop"
+                    ? CommonMobileRobot.Properties.Resources.StatusStop
+                    : (resourceName == "StatusRun"
+                        ? CommonMobileRobot.Properties.Resources.StatusRun
+                        : CommonMobileRobot.Properties.Resources.StatusIdle);
                 if (source == null)
                     throw new InvalidOperationException("找不到執行狀態圖片資源：" + resourceName);
 
+                Image newImage = new Bitmap(source);
                 Image previousImage = lblControlModeStatus.Image;
-                lblControlModeStatus.Image = new Bitmap(source);
+                lblControlModeStatus.Image = newImage;
                 lblControlModeStatus.Tag = resourceName;
                 if (previousImage != null) previousImage.Dispose();
             }
             catch (Exception ex)
             {
+                lblControlModeStatus.Tag = resourceName;
                 WriteLog("UI", "載入執行狀態圖片失敗：" + ex.Message);
             }
         }
@@ -959,7 +1000,6 @@ namespace AML
             }
             Log.WriteSystemLog("Operation", "已要求啟動自動運轉");
             Core.TriggerAutoRun();
-            //Core.BG_CycleRun.RunWorkerAsync("test");
         }
 
         private void btnInterrupt_Click(object sender, EventArgs e)
@@ -1007,15 +1047,47 @@ namespace AML
                 if (result != DialogResult.Yes) return;
             }
             Optab.SelectTab("PageCycle");
+            RefreshCycleStationList();
             WriteLog("Operation", "Cycle management opened.");
         }
 
-        private void btnEmergencyStop_Click(object sender, EventArgs e)
+        private async void btnEmergencyStop_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("⚠ Are you sure to EMERGENCY STOP the robot?",
-                "E-STOP", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+            if (MessageBox.Show(
+                "將中斷目前自動流程，並透過 MQTT 送出 VDA 5050 cancelOrder。\n這不是硬體急停；若有立即危險，請使用設備上的實體急停。\n\n確定送出？",
+                "E-STOP", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                return;
+
+            operationPage1.btnEmergencyStop.Enabled = false;
+            Core?.Interrupt();
+            WriteLog("ALARM", "E-STOP：已要求中斷自動流程，正在送出 VDA 5050 cancelOrder。");
+            try
             {
-                WriteLog("ALARM", "🛑 Emergency Stop activated!");
+                bool sent = await mrControl1.SendVdaCancelOrderAsync();
+                if (!sent)
+                {
+                    WriteLog("ALARM", "E-STOP：VDA 5050 cancelOrder 發送失敗。");
+                    MessageBox.Show(
+                        "自動流程已要求中斷，但 cancelOrder 未能送出。請立即使用設備上的實體急停，並確認車輛狀態。",
+                        "E-STOP 指令失敗", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                WriteLog("ALARM", "E-STOP：VDA 5050 cancelOrder 已送出；請確認車輛回報已停止。");
+                MessageBox.Show(
+                    "VDA 5050 cancelOrder 已送出。請確認車輛回報已停止；此軟體指令不是硬體急停。",
+                    "E-STOP 指令已送出", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                WriteLog("ALARM", "E-STOP：cancelOrder 發送例外：" + ex.Message);
+                MessageBox.Show(
+                    "cancelOrder 發送失敗：" + ex.Message + "\n請立即使用設備上的實體急停，並確認車輛狀態。",
+                    "E-STOP 指令失敗", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                if (!IsDisposed) operationPage1.btnEmergencyStop.Enabled = true;
             }
         }
 
@@ -1029,15 +1101,8 @@ namespace AML
         private void btnCamera_Click(object sender, EventArgs e)
         {
             WriteLog("Operation", "相機測試畫面已開啟。");
-            using (var dialog = new Form
+            using (var dialog = new CameraDialog(new MobileRobot.Camera(message => WriteLog("Camera", message))))
             {
-                Text = "前後鏡頭拍照測試",
-                StartPosition = FormStartPosition.CenterParent,
-                Size = new Size(1200, 700),
-                MinimumSize = new Size(800, 500)
-            })
-            {
-                dialog.Controls.Add(new MobileRobot.Camera(message => WriteLog("Camera", message)));
                 dialog.ShowDialog(this);
             }
         }

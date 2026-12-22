@@ -29,22 +29,13 @@ namespace AML
         private volatile string _monRouteError;
         private string _monRouteShown;
         private string _monBatteryTitle;
-        private Label _monChargingLabel;
         private Image _monImage, _monImageFeeder;
 
         private void InitialMonitorPage()
         {
             _monBatteryTitle = gbBattery.Text;
-            _monChargingLabel = new Label
-            {
-                AutoSize = true,
-                Font = gbBattery.Font,
-                ForeColor = Color.ForestGreen,
-                BackColor = panelMonitorStatus.BackColor,
-                Text = "● Charging",
-                Visible = false
-            };
-            panelMonitorStatus.Controls.Add(_monChargingLabel);
+            _monChargingLabel.Font = gbBattery.Font;
+            _monChargingLabel.BackColor = panelMonitorStatus.BackColor;
             _monChargingLabel.BringToFront();
             // 未設定路徑時沿用 Designer 指定的 Image
             _monImage = LoadMonitorImage("MonitorImage") ?? picMonitorRobot.Image;

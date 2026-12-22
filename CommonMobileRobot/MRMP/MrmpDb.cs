@@ -229,6 +229,17 @@ namespace AML
             return Select("*", "mr_station", "1=1 ORDER BY station_id");
         }
 
+        /// <summary>取得全部站點 (含停用)，依 station_id 排序；供 UI 選擇 Cycle 站點用</summary>
+        public static List<MrStation> GetAllStations()
+        {
+            var list = new List<MrStation>();
+            var dt = GetStationList();
+            if (dt == null) return list;
+            foreach (DataRow row in dt.Rows)
+                list.Add(ToStation(row));
+            return list;
+        }
+
         //===== Mission =====
         public static bool MissionExists(string missionId)
         {

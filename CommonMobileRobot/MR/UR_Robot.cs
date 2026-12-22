@@ -48,6 +48,7 @@ namespace MobileRobot
         private BlockQueue<string> DashboardReplyQueue = new BlockQueue<string>();
         private readonly StringBuilder DashboardRecvBuffer = new StringBuilder();
         private readonly object DashboardLock = new object();
+        private readonly object ConnectionLock = new object();
         private volatile bool _motionConnect;
         private volatile bool _systemConnect;
         private readonly ToolTip _connectTip = new ToolTip();
@@ -101,9 +102,7 @@ namespace MobileRobot
         public event RobotAfterTransferEvent RobotAfterAction;
 
         //========狀態========
-        private bool _connect;
         private bool _busy;
-        private bool _lock;
         private string _currentAction = "Idle";
         private ToolControlState _controlState = ToolControlState.Offline;
         private bool? _gripperClosed;
@@ -144,11 +143,10 @@ namespace MobileRobot
         //========設定========
         private void UpdateConnectionDisplay()
         {
-            bool connected = MotionConnect && SystemConnect;
-            _connect = connected;
+            if (!IsHandleCreated || IsDisposed) return;
             RunOnUI(() =>
             {
-                lblConnect.BackColor = connected ? Color.LightGreen : Color.Red;
+                lblConnect.BackColor = Connect ? Color.LightGreen : Color.Red;
                 picMotionConnect.Image = MotionConnect ? CommonMobileRobot.Properties.Resources.E84_Green_On : CommonMobileRobot.Properties.Resources.E84_Green_Off;
                 picSystemConnect.Image = SystemConnect ? CommonMobileRobot.Properties.Resources.E84_Green_On : CommonMobileRobot.Properties.Resources.E84_Green_Off;
                 UpdateRobotDisplay();
@@ -165,20 +163,6 @@ namespace MobileRobot
                 });
             }
             get { return _busy; }
-        }
-        public bool Lock
-        {
-            set
-            {
-                if (InvokeRequired)
-                {
-                    this.Invoke(new MethodInvoker(delegate () { Lock = value; }));
-                    return;
-                }
-                //LockLabel.Visible = value;
-                _lock = value;
-            }
-            get { return _lock; }
         }
         public string CurrentAction
         {
@@ -198,24 +182,25 @@ namespace MobileRobot
             set
             {
                 _controlState = value;
-                RunOnUI(() =>
-                {
-                    lblControlState.Text = value.ToString();
-                    switch (value)
-                    {
-                        case ToolControlState.Offline:
-                            lblControlState.BackColor = Color.LightPink;
-                            break;
-                        case ToolControlState.Remote:
-                            lblControlState.BackColor = Color.LightGreen;
-                            break;
-                        case ToolControlState.Local:
-                            lblControlState.BackColor = Color.LightYellow;
-                            break;
-                    }
-                });
+                RunOnUI(UpdateControlStateDisplay);
             }
             get { return _controlState; }
+        }
+        private void UpdateControlStateDisplay()
+        {
+            lblControlState.Text = _controlState.ToString();
+            switch (_controlState)
+            {
+                case ToolControlState.Offline:
+                    lblControlState.BackColor = Color.LightPink;
+                    break;
+                case ToolControlState.Remote:
+                    lblControlState.BackColor = Color.LightGreen;
+                    break;
+                case ToolControlState.Local:
+                    lblControlState.BackColor = Color.LightYellow;
+                    break;
+            }
         }
         private void RunOnUI(Action action)
         {
@@ -232,6 +217,14 @@ namespace MobileRobot
         {
             InitializeComponent();
             UpdateRobotDisplay();
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            UpdateConnectionDisplay();
+            UpdateControlStateDisplay();
+            lblAction.Text = _currentAction;
         }
 
         public void Initial()
@@ -348,10 +341,6 @@ namespace MobileRobot
             _toolConnectionEnabled = true;
             return SocketListen();
         }
-        [Obsolete("請改用 MotionSocketDisconnect")]
-        public void ToolSocketDisconnect() { MotionSocketDisconnect(); }
-        [Obsolete("請改用 MotionSocketReconnectAsync")]
-        public Task<bool> ToolSocketReconnectAsync() { return MotionSocketReconnectAsync(); }
         private void RestartListen()
         {
             if (_shutdown || !_toolConnectionEnabled) return;
@@ -368,11 +357,20 @@ namespace MobileRobot
         {
             lock (RecvLock)
                 RecvBuffer.Clear();
-            _motionConnect = true;
+            lock (ConnectionLock)
+            {
+                bool wasConnected = Connect;
+                _motionConnect = true;
+                if (!wasConnected && Connect)
+                    InitializeMotionWhenConnected();
+            }
             UpdateConnectionDisplay();
+            Log.WriteSystemLog(ModuleName, "UR Motion 已連線");
+        }
+        private void InitializeMotionWhenConnected()
+        {
             QryBufferStatus();
             QryRobotStatus();
-            Log.WriteSystemLog(ModuleName, "UR Motion 已連線");
             CmdRemote();
         }
         private void DisconnectEvent()
@@ -401,7 +399,10 @@ namespace MobileRobot
         }
         private void ConnectionLost()
         {
-            _motionConnect = false;
+            lock (ConnectionLock)
+            {
+                _motionConnect = false;
+            }
             UpdateConnectionDisplay();
             ControlState = ToolControlState.Offline;
             SetRobotPosition(null, null);
@@ -819,8 +820,7 @@ namespace MobileRobot
         }
         public void SystemSocketDisconnect()
         {
-            _systemConnect = false;
-            UpdateConnectionDisplay();
+            SetSystemConnection(false);
             try { DashboardSocket.Socket_Close(); } catch { }
         }
         public async Task<bool> SystemSocketReconnectAsync()
@@ -839,34 +839,37 @@ namespace MobileRobot
                 await Task.Delay(50);
             return SystemConnect;
         }
-        [Obsolete("請改用 SystemSocketDisconnect")]
-        public void DashboardSocketDisconnect() { SystemSocketDisconnect(); }
-        [Obsolete("請改用 SystemSocketReconnectAsync")]
-        public Task<bool> DashboardSocketReconnectAsync() { return SystemSocketReconnectAsync(); }
+        private void SetSystemConnection(bool connected)
+        {
+            lock (ConnectionLock)
+            {
+                bool wasConnected = Connect;
+                _systemConnect = connected;
+                if (!wasConnected && Connect)
+                    InitializeMotionWhenConnected();
+            }
+            UpdateConnectionDisplay();
+        }
         private void Dashboard_ConnectEvent()
         {
             lock (DashboardRecvBuffer)
                 DashboardRecvBuffer.Clear();
-            _systemConnect = true;
-            UpdateConnectionDisplay();
+            SetSystemConnection(true);
             Log.WriteSystemLog(ModuleName, "UR System 已連線");
         }
         private void Dashboard_DisconnectEvent()
         {
-            _systemConnect = false;
-            UpdateConnectionDisplay();
+            SetSystemConnection(false);
             Log.WriteSystemLog(ModuleName, "UR System 已斷線");
         }
         private void Dashboard_ErrorEvent(string EX)
         {
-            _systemConnect = false;
-            UpdateConnectionDisplay();
+            SetSystemConnection(false);
             Log.WriteSystemLog(ModuleName, "UR System 異常斷線：" + EX);
         }
         private void Dashboard_CloseEvent()
         {
-            _systemConnect = false;
-            UpdateConnectionDisplay();
+            SetSystemConnection(false);
             Log.Write("Stop UR System connection");
         }
         private void Dashboard_DataArrivalEvent(string Data)
@@ -1236,9 +1239,9 @@ namespace MobileRobot
                 Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
                 return false;
             }
-            if (Busy || Lock)
+            if (Busy)
             {
-                Log.WriteSystemLog(ModuleName, ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作");
+                Log.WriteSystemLog(ModuleName, ModuleName + " Robot為Busy運作狀態中，無法執行動作");
                 return false;
             }
             SetRobotPosition(false, false);
@@ -1266,9 +1269,9 @@ namespace MobileRobot
                 Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
                 return false;
             }
-            if (Busy || Lock)
+            if (Busy)
             {
-                Log.WriteSystemLog(ModuleName, ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作");
+                Log.WriteSystemLog(ModuleName, ModuleName + " Robot為Busy運作狀態中，無法執行動作");
                 return false;
 
             }
@@ -1317,9 +1320,9 @@ namespace MobileRobot
                 Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
                 return false;
             }
-            if (Busy || Lock)
+            if (Busy)
             {
-                Log.WriteSystemLog(ModuleName, ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作");
+                Log.WriteSystemLog(ModuleName, ModuleName + " Robot為Busy運作狀態中，無法執行動作");
                 return false;
 
             }
@@ -1345,9 +1348,9 @@ namespace MobileRobot
                 Log.WriteSystemLog(ModuleName, ModuleName + " is Disconnect 無法接受指令");
                 return false;
             }
-            if (Busy || Lock)
+            if (Busy)
             {
-                Log.WriteSystemLog(ModuleName, ModuleName + " Robot為Busy/Lock運作狀態中，無法執行動作");
+                Log.WriteSystemLog(ModuleName, ModuleName + " Robot為Busy運作狀態中，無法執行動作");
                 return false;
 
             }
@@ -1525,13 +1528,13 @@ namespace MobileRobot
             picRobot.BackgroundImage = _gripperClosed == true
                 ? CommonMobileRobot.Properties.Resources.UR_RobotWithFeeder
                 : CommonMobileRobot.Properties.Resources.UR_Robot;
-            picLight.Image = !_connect
+            picLight.Image = !Connect
                 ? CommonMobileRobot.Properties.Resources.UR_Red_Light
                 : _busy
                     ? CommonMobileRobot.Properties.Resources.UR_Yellow_Light
                     : CommonMobileRobot.Properties.Resources.UR_Green_Light;
 
-            lblRobotState.Text = "State : " + (!_connect ? "Offline" : _busy ? _currentAction : "Ready");
+            lblRobotState.Text = "State : " + (!Connect ? "Offline" : _busy ? _currentAction : "Ready");
             lblRobotGripper.Text = "Gripper : " + (_gripperClosed == null ? "Unknown" : _gripperClosed == true ? "Clamp" : "Unclamp");
             picRobotHome.Image = IsHome == true
                 ? CommonMobileRobot.Properties.Resources.UR_Home

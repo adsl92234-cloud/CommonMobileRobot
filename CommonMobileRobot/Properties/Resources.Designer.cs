@@ -129,5 +129,23 @@ namespace CommonMobileRobot.Properties
         {
             get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("E84_Green_Off", resourceCulture))); }
         }
+
+        /// <summary>執行狀態：停止 (Resources\Status\Stop.png)</summary>
+        internal static global::System.Drawing.Bitmap StatusStop
+        {
+            get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("StatusStop", resourceCulture))); }
+        }
+
+        /// <summary>執行狀態：執行中 (Resources\Status\Run.png)</summary>
+        internal static global::System.Drawing.Bitmap StatusRun
+        {
+            get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("StatusRun", resourceCulture))); }
+        }
+
+        /// <summary>執行狀態：待機 (Resources\Status\Idle.png)</summary>
+        internal static global::System.Drawing.Bitmap StatusIdle
+        {
+            get { return ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("StatusIdle", resourceCulture))); }
+        }
     }
 }

@@ -214,6 +214,11 @@ namespace AML.E84
 
         private void E84ActiveControl1_WriteLogEvt(int level, string Description)
         {
+            if (Description != null &&
+                (Description.IndexOf("[MR -> E84#", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 Description.IndexOf("[MR <- E84#", StringComparison.OrdinalIgnoreCase) >= 0))
+                return;
+
             Logger("E84", Description);
         }
 

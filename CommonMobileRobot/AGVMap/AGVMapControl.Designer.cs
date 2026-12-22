@@ -1,4 +1,4 @@
-﻿namespace AGVMap
+namespace AGVMap
 {
     partial class AGVMapControl
     {
@@ -15,6 +15,12 @@
         private System.Windows.Forms.ComboBox cboEnd;
         private System.Windows.Forms.Button btnPlan;
         private System.Windows.Forms.Button btnStart;
+        private System.Windows.Forms.Button btnFreeClear;
+        private System.Windows.Forms.CheckBox chkStartFromMr;
+        private System.Windows.Forms.CheckBox chkFreeMode;
+        private System.Windows.Forms.Button btnZoomReset;
+        private System.Windows.Forms.Button btnZoomOut;
+        private System.Windows.Forms.Button btnZoomIn;
 
         // ===== 左側面板 =====
         private System.Windows.Forms.Panel panelLeft;
@@ -41,6 +47,12 @@
             this.cboStart = new System.Windows.Forms.ComboBox();
             this.lblStart = new System.Windows.Forms.Label();
             this.btnLoad = new System.Windows.Forms.Button();
+            this.btnFreeClear = new System.Windows.Forms.Button();
+            this.chkStartFromMr = new System.Windows.Forms.CheckBox();
+            this.chkFreeMode = new System.Windows.Forms.CheckBox();
+            this.btnZoomReset = new System.Windows.Forms.Button();
+            this.btnZoomOut = new System.Windows.Forms.Button();
+            this.btnZoomIn = new System.Windows.Forms.Button();
             this.panelLeft = new System.Windows.Forms.Panel();
             this.txtResult = new System.Windows.Forms.TextBox();
             this.grpDisplay = new System.Windows.Forms.GroupBox();
@@ -66,6 +78,12 @@
             this.panelToolbar.Controls.Add(this.cboStart);
             this.panelToolbar.Controls.Add(this.lblStart);
             this.panelToolbar.Controls.Add(this.btnLoad);
+            this.panelToolbar.Controls.Add(this.btnFreeClear);
+            this.panelToolbar.Controls.Add(this.chkStartFromMr);
+            this.panelToolbar.Controls.Add(this.chkFreeMode);
+            this.panelToolbar.Controls.Add(this.btnZoomReset);
+            this.panelToolbar.Controls.Add(this.btnZoomOut);
+            this.panelToolbar.Controls.Add(this.btnZoomIn);
             this.panelToolbar.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelToolbar.Location = new System.Drawing.Point(0, 0);
             this.panelToolbar.Name = "panelToolbar";
@@ -168,6 +186,56 @@
             this.btnLoad.TabIndex = 8;
             this.btnLoad.Text = "載入地圖";
             this.btnLoad.Click += new System.EventHandler(this.BtnLoad_Click);
+            //
+            // btnFreeClear
+            //
+            this.btnFreeClear.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnFreeClear.Font = new System.Drawing.Font("微軟正黑體", 11F);
+            this.btnFreeClear.Name = "btnFreeClear";
+            this.btnFreeClear.Size = new System.Drawing.Size(80, 39);
+            this.btnFreeClear.Text = "清除點";
+            //
+            // chkStartFromMr
+            //
+            this.chkStartFromMr.Checked = true;
+            this.chkStartFromMr.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkStartFromMr.Dock = System.Windows.Forms.DockStyle.Right;
+            this.chkStartFromMr.Font = new System.Drawing.Font("微軟正黑體", 11F);
+            this.chkStartFromMr.Name = "chkStartFromMr";
+            this.chkStartFromMr.Size = new System.Drawing.Size(140, 39);
+            this.chkStartFromMr.Text = "起點=MR 位置";
+            //
+            // chkFreeMode
+            //
+            this.chkFreeMode.Dock = System.Windows.Forms.DockStyle.Right;
+            this.chkFreeMode.Font = new System.Drawing.Font("微軟正黑體", 11F);
+            this.chkFreeMode.Name = "chkFreeMode";
+            this.chkFreeMode.Size = new System.Drawing.Size(110, 39);
+            this.chkFreeMode.Text = "Free 模式";
+            //
+            // btnZoomReset
+            //
+            this.btnZoomReset.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnZoomReset.Font = new System.Drawing.Font("微軟正黑體", 11F);
+            this.btnZoomReset.Name = "btnZoomReset";
+            this.btnZoomReset.Size = new System.Drawing.Size(60, 39);
+            this.btnZoomReset.Text = "重設";
+            //
+            // btnZoomOut
+            //
+            this.btnZoomOut.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnZoomOut.Font = new System.Drawing.Font("微軟正黑體", 11F);
+            this.btnZoomOut.Name = "btnZoomOut";
+            this.btnZoomOut.Size = new System.Drawing.Size(40, 39);
+            this.btnZoomOut.Text = "－";
+            //
+            // btnZoomIn
+            //
+            this.btnZoomIn.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnZoomIn.Font = new System.Drawing.Font("微軟正黑體", 11F);
+            this.btnZoomIn.Name = "btnZoomIn";
+            this.btnZoomIn.Size = new System.Drawing.Size(40, 39);
+            this.btnZoomIn.Text = "＋";
             // 
             // panelLeft
             // 

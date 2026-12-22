@@ -150,4 +150,13 @@
   <data name="E84_Green_Off" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\E84\Green_Off.png;System.Drawing.Bitmap, System.Drawing</value>
   </data>
+  <data name="StatusStop" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Status\Stop.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
+  <data name="StatusRun" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Status\Run.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
+  <data name="StatusIdle" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Status\Idle.png;System.Drawing.Bitmap, System.Drawing</value>
+  </data>
 </root>

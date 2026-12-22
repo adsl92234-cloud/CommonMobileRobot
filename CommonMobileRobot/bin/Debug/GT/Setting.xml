@@ -84,18 +84,11 @@
     <InteractionGatewayToleranceMm value="100" /> <!-- 判斷 MR 是否已抵達 gateway 的容許誤差 (mm)，不大於 InteractionToleranceMm -->
   </MRMP>
   <Cycle>
-    <!-- 舊版隨機測試設定，連續 Cycle 不使用 -->
-    <Count>-1</Count>
-    <MinDistanceM>5</MinDistanceM>
-    <ArriveTimeoutSec>600</ArriveTimeoutSec>
-    <UrEnable>true</UrEnable>
-    <UrSlot>2</UrSlot>
-    <UrTimeoutSec>120</UrTimeoutSec>
-    <RetryCount>1</RetryCount>
     <!-- 對接後確認 charging 狀態，以當時電量決定充電時間 -->
     <LowChargeThresholdPercent value="50" /> <!-- 低電量充電時間分界 (%)，可設為 30 或 50 -->
     <NormalChargeSec value="10" />          <!-- 電量 >= LowChargeThresholdPercent 的充電時間（秒） -->
     <LowChargeSec value="600" />           <!-- 電量 < LowChargeThresholdPercent 的充電時間（秒） -->
+    <StationIds value="LOHBM1" />          <!-- Cycle 依序經過的站點 (mr_station.station_id)，逗號分隔；可於畫面「∞ Cycle」頁面選擇後存為預設 -->
   </Cycle>
   <UR_Robot>
     <ListenIP value="0.0.0.0" />           <!-- Socket Server 監聽 IP -->

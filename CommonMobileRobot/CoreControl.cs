@@ -114,7 +114,6 @@ namespace AML
         private WT_MsgBox MsgBox = new WT_MsgBox();
         public BackgroundWorker BG_AutoRun = new BackgroundWorker();
         public BackgroundWorker BG_CycleRun = new BackgroundWorker();
-        public BackgroundWorker BG_CycleRun_STK = new BackgroundWorker();
         public BackgroundWorker BG_HandEyeCalibration = new BackgroundWorker();
         public BackgroundWorker BG_ManualMonitor = new BackgroundWorker();
         public BackgroundWorker BG_LP1CartAutoRun = new BackgroundWorker();
@@ -126,11 +125,10 @@ namespace AML
         public string LabelSourcePath;
         public string LabelTargetPath;
         public int CycleTime = 0;
-        public int CycleLimit = 0;
         private string LogPath = string.Empty;
 
         public bool Busy
-        { get { return (BG_AutoRun.IsBusy || BG_CycleRun.IsBusy || BG_CycleRun_STK.IsBusy || BG_ManualMonitor.IsBusy || BG_HandEyeCalibration.IsBusy || BG_LP1CartAutoRun.IsBusy || BG_LP2CartAutoRun.IsBusy); } }
+        { get { return (BG_AutoRun.IsBusy || BG_CycleRun.IsBusy || BG_ManualMonitor.IsBusy || BG_HandEyeCalibration.IsBusy || BG_LP1CartAutoRun.IsBusy || BG_LP2CartAutoRun.IsBusy); } }
         //=====初始化=====
         public CoreControl()
         {
@@ -190,9 +188,6 @@ namespace AML
 
             BG_CycleRun.DoWork += new DoWorkEventHandler(BG_CycleRun_DoWork);
             BG_CycleRun.RunWorkerCompleted += new RunWorkerCompletedEventHandler(BG_CycleRun_Completed);
-
-            BG_CycleRun_STK.DoWork += new DoWorkEventHandler(BG_CycleRun_STK_DoWork);
-            BG_CycleRun_STK.RunWorkerCompleted += new RunWorkerCompletedEventHandler(BG_CycleRun_STK_Completed);
 
             BG_ManualMonitor.DoWork += new DoWorkEventHandler(BG_ManualMonitor_DoWork);
             BG_ManualMonitor.RunWorkerCompleted += new RunWorkerCompletedEventHandler(BG_ManualMonitor_Completed);
@@ -1047,40 +1042,7 @@ namespace AML
             return results.All(ok => ok);
         }
 
-        /// <summary>寫入失敗紀錄、發 Alarm，回傳停止原因</summary>
-        private string WriteAndStop(CycleRecord rec, CycleStat stat)
-        {
-            rec.Result = "NG";
-            WriteCycleCsv(rec);
-            stat.Add(rec);
-            Log.WriteSystemLog("Cycle", $"第 {rec.Cycle} 次 Cycle 失敗：{rec.Reason}，停止 Cycle");
-            SendAlarm(AlarmTable.CoreCycleRunFail);
-            return rec.Reason;
-        }
-
-        /// <summary>到站後 MR 實際位置與終點的距離 (m)</summary>
-        private double CalcPosError(MapRouteData route)
-        {
-            var position = Mobile_Robot.LastState?.agvPosition;
-            if (position == null || route.PathCoordinates.Count == 0) return double.NaN;
-            MR_PathFinder.WorldToMap(position.x, position.y, out double mx, out double my);
-            var end = route.PathCoordinates[route.PathCoordinates.Count - 1];
-            double dx = mx - end.X, dy = my - end.Y;
-            return Math.Sqrt(dx * dx + dy * dy) * MR_PathFinder.MetersPerPixel;
-        }
-
-        /// <summary>到站後 MR 朝向與終點指定朝向的差 (deg)；未指定終點朝向回傳 NaN</summary>
-        private double CalcYawError(MapRouteData route)
-        {
-            var position = Mobile_Robot.LastState?.agvPosition;
-            if (position == null || !route.EndTheta.HasValue) return double.NaN;
-            double target = route.EndThetaIsVda ? route.EndTheta.Value : -route.EndTheta.Value;
-            double yawDiff = position.theta - target;
-            while (yawDiff > Math.PI) yawDiff -= 2 * Math.PI;
-            while (yawDiff < -Math.PI) yawDiff += 2 * Math.PI;
-            return Math.Abs(yawDiff) * 180.0 / Math.PI;
-        }
-        //=====Cycle Background=====
+        // ===== MRMP Mission 背景流程 =====
         private void BG_AutoRun_DoWork(object sender, DoWorkEventArgs e)
         {
             RefreshSystem();
@@ -1146,14 +1108,161 @@ namespace AML
             }
         }
 
+        // ===== 連續 Cycle 流程 =====
+        private void BG_CycleRun_DoWork(object sender, DoWorkEventArgs e)
+        {
+            e.Result = false;
+            string step = "Init";
+            try
+            {
+                int normalChargeSec = ReadCycleChargeSeconds("NormalChargeSec", 10);
+                int lowChargeSec = ReadCycleChargeSeconds("LowChargeSec", 300);
+                double lowChargeThresholdPercent = ReadCycleChargeThresholdPercent();
+                if (!MR_PathFinder.IsMapLoaded) throw new Exception("地圖尚未載入");
+                bool e84Enable = MrmpInt("E84Enable", 1) == 1;
+                var stations = LoadCycleStations(e84Enable);
+                CycleTime = 0;
+                CheckCycleReady();
+                CycleHomeAndWait();
+                while (!BreakFlag)
+                {
+                    Log.WriteSystemLog("Cycle", $"開始 Cycle {CycleTime + 1}");
+                    foreach (var c in stations)
+                    {
+                        step = c.Station.StationId;
+                        CheckCycleReady();
+                        Log.WriteSystemLog("Mobile_Robot", $"MR 前往站點 {step}");
+                        if (!MoveToMapPoint(c.Point, out string moveReason, c.Station.IsChargeStation))
+                        {
+                            Mobile_Robot.Log.Write("Cycle", $"前往 {step} 失敗：{moveReason}");
+                            throw new Exception($"前往 {step} 失敗：" + DescribeFailure(moveReason));
+                        }
+                        Log.WriteSystemLog("Mobile_Robot", $"MR 已到達站點 {step}");
+                        // 以所在站點的 e84_enable 決定離站時 SELECT 是否要 ON (充電站為 0)
+                        Mobile_Robot.E84SelectStationEnabled = e84Enable && c.Station.UseE84;
+                        if (c.Station.IsChargeStation)
+                        {
+                            WaitCycleCharge(normalChargeSec, lowChargeSec, lowChargeThresholdPercent);
+                            CycleHomeAndWait();
+                        }
+                        else
+                            CycleTransferStation(c.Station, e84Enable);
+                    }
+                    CycleTime++;
+                    Log.WriteSystemLog("Cycle", $"Cycle {CycleTime} 完成");
+                }
+                e.Result = true;
+            }
+            catch (Exception ex)
+            {
+                Log.WriteSystemLog("Cycle", $"CycleRun 結束 ({step})：{(BreakFlag ? "使用者中斷" : ex.Message)}");
+                if (!BreakFlag) SendAlarm(AlarmTable.CoreCycleRunFail);
+            }
+        }
+        private void BG_CycleRun_Completed(object sender, RunWorkerCompletedEventArgs e)
+        {
+            if (e.Error != null)
+            {
+                BreakFlag = true;
+                Log.WriteSystemLog("Cycle", "CycleRun 背景工作例外：" + e.Error);
+                SendAlarm(AlarmTable.CoreCycleRunFail);
+            }
+            else if (!(e.Result is bool ok && ok))
+                BreakFlag = true;
+            Log.WriteSystemLog("System", "CycleRun Control close");
+            RefreshSystem();
+        }
+        // ===== 其他背景工作 =====
+        private void BG_ManualMonitor_DoWork(object sender, DoWorkEventArgs e)
+        {
+            RefreshSystem();
+        }
+        private void BG_ManualMonitor_Completed(object sender, RunWorkerCompletedEventArgs e)
+        {
+            Log.WriteSystemLog("System", "Particle (SPC) Monitor close, SPC 結束");
+            RefreshSystem();
+        }
+
+        private void BG_LP1AutoRun_DoWork(object sender, DoWorkEventArgs e)
+        {
+
+        }
+        private void BG_LP1AutoRun_Completed(object sender, RunWorkerCompletedEventArgs e)
+        {
+            Log.WriteSystemLog("System", "LoadPort 1 開始執行開關蓋完畢");
+            RefreshSystem();
+        }
+
+        private void BG_LP2AutoRun_DoWork(object sender, DoWorkEventArgs e)
+        {
+
+        }
+        private void BG_LP2AutoRun_Completed(object sender, RunWorkerCompletedEventArgs e)
+        {
+            Log.WriteSystemLog("System", "LoadPort 2 開始執行開關蓋完畢");
+            RefreshSystem();
+        }
+
+        // ===== 連續 Cycle 流程 =====
         /// <summary>
         /// Cycle 依序經過的站點 (mr_station.station_id)，依資料表 type 決定動作：
         /// TOOL 以 TOOL 槽 1~3 與 MR Buffer 交換 Feeder；STATION 先放後取，維持站內全空；CHARGE_STATION = Dock 充電。
         /// 可自由增減，允許沒有充電站或多個充電站。
+        /// 預設值來自 Setting.xml 的 Setting/Cycle/StationIds (逗號分隔)，找不到時沿用 DefaultCycleStationId。
         /// </summary>
-        //private static readonly string[] CycleStationIds = { "LWDA77", "LOHBM1", "dock_3" };
-        private static readonly string[] CycleStationIds = { "LWDA77", "DEMO002" };
+        private const string DefaultCycleStationId = "LOHBM1";
+        private List<string> _cycleStationIds;
         private const int CycleSlotCount = 3;
+
+        /// <summary>目前生效的 Cycle 站點順序 (未呼叫 SetCycleStationIds 前，讀取 Setting.xml 預設值)</summary>
+        public IReadOnlyList<string> CycleStationIds
+        {
+            get
+            {
+                if (_cycleStationIds == null) _cycleStationIds = ReadCycleStationIdsSetting();
+                return _cycleStationIds;
+            }
+        }
+
+        private static List<string> ReadCycleStationIdsSetting()
+        {
+            string raw = XML.Read("Setting", "Setting/Cycle/StationIds", DefaultCycleStationId);
+            var list = (raw ?? string.Empty).Split(',').Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
+            return list.Count > 0 ? list : new List<string> { DefaultCycleStationId };
+        }
+
+        private static List<string> NormalizeCycleStationIds(IEnumerable<string> ids)
+        {
+            var list = (ids ?? Enumerable.Empty<string>()).Select(s => s?.Trim()).Where(s => !string.IsNullOrEmpty(s)).ToList();
+            if (list.Count == 0) throw new Exception("Cycle 站點不可為空");
+            return list;
+        }
+
+        /// <summary>僅套用於本次執行 (程式重啟或再次呼叫前皆沿用)，不寫入 Setting.xml</summary>
+        public void SetCycleStationIds(IEnumerable<string> ids)
+        {
+            if (BG_CycleRun.IsBusy) throw new Exception("Cycle 執行中，無法變更站點清單");
+            _cycleStationIds = NormalizeCycleStationIds(ids);
+        }
+
+        /// <summary>套用並寫回 Setting.xml，成為下次啟動程式的預設 Cycle 站點</summary>
+        public void SaveCycleStationIdsAsDefault(IEnumerable<string> ids)
+        {
+            var list = NormalizeCycleStationIds(ids);
+            if (BG_CycleRun.IsBusy) throw new Exception("Cycle 執行中，無法變更站點清單");
+            string value = string.Join(",", list);
+            if (XML.Read("Setting", "Setting/Cycle/StationIds", null) == null)
+                XML.CreateStatement("Setting", "Setting/Cycle", "StationIds", "value", value);
+            else
+                XML.UpdataNodeValue("Setting", "Setting/Cycle/StationIds", value);
+            _cycleStationIds = list;
+        }
+
+        /// <summary>提供 UI 選擇 Cycle 站點用：取得全部站點 (含停用)</summary>
+        public List<MrStation> GetAvailableStations()
+        {
+            return MrmpDb.GetAllStations();
+        }
 
         private sealed class CycleStation
         {
@@ -1164,7 +1273,7 @@ namespace AML
         /// <summary>Cycle 開始前先驗證所有站點，避免跑到一半才發現設定錯誤</summary>
         private List<CycleStation> LoadCycleStations(bool e84Enable)
         {
-            if (CycleStationIds.Length == 0) throw new Exception("Cycle 未設定站點");
+            if (CycleStationIds.Count == 0) throw new Exception("Cycle 未設定站點");
             var list = new List<CycleStation>();
             foreach (string id in CycleStationIds)
             {
@@ -1341,110 +1450,9 @@ namespace AML
             }
         }
 
-        private void BG_CycleRun_DoWork(object sender, DoWorkEventArgs e)
-        {
-            e.Result = false;
-            string step = "Init";
-            try
-            {
-                int normalChargeSec = ReadCycleChargeSeconds("NormalChargeSec", 10);
-                int lowChargeSec = ReadCycleChargeSeconds("LowChargeSec", 300);
-                double lowChargeThresholdPercent = ReadCycleChargeThresholdPercent();
-                if (!MR_PathFinder.IsMapLoaded) throw new Exception("地圖尚未載入");
-                bool e84Enable = MrmpInt("E84Enable", 1) == 1;
-                var stations = LoadCycleStations(e84Enable);
-                CycleTime = 0;
-                CheckCycleReady();
-                CycleHomeAndWait();
-                while (!BreakFlag)
-                {
-                    Log.WriteSystemLog("Cycle", $"開始 Cycle {CycleTime + 1}");
-                    foreach (var c in stations)
-                    {
-                        step = c.Station.StationId;
-                        CheckCycleReady();
-                        Log.WriteSystemLog("Mobile_Robot", $"MR 前往站點 {step}");
-                        if (!MoveToMapPoint(c.Point, out string moveReason, c.Station.IsChargeStation))
-                        {
-                            Mobile_Robot.Log.Write("Cycle", $"前往 {step} 失敗：{moveReason}");
-                            throw new Exception($"前往 {step} 失敗：" + DescribeFailure(moveReason));
-                        }
-                        Log.WriteSystemLog("Mobile_Robot", $"MR 已到達站點 {step}");
-                        // 以所在站點的 e84_enable 決定離站時 SELECT 是否要 ON (充電站為 0)
-                        Mobile_Robot.E84SelectStationEnabled = e84Enable && c.Station.UseE84;
-                        if (c.Station.IsChargeStation)
-                        {
-                            WaitCycleCharge(normalChargeSec, lowChargeSec, lowChargeThresholdPercent);
-                            CycleHomeAndWait();
-                        }
-                        else
-                            CycleTransferStation(c.Station, e84Enable);
-                    }
-                    CycleTime++;
-                    Log.WriteSystemLog("Cycle", $"Cycle {CycleTime} 完成");
-                }
-                e.Result = true;
-            }
-            catch (Exception ex)
-            {
-                Log.WriteSystemLog("Cycle", $"CycleRun 結束 ({step})：{(BreakFlag ? "使用者中斷" : ex.Message)}");
-                if (!BreakFlag) SendAlarm(AlarmTable.CoreCycleRunFail);
-            }
-        }
-        private void BG_CycleRun_Completed(object sender, RunWorkerCompletedEventArgs e)
-        {
-            if (e.Error != null)
-            {
-                BreakFlag = true;
-                Log.WriteSystemLog("Cycle", "CycleRun 背景工作例外：" + e.Error);
-                SendAlarm(AlarmTable.CoreCycleRunFail);
-            }
-            else if (!(e.Result is bool ok && ok))
-                BreakFlag = true;
-            Log.WriteSystemLog("System", "CycleRun Control close");
-            RefreshSystem();
-        }
 
-        private void BG_CycleRun_STK_DoWork(object sender, DoWorkEventArgs e)
-        { // need test 20230411 JAY
-            CycleTime++;
-        }
-        private void BG_CycleRun_STK_Completed(object sender, RunWorkerCompletedEventArgs e)
-        {
-            Log.WriteSystemLog("System", "CycleRun Control close, Cycle 結束");
-            RefreshSystem();
-        }
 
-        private void BG_ManualMonitor_DoWork(object sender, DoWorkEventArgs e)
-        {
-            RefreshSystem();
-        }
-        private void BG_ManualMonitor_Completed(object sender, RunWorkerCompletedEventArgs e)
-        {
-            Log.WriteSystemLog("System", "Particle (SPC) Monitor close, SPC 結束");
-            RefreshSystem();
-        }
-
-        private void BG_LP1AutoRun_DoWork(object sender, DoWorkEventArgs e)
-        {
-
-        }
-        private void BG_LP1AutoRun_Completed(object sender, RunWorkerCompletedEventArgs e)
-        {
-            Log.WriteSystemLog("System", "LoadPort 1 開始執行開關蓋完畢");
-            RefreshSystem();
-        }
-
-        private void BG_LP2AutoRun_DoWork(object sender, DoWorkEventArgs e)
-        {
-
-        }
-        private void BG_LP2AutoRun_Completed(object sender, RunWorkerCompletedEventArgs e)
-        {
-            Log.WriteSystemLog("System", "LoadPort 2 開始執行開關蓋完畢");
-            RefreshSystem();
-        }
-        //=====Cycle Check=====
+        // ===== 連續 Cycle 安全與充電輔助 =====
         private void CycleHomeAndWait()
         {
             if (BreakFlag) throw new OperationCanceledException();
@@ -1517,7 +1525,7 @@ namespace AML
             if (Mobile_Robot.DockState == VdaDockState.Failed) return "DockFail:" + Mobile_Robot.DockFailReason;
             return "ArriveTimeout";
         }
-        //=====Foup Flow Event=====
+        // ===== UI 資料刷新與設備操作 =====
 
         public void RefreshSystem()
         {
@@ -1715,7 +1723,7 @@ namespace AML
         //}
 
 
-        // ===== MR Bridge =====
+        // ===== MR 路徑派送與事件 =====
         private RouteData _currentRoute;
         private readonly object _routeLock = new object();
 
@@ -1735,9 +1743,6 @@ namespace AML
         public const int RackEveryN = 5;
 
         private readonly ManualResetEvent _arrived = new ManualResetEvent(false);
-        private readonly Random _rnd = new Random();
-        /// <summary>本次 Cycle 判定不可達的 Rack ID (預檢不通或 A* 完整搜尋無路徑)，Cycle 開始時清空</summary>
-        private readonly HashSet<string> _unreachableRacks = new HashSet<string>();
 
         private void HandleRoutePlaned(MapRouteData route)
         {
@@ -1759,6 +1764,7 @@ namespace AML
                 _arrived.Set();
         }
 
+        // ===== UR 指令與流程等待輔助 =====
         /// <summary>透過 UI 執行緒送出 UR 指令，並在 Core 背景執行緒等待結束</summary>
         private bool UrRunAndWait(UR_Robot.URCommand cmd, string target, int slot, int timeoutMs, out string reason)
         {
@@ -1909,183 +1915,7 @@ namespace AML
             return false;
         }
 
-        // ====== Cycle 紀錄 ======
-        private class CycleRecord
-        {
-            public DateTime Time = DateTime.Now;
-            public int Cycle;
-            public string TargetType;
-            public string Target;
-            public double DistanceM;
-            public double PlanSec, MoveSec, UndockSec, UrSec;
-            public string UrAction;
-            public string Result;
-            public string Reason;
-            public double PosErrM = double.NaN;
-            public double YawErrDeg = double.NaN;
-            public string FinalMove;
-            public void Fail(string reason) { Reason = reason; }
-        }
-
-        private class CycleStat
-        {
-            public int Total, Ok, Rack, Ur;
-            public double MoveSum, MoveMax, UrSum, UrMax;
-            public void Add(CycleRecord record)
-            {
-                Total++;
-                if (record.Result != "OK") return;
-                Ok++;
-                MoveSum += record.MoveSec; MoveMax = Math.Max(MoveMax, record.MoveSec);
-                if (record.TargetType == "Rack") Rack++;
-                if (record.UrAction != null) { Ur++; UrSum += record.UrSec; UrMax = Math.Max(UrMax, record.UrSec); }
-            }
-            public string Summary()
-            {
-                return $"總數 {Total}，成功 {Ok}，Rack {Rack}，UR 取放 {Ur}，" +
-                       $"移動平均 {(Ok > 0 ? MoveSum / Ok : 0):F1} s / 最大 {MoveMax:F1} s，" +
-                       $"UR 平均 {(Ur > 0 ? UrSum / Ur : 0):F1} s / 最大 {UrMax:F1} s";
-            }
-        }
-
-        private readonly object _csvLock = new object();
-        private void WriteCycleCsv(CycleRecord record)
-        {
-            try
-            {
-                string dir = string.IsNullOrEmpty(LogPath) ? "C:\\AML" : LogPath;
-                System.IO.Directory.CreateDirectory(dir);
-                string file = System.IO.Path.Combine(dir, $"Cycle_{DateTime.Now:yyyyMMdd}.csv");
-                string Esc(string text) => text == null ? "" : "\"" + text.Replace("\"", "\"\"") + "\"";
-                lock (_csvLock)
-                {
-                    bool header = !System.IO.File.Exists(file);
-                    using (var writer = new System.IO.StreamWriter(file, true, Encoding.UTF8))
-                    {
-                        if (header)
-                            writer.WriteLine("Time,Cycle,TargetType,Target,DistanceM,PlanSec,MoveSec,UndockSec,UrAction,UrSec,Result,Reason,PosErrM,FinalMove,YawErrDeg");
-                        writer.WriteLine(string.Join(",",
-                            record.Time.ToString("yyyy-MM-dd HH:mm:ss"), record.Cycle, record.TargetType, Esc(record.Target),
-                            record.DistanceM.ToString("F2"), record.PlanSec.ToString("F2"), record.MoveSec.ToString("F1"), record.UndockSec.ToString("F1"),
-                            record.UrAction ?? "", record.UrSec.ToString("F1"), record.Result, Esc(record.Reason),
-                            double.IsNaN(record.PosErrM) ? "" : record.PosErrM.ToString("F3"),
-                            record.FinalMove ?? "",
-                            double.IsNaN(record.YawErrDeg) ? "" : record.YawErrDeg.ToString("F2")));
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.WriteSystemLog("Cycle", "寫入 Cycle CSV 失敗：" + ex.Message);
-            }
-        }
-
-        // ====== Cycle 設定 ======
-        private class CycleConfig
-        {
-            public int Count = -1;
-            public double MinDistanceM = 5;
-            public int ArriveTimeoutSec = 600;
-            public bool UrEnable = true;
-            public int UrSlot = 1;
-            public int UrTimeoutSec = 120;
-            public int RetryCount = 1;
-        }
-
-        private CycleConfig LoadCycleConfig()
-        {
-            const string settingPath = "Setting/Cycle/";
-            var config = new CycleConfig();
-            if (int.TryParse(XML.Read("Setting", settingPath + "Count", "-1"), out int intValue)) config.Count = intValue;
-            if (double.TryParse(XML.Read("Setting", settingPath + "MinDistanceM", "5"), out double doubleValue)) config.MinDistanceM = doubleValue;
-            if (int.TryParse(XML.Read("Setting", settingPath + "ArriveTimeoutSec", "600"), out intValue)) config.ArriveTimeoutSec = intValue;
-            if (bool.TryParse(XML.Read("Setting", settingPath + "UrEnable", "true"), out bool boolValue)) config.UrEnable = boolValue;
-            if (int.TryParse(XML.Read("Setting", settingPath + "UrSlot", "1"), out intValue)) config.UrSlot = intValue;
-            if (int.TryParse(XML.Read("Setting", settingPath + "UrTimeoutSec", "120"), out intValue)) config.UrTimeoutSec = intValue;
-            if (int.TryParse(XML.Read("Setting", settingPath + "RetryCount", "1"), out intValue)) config.RetryCount = Math.Max(0, intValue);
-            return config;
-        }
-
-        /// <summary>
-        /// 規劃 Cycle 路徑：起點為 MR 目前位置；toRack=true 依序輪流 Rack (帶 Dock)，否則隨機空曠點。
-        /// 終點直線距離需大於 minDistM。fixedRack 不為 null 時指定 Rack (重試用)。
-        /// </summary>
-        private MapRouteData PlanCycleRoute(bool toRack, ref int rackIndex, double minDistM, MapPoint fixedRack, out MapPoint rackUsed, out double distM, out string reason)
-        {
-
-            rackUsed = null;
-            distM = 0;
-            reason = null;
-            if (!MR_PathFinder.IsMapLoaded) { reason = "MapNotLoaded"; return null; }
-            var pose = Mobile_Robot.LastState?.agvPosition;
-            if (pose == null) { reason = "NoMrState"; return null; }
-
-            MR_PathFinder.WorldToMap(pose.x, pose.y, out double sx, out double sy);
-            var start = new RoutePoint { X = sx, Y = sy, IsCurrentPosition = true };
-            double mpp = MR_PathFinder.MetersPerPixel;
-
-            var racks = toRack ? MR_PathFinder.GetStationsByType(StationTypes.Rack) : null;
-            if (toRack && racks.Count == 0) { reason = "NoTarget"; return null; }
-            if (toRack && fixedRack == null && racks.All(rackPoint => _unreachableRacks.Contains(rackPoint.ID.ToString())))
-            {
-                Log.WriteSystemLog("Cycle", "所有 Rack 皆已標記不可達，清除標記重新嘗試");
-                _unreachableRacks.Clear();
-            }
-
-            bool anyFar = false;
-            for (int attempt = 0; attempt < 20 && !BreakFlag; attempt++)
-            {
-                RoutePoint target;
-                MapPoint rack = null;
-                if (toRack)
-                {
-                    rack = fixedRack ?? racks[(rackIndex + attempt) % racks.Count];
-                    if (fixedRack == null && _unreachableRacks.Contains(rack.ID.ToString())) continue;
-                    target = new RoutePoint { X = rack.X, Y = rack.Y, StationId = rack.ID.ToString() };
-                }
-                else
-                {
-                    if (!MR_PathFinder.TryGetRandomFreePoint(_rnd, out PointF randomPoint)) continue;
-                    target = new RoutePoint { X = randomPoint.X, Y = randomPoint.Y };
-                }
-
-                double dx = target.X - sx, dy = target.Y - sy;
-                double dist = Math.Sqrt(dx * dx + dy * dy) * mpp;
-                if (fixedRack == null && dist <= minDistM)
-                {
-                    if (toRack && attempt >= racks.Count - 1) break;
-                    continue;
-                }
-                anyFar = true;
-
-                var route = MR_PathFinder.PlanFreeRoute(new List<RoutePoint> { start, target }, diagnoseOnFail: false);
-                if (route == null || !route.Success)
-                {
-                    var kind = MR_PathFinder.LastFailKind;
-                    if (rack != null && (kind == PlanFailKind.Unreachable || kind == PlanFailKind.NoPath)
-                        && _unreachableRacks.Add(rack.ID.ToString()))
-                        Log.WriteSystemLog("Cycle", $"Rack {rack.Name ?? rack.ID.ToString()} 不可達 ({kind})，本次 Cycle 略過");
-                    if (fixedRack != null) break;
-                    continue;
-                }
-
-                if (rack != null)
-                {
-                    if (fixedRack == null) rackIndex = (rackIndex + attempt + 1) % racks.Count;
-                    route.FinalMove = VdaFinalMoveType.TranslateKeepingYaw;
-                    route.EndName = rack.Name ?? rack.ID.ToString();
-                }
-                route.StartName = route.StartName ?? "MR";
-                route.EndName = route.EndName ?? $"Free({target.X:F0},{target.Y:F0})";
-                rackUsed = rack;
-                distM = dist;
-                return route;
-            }
-            reason = anyFar ? "PlanFail" : "NoTarget";
-            return null;
-        }
-
-        // ====== 事件註冊 ======
+        // ===== MRMP 回報事件 =====
         private void HandleMissionStatusUpdated(MissionStatusReport report)
         {
             // 機器人回報狀態 (0: IDLE, 3: EXECUTING, 5: COMPLETED, 6: FAILED 等)

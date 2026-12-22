@@ -166,6 +166,9 @@
     <Compile Include="MRMP\StationEditControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="MRMP\StationEditControl.Designer.cs">
+      <DependentUpon>StationEditControl.cs</DependentUpon>
+    </Compile>
     <Compile Include="MR\Camera.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -213,6 +216,18 @@
     <Compile Include="UI.Designer.cs">
       <DependentUpon>UI.cs</DependentUpon>
     </Compile>
+    <Compile Include="StationEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="StationEditDialog.Designer.cs">
+      <DependentUpon>StationEditDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CameraDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CameraDialog.Designer.cs">
+      <DependentUpon>CameraDialog.cs</DependentUpon>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="UI.Monitor.cs">
       <SubType>Form</SubType>
@@ -242,6 +257,9 @@
     <EmbeddedResource Include="GeneralForm\WT_MsgBox.resx">
       <DependentUpon>WT_MsgBox.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="MRMP\StationEditControl.resx">
+      <DependentUpon>StationEditControl.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="MR\MRControl.resx">
       <DependentUpon>MRControl.cs</DependentUpon>
     </EmbeddedResource>
@@ -250,6 +268,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="MR\UR_Robot.resx">
       <DependentUpon>UR_Robot.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="OperationPage.resx">
+      <DependentUpon>OperationPage.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>

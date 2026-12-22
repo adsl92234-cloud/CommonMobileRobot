@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -171,9 +171,6 @@ namespace AGVMap
 
         // ============ Free 模式 ============
         private readonly List<RoutePoint> _freePoints = new List<RoutePoint>();
-        private CheckBox chkFreeMode;
-        private CheckBox chkStartFromMr;
-        private Button btnFreeClear;
         private bool _freeDragging;
         private bool _manualFreePlanning;
         private bool _panning;
@@ -218,15 +215,8 @@ namespace AGVMap
 
         private void InitFreeModeControls()
         {
-            var font = new Font("微軟正黑體", 11F);
-
-            btnFreeClear = new Button { Text = "清除點", Font = font, Dock = DockStyle.Right, Width = 80 };
             btnFreeClear.Click += (s, e) => ClearFreePoints();
-
-            chkStartFromMr = new CheckBox { Text = "起點=MR 位置", Font = font, Dock = DockStyle.Right, Width = 140, Checked = true };
             chkStartFromMr.CheckedChanged += (s, e) => UpdateFreeDisplay();
-
-            chkFreeMode = new CheckBox { Text = "Free 模式", Font = font, Dock = DockStyle.Right, Width = 110 };
             chkFreeMode.CheckedChanged += (s, e) =>
             {
                 panelMap.Cursor = chkFreeMode.Checked ? Cursors.Cross : Cursors.Default;
@@ -234,12 +224,6 @@ namespace AGVMap
                 if (chkFreeMode.Checked)
                     txtResult.Text = "Free 模式：左鍵點選依序加入點 (最後一點按住拖曳可指定終點朝向)，右鍵移除最後一點。";
             };
-
-            panelToolbar.Controls.Add(btnFreeClear);
-            panelToolbar.Controls.Add(chkStartFromMr);
-            panelToolbar.Controls.Add(chkFreeMode);
-
-            var btnZoomReset = new Button { Text = "重設", Font = font, Dock = DockStyle.Right, Width = 60 };
             btnZoomReset.Click += (s, e) =>
             {
                 if (_renderer != null)
@@ -250,13 +234,8 @@ namespace AGVMap
                 }
                 panelMap.Invalidate();
             };
-            var btnZoomOut = new Button { Text = "－", Font = font, Dock = DockStyle.Right, Width = 40 };
             btnZoomOut.Click += (s, e) => ZoomFromCenter(1 / 1.25f);
-            var btnZoomIn = new Button { Text = "＋", Font = font, Dock = DockStyle.Right, Width = 40 };
             btnZoomIn.Click += (s, e) => ZoomFromCenter(1.25f);
-            panelToolbar.Controls.Add(btnZoomReset);
-            panelToolbar.Controls.Add(btnZoomOut);
-            panelToolbar.Controls.Add(btnZoomIn);
         }
 
         private void ZoomFromCenter(float factor)

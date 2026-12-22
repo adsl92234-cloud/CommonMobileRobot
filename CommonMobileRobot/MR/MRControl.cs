@@ -901,7 +901,7 @@ namespace MobileRobot
             {
                 actionId = actionId,
                 actionType = actionType,
-                blockingType = "HARD" // 即時動作通常不阻擋當前路徑運算，依需求可改為 HARD 或 SOFT
+                blockingType = "HARD"
             });
 
             string topic = TopicCommandInstantActions;
@@ -916,6 +916,13 @@ namespace MobileRobot
                 UpdateE84Select("Order 已取消");
             }
             return actionSent;
+        }
+
+        /// <summary>透過 VDA 5050 InstantActions 取消目前 Order。</summary>
+        public Task<bool> SendVdaCancelOrderAsync()
+        {
+            var action = VdaActionFactory.CancelOrder();
+            return SendVdaInstantActionsAsync(action.actionId, action.actionType);
         }
 
         // ==========================================
