@@ -1,7 +1,0 @@
-C:\AML\code\CommonMobileRobot\URLogAnalyzer\Tests\bin\Debug\URLogAnalyzer.Tests.exe
-C:\AML\code\CommonMobileRobot\URLogAnalyzer\Tests\bin\Debug\URLogAnalyzer.Tests.pdb
-C:\AML\code\CommonMobileRobot\URLogAnalyzer\Tests\obj\Debug\URLogAnalyzer.Tests.csproj.AssemblyReference.cache
-C:\AML\code\CommonMobileRobot\URLogAnalyzer\Tests\obj\Debug\URLogAnalyzer.Tests.csproj.CoreCompileInputs.cache
-C:\AML\code\CommonMobileRobot\URLogAnalyzer\Tests\obj\Debug\URLogAnalyzer.Tests.exe
-C:\AML\code\CommonMobileRobot\URLogAnalyzer\Tests\obj\Debug\URLogAnalyzer.Tests.pdb
-C:\AML\code\CommonMobileRobot\URLogAnalyzer\Tests\bin\Debug\URLogAnalyzer.Tests.exe.config

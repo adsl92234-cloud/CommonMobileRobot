@@ -6,3 +6,4 @@
 /URLogAnalyzer/obj/
 /URLogAnalyzer/Tests/bin/
 /URLogAnalyzer/Tests/obj/
+*.cache
